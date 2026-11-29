@@ -144,10 +144,14 @@
    text, never under 18 px. The gutter grows with it — the row is a flex line, so the label
    moves right by what the icon gained. */
 .skuiRowIcon {
+  /* sized by the label (1.25 × its text, never under 18 px) and centred on the label's FIRST
+     line, not on the row: a row with an explanation is tall, and an icon centred on all of it
+     drifts away from the label it belongs to. The label's line is 1.3 em (set on the labels). */
+  align-self: flex-start;
+  block-size: max(1.25em, 18px);
   flex: 0 0 auto;
-  font-size: max(1.25em, 18px);
-  inline-size: 1em;
-  text-align: center;
+  inline-size: max(1.25em, 18px);
+  margin-block-start: calc((1.3em - max(1.25em, 18px)) / 2);
 }
 
 .skuiRole-connect { color: var(--skui-role-connect); }
@@ -175,6 +179,7 @@
   color: var(--primary-color);
   display: block;
   font-weight: 700;
+  line-height: 1.3;
 }
 
 /* explanations are dim gold (Roles › Explanations), never grey */
@@ -269,6 +274,7 @@
 .skuiPillLabel {
   flex: 1 1 auto;
   min-inline-size: 0;
+  line-height: 1.3;
 }
 
 .skuiPillOpens::after {

@@ -700,3 +700,113 @@ input[type='range'] {
   background-color: var(--skui-player-overlay-ground) !important;
   color: var(--skui-player-overlay-text) !important;
 }
+
+/* ── Upstream's own settings rows: an icon in every label, coloured by what the row does ──
+   (helpers/skuiRowIcons.js). Sized by the label: 1.25 × its text, never under 18 px. */
+
+.skuiUpstreamRowIcon {
+  font-size: max(1.25em, 18px);
+  inline-size: 1em;
+  margin-inline-end: 0.4em;
+  vertical-align: -0.2em;
+}
+
+.btn .skuiUpstreamRowIcon {
+  font-size: 1.15em;
+  vertical-align: -0.15em;
+}
+
+.settingsSection .select-icon {
+  font-size: max(1.25em, 18px);
+}
+
+/* ── Literals upstream wrote into its component stylesheets, each fed from a role ──────────
+   (the mixed way: upstream's sheets are not edited; a literal there is overridden here).
+   Left as they are: drop shadows (black at 10–50 %, which cast nothing on the black ground). */
+
+/* the search field in the top bar, where upstream forces a light text colour */
+.forceTextColor .clearInputTextButton,
+.forceTextColor .ft-input,
+.forceTextColor .inputAction {
+  color: var(--skui-search-text) !important;
+}
+
+.forceTextColor ::placeholder {
+  color: var(--skui-field-placeholder) !important;
+}
+
+/* a channel without a banner; a comment author whose picture is hidden */
+.bannerContainer.default {
+  background-color: var(--skui-background) !important;
+}
+
+.commentThumbnailHidden {
+  background-color: var(--skui-note) !important;
+  color: var(--skui-background) !important;
+}
+
+/* the tick over a chosen channel bubble */
+.bubblePadding .selected {
+  background-color: var(--skui-dialog-scrim) !important;
+}
+
+.bubblePadding .icon {
+  color: var(--skui-check-on) !important;
+}
+
+/* a disabled slider */
+.pure-material-slider .input:disabled::-webkit-slider-thumb {
+  background-color: var(--skui-slider-track) !important;
+  box-shadow: 0 0 0 1px var(--skui-background) !important;
+}
+
+.pure-material-slider .input:disabled::-moz-range-thumb {
+  background-color: var(--skui-slider-track) !important;
+  box-shadow: 0 0 0 1px var(--skui-background) !important;
+}
+
+.pure-material-slider .input:disabled::-webkit-slider-runnable-track {
+  background-color: var(--skui-slider-track) !important;
+  opacity: 0.38;
+}
+
+.pure-material-slider .input:disabled::-moz-range-track,
+.pure-material-slider .input:disabled::-moz-range-progress {
+  background-color: var(--skui-slider-track) !important;
+  opacity: 0.38;
+}
+
+/* a community poll: the option mark, and the right answer of a quiz in the "it worked" green */
+.filled-circle {
+  background-color: var(--skui-radio-on) !important;
+}
+
+.correct-option {
+  border-color: var(--skui-role-connect) !important;
+}
+
+.correct-option .filled-circle {
+  background-color: var(--skui-role-connect) !important;
+}
+
+/* over the video: premiere date, the error panel, chapter marks, the full-screen title */
+.premiereDate,
+.errorWrapper {
+  background-color: var(--skui-player-overlay-ground) !important;
+  color: var(--skui-player-overlay-text) !important;
+}
+
+.ftVideoPlayer .chapterMarker {
+  background-color: var(--skui-background) !important;
+}
+
+.ftVideoPlayer .playerFullscreenTitleOverlay {
+  background-color: var(--skui-player-overlay-ground) !important;
+  color: var(--skui-player-overlay-text) !important;
+}
+
+/* the LIVE badge on a tile: the warning red, the ground colour as its ink */
+.videoDuration.live {
+  background-color: var(--skui-warning) !important;
+  color: var(--skui-background) !important;
+}

@@ -15,6 +15,12 @@
         v-if="icon"
         :icon="icon"
       />
+      <FontAwesomeIcon
+        v-else-if="skuiRowIcon"
+        :icon="skuiRowIcon.icon"
+        class="skuiUpstreamRowIcon"
+        :class="skuiRowIcon.role"
+      />
       {{ label }}
     </slot>
   </button>
@@ -25,6 +31,7 @@ import { computed, inject } from 'vue'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 import { PROMPT_PILLS } from '../FtPrompt/promptPills'
+import { useSkuiRowIcon } from '../../helpers/skuiRowIcons'
 
 const props = defineProps({
   label: {
@@ -59,6 +66,9 @@ const props = defineProps({
  * bold. Every other button is a regular 1.25 px pill, the bare-text ones included.
  */
 const inPrompt = inject(PROMPT_PILLS, false)
+
+// shiroikuma: inside a settings section a button without an icon of its own gets one, by its label
+const skuiRowIcon = useSkuiRowIcon(() => props.label)
 
 const isDanger = computed(() => props.backgroundColor === 'var(--destructive-color)')
 const isMain = computed(() => props.main || (!inPrompt && props.backgroundColor === 'var(--primary-color)'))

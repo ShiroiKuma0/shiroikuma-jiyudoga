@@ -19,6 +19,12 @@
       class="selectLabel"
       :class="{ disabled }"
     >
+      <FontAwesomeIcon
+        v-if="skuiRowIcon"
+        :icon="skuiRowIcon.icon"
+        class="skuiUpstreamRowIcon"
+        :class="skuiRowIcon.role"
+      />
       {{ label || placeholder }}
       <FtTooltip
         v-if="tooltip !== ''"
@@ -129,6 +135,7 @@ import FtTooltip from '../FtTooltip/FtTooltip.vue'
 import store from '../../store/index'
 
 import { isKeyboardEventKeyPrintableChar, isNullOrEmpty } from '../../helpers/strings'
+import { useSkuiRowIcon } from '../../helpers/skuiRowIcons'
 
 const { t } = useI18n()
 
@@ -202,6 +209,9 @@ const props = defineProps({
     default: ''
   }
 })
+
+// shiroikuma: the row's icon inside a settings section, by its label (helpers/skuiRowIcons.js)
+const skuiRowIcon = useSkuiRowIcon(() => props.showLabel ? (props.label || props.placeholder) : '')
 
 const emit = defineEmits(['clear', 'click', 'input', 'remove', 'blur'])
 

@@ -12,6 +12,11 @@
 </template>
 
 <script setup>
+import { provideSkuiSettingsRows } from '../../helpers/skuiRowIcons'
+
+// shiroikuma: every row widget inside a settings section shows a role-coloured icon
+provideSkuiSettingsRows()
+
 defineProps({
   title: {
     type: String,

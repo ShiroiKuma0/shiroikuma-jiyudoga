@@ -23,6 +23,12 @@
       class="switch-label"
     >
       <span class="switch-label-text">
+        <FontAwesomeIcon
+          v-if="skuiRowIcon"
+          :icon="skuiRowIcon.icon"
+          class="skuiUpstreamRowIcon"
+          :class="skuiRowIcon.role"
+        />
         {{ label }}
       </span>
       <FtTooltip
@@ -38,7 +44,10 @@
 <script setup>
 import { ref, useId, watch } from 'vue'
 
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
+import { useSkuiRowIcon } from '../../helpers/skuiRowIcons'
 
 const props = defineProps({
   label: {
@@ -66,6 +75,9 @@ const props = defineProps({
     default: 'bottom-left'
   },
 })
+
+// shiroikuma: the row's icon inside a settings section, by its label (helpers/skuiRowIcons.js)
+const skuiRowIcon = useSkuiRowIcon(() => props.label)
 
 const emit = defineEmits(['change'])
 

@@ -12,6 +12,7 @@
         <FontAwesomeIcon
           :icon="icon"
           class="select-icon"
+          :class="skuiRowIcon?.role"
           :color="iconColor"
         />
         {{ placeholder }}
@@ -56,8 +57,9 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { useId } from 'vue'
 
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
+import { useSkuiRowIcon } from '../../helpers/skuiRowIcons'
 
-defineProps({
+const props = defineProps({
   placeholder: {
     type: String,
     required: true
@@ -99,6 +101,9 @@ defineProps({
     default: false
   }
 })
+
+// shiroikuma: the row's icon inside a settings section, by its label (helpers/skuiRowIcons.js)
+const skuiRowIcon = useSkuiRowIcon(() => props.placeholder)
 
 const emit = defineEmits(['change'])
 

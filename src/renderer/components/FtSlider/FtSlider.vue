@@ -16,6 +16,12 @@
       @change="change"
     >
     <span class="label">
+      <FontAwesomeIcon
+        v-if="skuiRowIcon"
+        :icon="skuiRowIcon.icon"
+        class="skuiUpstreamRowIcon"
+        :class="skuiRowIcon.role"
+      />
       {{ $t('Display Label', {label: label, value: displayLabel}) }}
     </span>
   </label>
@@ -23,6 +29,9 @@
 
 <script setup>
 import { computed, ref, useId, watch } from 'vue'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+
+import { useSkuiRowIcon } from '../../helpers/skuiRowIcons'
 
 const props = defineProps({
   label: {
@@ -54,6 +63,9 @@ const props = defineProps({
     default: false
   }
 })
+
+// shiroikuma: the row's icon inside a settings section, by its label (helpers/skuiRowIcons.js)
+const skuiRowIcon = useSkuiRowIcon(() => props.label)
 
 const emit = defineEmits(['change'])
 

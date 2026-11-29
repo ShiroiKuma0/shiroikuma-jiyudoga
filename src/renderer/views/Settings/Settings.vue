@@ -187,6 +187,10 @@ import FtSettingsMenu from '../../components/FtSettingsMenu/FtSettingsMenu.vue'
 import { ctrlFHandler, debounce } from '../../helpers/utils'
 
 import store from '../../store/index'
+import { provideSkuiSettingsRows } from '../../helpers/skuiRowIcons'
+
+// shiroikuma: the rows of this view that stand outside a section get their icon too
+provideSkuiSettingsRows()
 
 const USING_ELECTRON = !!process.env.IS_ELECTRON
 const SETTINGS_MOBILE_WIDTH_THRESHOLD = 1015
