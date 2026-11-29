@@ -40,7 +40,6 @@ Global:
     Channel Count: 1 チャンネル | {count} チャンネル
     Comment Count: 1 コメント | {count} コメント
     Like Count: 1 いいね | {count} いいね
-    Replies Remaining: （残り 1 件）|（残り {count} 件）
 Skui Grid:
   Adjust Grid: グリッド調整
   Thumbnail Width: サムネイル幅
@@ -970,6 +969,7 @@ Comments:
   View {replyCount} replies from {channelName} and others: '{channelName} や他のユーザーからの {replyCount} 件の返信を見る'
   Loading replies: 返信を読み込み中...
   Comments are turned off: コメントは無効になっています
+  Show Replies: 返信を表示
 Up Next: '次の動画'
 
 # Toast Messages

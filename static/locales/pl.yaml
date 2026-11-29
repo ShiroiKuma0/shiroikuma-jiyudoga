@@ -38,7 +38,6 @@ Global:
     Watching Count: 1 oglądający | {count} oglądających
     Like Count: Jedno polubienie | {count} polubie(ń/nia)
     Comment Count: Jeden komentarz | {count} komentarz(e/y)
-    Replies Remaining: "{' '}(pozostało 1) | {' '}(pozostało {count})"
 Search / Go to URL: 'Szukaj / Przejdź do adresu URL'
   # In Filter Button
 Search Filters:
@@ -936,6 +935,7 @@ Comments:
   View {replyCount} replies from {channelName} and others: Zobacz {replyCount} odpowiedzi od {channelName} i innych
   Loading replies: Wczytywanie odpowiedzi...
   Comments are turned off: Komentarze są wyłączone
+  Show Replies: Pokaż odpowiedzi
 Up Next: 'Następne'
 
 # Toast Messages
