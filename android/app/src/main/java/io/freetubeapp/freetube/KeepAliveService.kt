@@ -1,5 +1,6 @@
 package io.freetubeapp.freetube
 
+import io.freetubeapp.freetube.helpers.AppLanguage
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -50,14 +51,14 @@ class KeepAliveService : Service() {
     val notificationManager = NotificationManagerCompat.from(applicationContext)
     val channel = NotificationChannel(
       CHANNEL_ID,
-      getString(R.string.keep_alive_channel),
+      AppLanguage.localized(this).getString(R.string.keep_alive_channel),
       NotificationManager.IMPORTANCE_MIN
     )
     notificationManager.createNotificationChannel(channel)
 
     startForeground(1,
       Notification.Builder(this.applicationContext, CHANNEL_ID)
-        .setContentTitle(getString(R.string.keep_alive_notification, getString(R.string.app_name)))
+        .setContentTitle(AppLanguage.localized(this).getString(R.string.keep_alive_notification, getString(R.string.app_name)))
         .setCategory(Notification.CATEGORY_SERVICE)
         .setSmallIcon(R.drawable.ic_media_notification_icon)
         .build())

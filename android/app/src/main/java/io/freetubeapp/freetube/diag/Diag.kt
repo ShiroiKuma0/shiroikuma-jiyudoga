@@ -1,5 +1,6 @@
 package io.freetubeapp.freetube.diag
 
+import io.freetubeapp.freetube.helpers.AppLanguage
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -245,7 +246,7 @@ object Diag {
         return
       }
       manager.createNotificationChannel(
-        NotificationChannel(CHANNEL, c.getString(R.string.diag_channel), NotificationManager.IMPORTANCE_LOW)
+        NotificationChannel(CHANNEL, AppLanguage.localized(c).getString(R.string.diag_channel), NotificationManager.IMPORTANCE_LOW)
       )
       val which = KINDS.filter { isOn(it) }.joinToString(", ") { kindTitle(c, it) }
       val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -253,14 +254,14 @@ object Diag {
         PendingIntent.getBroadcast(c, code, Intent(action).setClass(c, DiagReceiver::class.java), flags)
       val builder = NotificationCompat.Builder(c, CHANNEL)
         .setSmallIcon(R.drawable.ic_media_notification_icon)
-        .setContentTitle(c.getString(R.string.diag_recording))
+        .setContentTitle(AppLanguage.localized(c).getString(R.string.diag_recording))
         .setContentText(which)
         .setStyle(NotificationCompat.BigTextStyle().bigText(which))
         .setOngoing(true)
         .setOnlyAlertOnce(true)
         .setPriority(NotificationCompat.PRIORITY_LOW)
-        .addAction(0, c.getString(R.string.diag_mark), action(1, ACTION_MARK))
-        .addAction(0, c.getString(R.string.diag_all_off), action(2, ACTION_ALL_OFF))
+        .addAction(0, AppLanguage.localized(c).getString(R.string.diag_mark), action(1, ACTION_MARK))
+        .addAction(0, AppLanguage.localized(c).getString(R.string.diag_all_off), action(2, ACTION_ALL_OFF))
       c.packageManager.getLaunchIntentForPackage(c.packageName)?.let {
         builder.setContentIntent(PendingIntent.getActivity(c, 3, it, flags))
       }
@@ -271,9 +272,9 @@ object Diag {
   }
 
   private fun kindTitle(context: Context, kind: String) = when (kind) {
-    "playback" -> context.getString(R.string.diag_kind_playback)
-    "sync" -> context.getString(R.string.diag_kind_sync)
-    "console" -> context.getString(R.string.diag_kind_console)
+    "playback" -> AppLanguage.localized(context).getString(R.string.diag_kind_playback)
+    "sync" -> AppLanguage.localized(context).getString(R.string.diag_kind_sync)
+    "console" -> AppLanguage.localized(context).getString(R.string.diag_kind_console)
     else -> kind
   }
 

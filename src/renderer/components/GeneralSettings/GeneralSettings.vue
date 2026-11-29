@@ -199,6 +199,7 @@ import FtButton from '../FtButton/FtButton.vue'
 import store from '../../store/index'
 
 import allLocales from '../../../../static/locales/activeLocales.json'
+import { skuiOfferedLocales } from '../../helpers/skuiLanguage'
 import { randomArrayItem, showToast } from '../../helpers/utils'
 import { translateWindowTitle } from '../../helpers/strings'
 
@@ -431,15 +432,16 @@ function handleThumbnailPreferenceChange(value) {
   store.dispatch('updateThumbnailPreference', value)
 }
 
-const LOCALE_VALUES = ['system', ...allLocales]
+/** @type {import('vue').ComputedRef<string>} */
+const currentLocale = computed(() => store.getters.getCurrentLocale)
+
+// shiroikuma: the short list of helpers/skuiLanguage.js, the same one the 白い熊 UI picker shows
+const LOCALE_VALUES = computed(() => ['system', ...skuiOfferedLocales(currentLocale.value, allLocales)])
 
 const localeNames = computed(() => [
   t('Settings.General Settings.System Default'),
-  ...process.env.LOCALE_NAMES
+  ...LOCALE_VALUES.value.slice(1).map(locale => process.env.LOCALE_NAMES[allLocales.indexOf(locale)])
 ])
-
-/** @type {import('vue').ComputedRef<string>} */
-const currentLocale = computed(() => store.getters.getCurrentLocale)
 
 /**
  * @param {string} value

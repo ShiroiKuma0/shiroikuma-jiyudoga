@@ -1323,6 +1323,12 @@ Log Viewer:
   Log share failed: Could not share the log
 SKUI:
   Title: 白い熊 自由動画 UI
+  Language:
+    Section: App language
+    Row: 'Language: {language}'
+    Description: >-
+      The language of this app only. "System default" follows the language of the device.
+    System default: System default
   Sections:
     Foundation: Foundation
     Typography: Typography

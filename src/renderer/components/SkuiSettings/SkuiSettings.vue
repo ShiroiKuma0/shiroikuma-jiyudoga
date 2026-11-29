@@ -8,6 +8,37 @@
       <SkuiSectionIndex />
 
       <!--
+        App language: the first section of the default order, and so the first chip
+        (black-yellow-theme, "App language"). One row, which opens the picker; the value it
+        sets is upstream's own locale setting, which Settings › General sets too.
+      -->
+      <SkuiFoldSection
+        section-key="language"
+        :title="$t('SKUI.Language.Section')"
+      >
+        <div class="skuiPillRow skuiIndent1">
+          <button
+            class="skuiPill skuiPillMain skuiPillOpens"
+            type="button"
+            @click="languageDialogOpen = true"
+          >
+            <FontAwesomeIcon
+              :icon="['fas', 'globe']"
+              class="skuiRowIcon skuiRole-view"
+            />
+            <span class="skuiPillLabel">{{ $t('SKUI.Language.Row', { language: languageLabel }) }}</span>
+          </button>
+          <span class="skuiEntrySummary skuiPillSummary">
+            {{ $t('SKUI.Language.Description') }}
+          </span>
+        </div>
+      </SkuiFoldSection>
+      <SkuiLanguageDialog
+        v-if="languageDialogOpen"
+        @close="languageDialogOpen = false"
+      />
+
+      <!--
         Export / Import comes first, as its own separated section — the sister-app
         convention (白い熊 考直's UI page). The two automation rows belong INSIDE it,
         directly below the export rows, so backup lives in one place in every app.
@@ -916,8 +947,11 @@ import SkuiAccountCookies from '../SkuiAccountCookies.vue'
 import SkuiColorRow from './SkuiColorRow.vue'
 import SkuiDiagnostics from './SkuiDiagnostics.vue'
 import SkuiFoldSection from './SkuiFoldSection.vue'
+import SkuiLanguageDialog from './SkuiLanguageDialog.vue'
 import SkuiSectionIndex from './SkuiSectionIndex.vue'
 import { provideSkuiPageLayout } from '../../helpers/skuiPageLayout'
+import { skuiLanguageLabel } from '../../helpers/skuiLanguage'
+import allLocales from '../../../../static/locales/activeLocales.json'
 import SkuiExportImport from './SkuiExportImport.vue'
 import SkuiFontRow from './SkuiFontRow.vue'
 import SkuiSliderRow from './SkuiSliderRow.vue'
@@ -961,6 +995,7 @@ const router = useRouter()
  * colour. An order 白い熊 has dragged is stored and is never touched by a change here.
  */
 const OWN_SECTIONS = {
+  language: { titleKey: 'SKUI.Language.Section', icon: 'globe', color: 'words' },
   backup: { titleKey: 'SKUI.Backup.Export / Import', icon: 'file-export', color: 'reach' },
   sync: { titleKey: 'SKUI.Sync.Section', icon: 'exchange-alt', color: 'reach' },
   download: { titleKey: 'SKUI.Download.Section', icon: 'download', color: 'base' },
@@ -973,6 +1008,7 @@ const OWN_SECTIONS = {
 }
 
 const DEFAULT_SECTION_ORDER = [
+  'language', // words — always first: its chip is the first chip
   'backup', // reach
   'account', // base
   'sync', // reach
@@ -1041,6 +1077,13 @@ function handleResetOrderPrompt(option) {
     pageLayout.resetOrder()
   }
 }
+
+const languageDialogOpen = ref(false)
+const languageLabel = computed(() => skuiLanguageLabel(
+  store.getters.getCurrentLocale,
+  allLocales,
+  t('SKUI.Language.System default')
+))
 
 const panelOpen = ref(false)
 const backupDirectoryName = ref(null)

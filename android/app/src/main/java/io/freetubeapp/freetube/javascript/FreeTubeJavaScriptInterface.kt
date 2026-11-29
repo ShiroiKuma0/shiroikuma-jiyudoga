@@ -22,6 +22,7 @@ import io.freetubeapp.freetube.backup.BackupWriter
 import io.freetubeapp.freetube.backup.StateBackup
 import io.freetubeapp.freetube.backup.StateCategories
 import io.freetubeapp.freetube.diag.Diag
+import io.freetubeapp.freetube.helpers.AppLanguage
 import io.freetubeapp.freetube.helpers.MediaSessionFacade
 import io.freetubeapp.freetube.helpers.Promise
 import io.freetubeapp.freetube.helpers.SafPaths
@@ -1017,6 +1018,15 @@ class FreeTubeJavaScriptInterface(
   @JavascriptInterface
   fun hideSplashScreen() {
     context.state.showSplashScreen = false
+  }
+
+  /**
+   * The language the page has just applied — a BCP-47 tag, empty for "System default" — so that
+   * what Kotlin shows by itself (notifications, the one toast) is in it too. See [AppLanguage].
+   */
+  @JavascriptInterface
+  fun setAppLanguage(tag: String) {
+    AppLanguage.set(context, tag)
   }
 
   @JavascriptInterface

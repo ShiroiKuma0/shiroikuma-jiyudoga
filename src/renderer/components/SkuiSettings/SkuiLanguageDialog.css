@@ -1,0 +1,176 @@
+/* The App language picker. Every colour is a role (helpers/skui.js); nothing is filled. */
+
+.skuiLangScrim {
+  align-items: center;
+  background-color: var(--skui-dialog-scrim);
+  box-sizing: border-box;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 15px;
+  position: fixed;
+
+  /* with FtPrompt's own */
+  z-index: 201;
+}
+
+/* a column whose box takes what is left: the pinned pair and Cancel never scroll */
+.skuiLangCard {
+  background-color: var(--skui-dialog-ground);
+  border: 2px solid var(--skui-dialog-frame);
+  border-radius: 12px;
+  box-sizing: border-box;
+  color: var(--skui-dialog-text);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  inline-size: min(30em, 100%);
+  max-block-size: 100%;
+  padding: 14px;
+}
+
+.skuiLangTitle {
+  align-items: center;
+  color: var(--skui-dialog-title);
+  display: flex;
+  font-size: 1.2em;
+  gap: 0.5em;
+  margin-block: 0 4px;
+  margin-inline: 0;
+}
+
+.skuiLangTitleIcon {
+  color: var(--skui-section-words);
+}
+
+/* one row: mark, flag, name over country, tag */
+.skuiLangRow {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-block-end: 1px solid var(--skui-menu-divider);
+  box-sizing: border-box;
+  color: var(--skui-dialog-text);
+  cursor: pointer;
+  display: flex;
+  flex: 0 0 auto;
+  font: inherit;
+  gap: 0.7em;
+  inline-size: 100%;
+  padding-block: 6px;
+  padding-inline: 12px;
+  text-align: start;
+}
+
+.skuiLangRow:hover,
+.skuiLangRow:focus-visible {
+  background-color: var(--skui-menu-hover);
+}
+
+/* the pinned pair, and the current row inside the box: an outlined pill, thin unless current */
+.skuiLangPill {
+  border: 1.25px solid var(--skui-dialog-button-frame);
+  border-radius: 100px;
+  padding-block: 7px;
+}
+
+.skuiLangPill.skuiLangCurrent {
+  border-width: 3px;
+}
+
+/* no hairline directly above or below the current row's pill, nor under the last row */
+.skuiLangBox .skuiLangRow:has(+ .skuiLangCurrent),
+.skuiLangBox .skuiLangRow:last-child:not(.skuiLangPill) {
+  border-block-end-color: transparent;
+}
+
+/* the selection mark: a radio ring, with its dot on the current one */
+.skuiLangMark {
+  border: 2px solid var(--skui-radio-off);
+  border-radius: 50%;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  block-size: 1.1em;
+  inline-size: 1.1em;
+}
+
+.skuiLangCurrent .skuiLangMark {
+  background-image: radial-gradient(circle, var(--skui-radio-on) 0 42%, transparent 46%);
+  border-color: var(--skui-radio-on);
+}
+
+.skuiLangFlag {
+  flex: 0 0 auto;
+  block-size: 1.7em;
+  inline-size: 1.8em;
+  object-fit: contain;
+}
+
+.skuiLangGlobe {
+  color: var(--skui-section-words);
+  font-size: 1.3em;
+  inline-size: 1.385em;
+}
+
+.skuiLangText {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.skuiLangName {
+  display: block;
+}
+
+.skuiLangCurrent .skuiLangName {
+  font-weight: 700;
+}
+
+.skuiLangRegion {
+  color: var(--skui-note);
+  display: block;
+  font-size: 0.82em;
+}
+
+/* a column of its own, right-aligned on every row, also for right-to-left languages */
+.skuiLangTag {
+  color: var(--skui-note);
+  flex: 0 0 auto;
+  font-family: monospace;
+  font-size: 0.85em;
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+/* the one framed box, which scrolls by itself; it is what separates the pair from the rest */
+.skuiLangBox {
+  border: 1px solid var(--skui-dialog-frame);
+  border-radius: 12px;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 5em;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.skuiLangActions {
+  display: flex;
+  flex: 0 0 auto;
+  margin-block-start: 4px;
+}
+
+.skuiLangCancel {
+  background: none;
+  border: 1.25px solid var(--skui-dialog-button-frame);
+  border-radius: 100px;
+  color: var(--skui-dialog-button-text);
+  cursor: pointer;
+  font: inherit;
+  padding-block: 9px;
+  padding-inline: 1.4em;
+}
+
+.skuiLangCancel:hover,
+.skuiLangCancel:focus-visible {
+  background-color: var(--skui-menu-hover);
+}

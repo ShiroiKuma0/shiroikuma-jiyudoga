@@ -1216,6 +1216,11 @@ SponsorBlock Disabled on Channel: '{channel} で SponsorBlock が無効化され
 SponsorBlock Enabled on Channel: '{channel} で SponsorBlock が有効になりました'
 SKUI:
   Title: 白い熊 自由動画 UI
+  Language:
+    Section: アプリの言語
+    Row: '言語: {language}'
+    Description: このアプリだけの言語です。「システムの既定」は端末の言語に従います。
+    System default: システムの既定
   Sections:
     Foundation: 基礎
     Typography: 文字

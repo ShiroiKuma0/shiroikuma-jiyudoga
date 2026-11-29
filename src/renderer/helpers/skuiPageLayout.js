@@ -11,6 +11,8 @@ import store from '../store/index'
 
 const LAYOUT_KEY = Symbol('skuiPageLayout')
 
+const FIRST_SECTION = 'language'
+
 /** @param {string} json */
 function parseKeys(json) {
   try {
@@ -36,6 +38,14 @@ export function provideSkuiPageLayout(sections) {
   const ordered = computed(() => {
     const byKey = new Map(sections.value.map(section => [section.key, section]))
     const result = []
+
+    // "App language" is the first section. An order stored before the section existed does not
+    // name it — nothing dragged it anywhere yet — so it goes first there too; an order that
+    // names it is left exactly as it was dragged.
+    if (storedOrder.value.length > 0 && !storedOrder.value.includes(FIRST_SECTION) && byKey.has(FIRST_SECTION)) {
+      result.push(byKey.get(FIRST_SECTION))
+      byKey.delete(FIRST_SECTION)
+    }
 
     for (const key of storedOrder.value) {
       if (byKey.has(key)) {

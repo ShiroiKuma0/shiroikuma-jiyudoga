@@ -1,5 +1,6 @@
 package io.freetubeapp.freetube.diag
 
+import io.freetubeapp.freetube.helpers.AppLanguage
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -14,7 +15,7 @@ class DiagReceiver : BroadcastReceiver() {
       Diag.ACTION_MARK -> {
         val number = Diag.mark(context, "the notification")
         if (number > 0) {
-          Toast.makeText(context, context.getString(R.string.diag_marked, number), Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, AppLanguage.localized(context).getString(R.string.diag_marked, number), Toast.LENGTH_SHORT).show()
         }
       }
       Diag.ACTION_ALL_OFF -> Diag.allOff(context)

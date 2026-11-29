@@ -486,6 +486,9 @@ const sideEffectHandlers = {
     i18n.global.locale.value = targetLocale
     await dispatch('getRegionData', targetLocale)
     if (process.env.IS_ANDROID) {
+      // shiroikuma: what Kotlin shows by itself (notifications) follows the app's language;
+      // empty = "System default", where the native strings follow the device by themselves
+      android.setAppLanguage?.(value === 'system' ? '' : targetLocale)
       android.hideSplashScreen()
     }
   },
