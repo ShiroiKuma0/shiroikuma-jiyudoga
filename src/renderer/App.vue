@@ -589,6 +589,25 @@ function isExternalLink(event) {
  * @param {PointerEvent} event
  */
 function handleClick(event) {
+  // 白い熊 自由動画: Ctrl+click (⌘+click on a Mac) on an in-app link opens it in a background
+  // tab, as a middle click does and as it does in a browser; with Shift the new tab comes to
+  // the front. The router ignores a modified click, so without this the default action runs
+  // and the main process answers it with a whole new window.
+  const ctrlOrCommand = process.platform === 'darwin' ? event.metaKey : event.ctrlKey
+
+  if (ctrlOrCommand && event.button === 0 && !event.altKey) {
+    const tabTarget = resolveLinkTarget(event.target)
+
+    if (tabTarget !== null) {
+      event.preventDefault()
+      openTab(
+        { path: tabTarget.path, query: tabTarget.query, title: tabTarget.title },
+        { activate: event.shiftKey }
+      )
+      return
+    }
+  }
+
   if (isExternalLink(event)) {
     handleLinkClick(event)
   }
