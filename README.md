@@ -33,7 +33,7 @@ Every release builds **all three** artifacts, always at the same version:
 - **Android arm64-v8a APK** (native Kotlin WebView wrapper; installs side-by-side with any
   other client as package `shiroikuma.jiyudoga`)
 
-**📥 Latest release: [`0.26.0.1+2026-11-23.14-51.g7f6baa8b+2026-11-15.13-31.gdb559aa7+001`](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases) · [changelog »](CHANGELOG.md)
+**📥 Latest release: [`0.26.0.1+2026-11-28.23-51.g623f0380+2026-11-15.13-31.gdb559aa7+006`](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases) · [changelog »](CHANGELOG.md)
 
 </div>
 
@@ -126,7 +126,8 @@ another — has both arrows greyed and ignores the gesture entirely, and the lis
 on either arrow names only this tab's pages. Out of a fullscreen video, back simply leaves
 fullscreen. On the phone the hardware back follows the same rule, and backgrounds the app once the
 tab has nowhere left to go. `Ctrl`+`T` opens a tab, `Ctrl`+`Shift`+`W` closes one, `Ctrl`+`Tab`
-cycles, and middle-clicking any link opens it in the background.
+cycles, and middle-clicking any link — or `Ctrl`-clicking it — opens it in the background
+(`Ctrl`+`Shift`-click brings the new tab to the front).
 
 **The strip scrolls once the folders outgrow it.** A folder shrinks with its neighbours only down
 to a width still worth reading, and from there the row overflows: a finger swipes it, a wheel
@@ -325,6 +326,13 @@ side nav and the Settings menu wear the same coloured icons, and the player's ow
 rows too. On the UI page each section carries an icon in one of seven colours that say what kind
 of section it is, on its heading and on its chip alike. And every string the fork adds reads in
 proper Japanese.
+
+The first section of that page — and its first chip — is **App language**: 日本語 and English
+pinned on top as two pills, and beneath them one framed box that scrolls by itself with “System
+default” and the forty other languages the app is really translated into, each with its flag, its
+country and its tag. It is the short list, not all fifty-three files upstream ships, and the
+dropdown in Settings › General shows the same one. Upstream's own settings pages get the icons
+too: every switch, slider, field and button there carries one, coloured by what the row does.
 
 ## 🔁 Device sync — the phone and the PC keep the same history
 

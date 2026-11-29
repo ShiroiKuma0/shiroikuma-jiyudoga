@@ -15,6 +15,69 @@ Both are left exactly as published.
 
 ---
 
+## 白い熊 自由動画 `0.26.0.1+2026-11-28.23-51.g623f0380+2026-11-15.13-31.gdb559aa7+006` — 2026-11-29
+
+Built on FreeTube `623f0380` (2026-11-28) + FreeTubeAndroid `db559aa7` (2026-11-15) — **FreeTube
+moved** (38 commits), FreeTubeAndroid did not. Neither upstream raised its version, so
+`FORK_VERSION` stays `0.26.0.1` and the counter runs on (Android versionCode 26001006). Builds
+`+002` to `+005` were test builds and were never released.
+
+### Downloads
+
+- **Android** (arm64-v8a): `shiroikuma-jiyudoga_0.26.0.1+2026-11-28.23-51.g623f0380+2026-11-15.13-31.gdb559aa7+006_arm64-v8a.apk`
+- **GNU/Linux** (amd64): `shiroikuma-jiyudoga_0.26.0.1+2026-11-28.23-51.g623f0380+2026-11-15.13-31.gdb559aa7+006_amd64.deb`
+- **Windows** (x64): `shiroikuma-jiyudoga_0.26.0.1+2026-11-28.23-51.g623f0380+2026-11-15.13-31.gdb559aa7+006_win-x64.zip` — unsigned, so SmartScreen asks on the
+  first run.
+
+### From FreeTube (38 commits)
+
+- **Comment threads deeper than one level work again.**
+- **A full-page captcha shows the IP-block message** instead of a parsing error.
+- **Community posts show @mentions** instead of raw channel URLs.
+- **The profile-assignment dropdown on the subscribe button is no longer cramped**: wider, taller,
+  and long profile names wrap on narrow screens.
+- The preload script is registered on the session with a URL filter instead of on each window.
+- shaka-player 5.3.6, Electron 45.4.1, Vue 3.5.46, vue-i18n 11.4.23, marked 18.3.0,
+  DOMPurify 3.5.0; translation updates in some twenty languages.
+
+### App language
+
+- **“App language” is the first section of the 白い熊 UI page, and its first chip** — also in a
+  section order stored before the section existed; an order in which it was dragged is left alone.
+- **The picker**: 日本語 and English as two pinned pills that never scroll; one framed box that
+  scrolls by itself, with “System default” first and every other listed language by its own name;
+  the current language's row a thick pill; a Cancel pill below. Each row shows a selection mark,
+  the flag, the language in its own words over its country, and the tag.
+- **The short list**: Japanese, English, and the forty languages translated to four fifths or
+  more of upstream's 1,067 strings — one row per language. `en-GB`, upstream's `pt` (Brazil's) and
+  `pt-BR` are dropped as regional variants (Portuguese is Portugal's, `pt-PT`); af, nn, es-MX, ko,
+  lt, es-AR, sl and ca are below four fifths. Every translation stays in the package, “System
+  default” still finds them, and a language chosen earlier stays in force and is shown.
+- **The dropdown in Settings › General shows the same list**, and sets the same one value.
+- **Flags are bundled images** (38, from Noto Color Emoji), never emoji text.
+- **Android: the app's own notifications follow the app's language.** The keep-alive, Diagnostics
+  and automation notifications and the “Mark” toast were Japanese whatever the language; they are
+  English by default now, Japanese in Japanese, and follow the language chosen in the app.
+
+### Theme
+
+- **Icons on upstream's own settings rows**: every switch, slider, labelled field and button in
+  the Settings sections carries an icon, coloured by what the row does — connect green, share
+  orange, block rose, delete red, a person light blue, everything else in the accent.
+- **Row icons of the UI page are centred on the label's first line**, not on the whole row, so
+  the icon of a row with a long explanation stays beside its label.
+- **The last pinned colours are roles now**: the search text in the top bar, disabled sliders,
+  poll marks and the right answer of a quiz, the premiere and error panels over the video, chapter
+  marks, the full-screen title, the LIVE badge, the tick over a chosen channel bubble, the banner
+  of a channel without one.
+
+### Fixes
+
+- **`Ctrl`-click on a link opens a background tab** instead of a whole new window, as a middle
+  click already did; `Ctrl`+`Shift`-click brings the new tab to the front (⌘ on a Mac).
+
+---
+
 ## 白い熊 自由動画 `0.26.0.1+2026-11-23.14-51.g7f6baa8b+2026-11-15.13-31.gdb559aa7+001` — 2026-11-24
 
 Built on FreeTube `7f6baa8b` (2026-11-23) + FreeTubeAndroid `db559aa7` (2026-11-15) — **both
