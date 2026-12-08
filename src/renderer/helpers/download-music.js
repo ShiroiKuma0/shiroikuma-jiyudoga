@@ -39,6 +39,7 @@ import { openSabrDownload } from './download-sabr'
 // a cycle (download-common hands music tracks to this module), but only ever
 // used at call time, by which point both modules have loaded
 import { VideoDownloadError, guardSink, isComplete } from './download-common'
+import { diag, diagError } from './diag'
 
 const WRITE_CHUNK_SIZE = 4 * 1024 * 1024
 
@@ -323,6 +324,7 @@ export async function runMusicDownload({
       onProgress?.('writing', 0)
       const location = await sink.finish()
       onProgress?.('writing', 1)
+      diag('download', `written: ${location}`)
       return location
     } catch (error) {
       await sink.abort().catch((abortError) => console.error('removing the partial download failed', abortError))
@@ -343,16 +345,18 @@ export async function runMusicDownload({
 
     try {
       let total = 0
+      onProgress?.('downloading', 0, { step: 'stream', received: 0, total: 0 })
       session = await openSabrDownload({
         sabrData,
         formats: sabrFormats,
         audioOnly: true,
         audioPool: sabrOpus.length > 0 ? sabrOpus : undefined,
         onBytes: (received) => {
-          onProgress?.('downloading', total > 0 ? Math.min(1, received / total) : 0, { received, total })
+          onProgress?.('downloading', total > 0 ? Math.min(1, received / total) : 0, { received, total, step: 'stream' })
         }
       })
       total = session.totalBytes
+      diag('download', `SABR audio session open: itag ${session.audio.itag} ${session.audio.mimeType ?? ''}, ${total} B expected, ${session.durationSeconds.toFixed(1)} s`)
       if (signal?.aborted) { session.abort() }
 
       const location = await muxInto(isOpus(session.audio.mimeType), session.audioInput, session.durationSeconds)
@@ -362,7 +366,7 @@ export async function runMusicDownload({
       if (signal?.aborted) { throw new VideoDownloadError('canceled') }
       if (error instanceof VideoDownloadError) { throw error }
 
-      console.error('SABR audio download failed, trying the direct stream URL', error)
+      diagError('download', 'SABR audio download failed, trying the direct stream URL', error)
       lastError = error
     } finally {
       signal?.removeEventListener('abort', onAbort)
@@ -378,12 +382,14 @@ export async function runMusicDownload({
   }
 
   try {
+    onProgress?.('downloading', 0, { step: 'direct', received: 0, total: 0 })
+    diag('download', `trying the direct audio URL, itag ${format.itag ?? '?'}`)
     const blob = await fetchRangedBlob(format.url, {
       maxBytes: MAX_AUDIO_BYTES,
       signal,
       tooLargeError: () => new VideoDownloadError('video-too-large'),
       onProgress: (received, total) => {
-        onProgress?.('downloading', total > 0 ? Math.min(1, received / total) : 0, { received, total: total > 0 ? total : 0 })
+        onProgress?.('downloading', total > 0 ? Math.min(1, received / total) : 0, { received, total: total > 0 ? total : 0, step: 'direct' })
       }
     })
     onProgress?.('downloading', 1)
@@ -396,6 +402,7 @@ export async function runMusicDownload({
   } catch (error) {
     if (error instanceof VideoDownloadError) { throw error }
     if (signal?.aborted) { throw new VideoDownloadError('canceled') }
+    diagError('download', 'the direct audio download failed', error)
     throw new VideoDownloadError('download-failed', String(error))
   }
 }

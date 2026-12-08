@@ -55,7 +55,7 @@ async function openDesktopSink(fileName) {
 export async function downloadVideoDesktop({ title, channel, published, videoId, ...rest }) {
   let fileName = ''
 
-  const { location, resolution, failedSubtitles } = await runDownload({
+  const { location, resolution, failedSubtitles, source, subtitlesViaInvidious = [] } = await runDownload({
     ...rest,
     videoId,
     openSink: (resolution, ext) => {
@@ -68,5 +68,5 @@ export async function downloadVideoDesktop({ title, channel, published, videoId,
     }
   })
 
-  return { fileName, filePath: location, resolution, failedSubtitles }
+  return { fileName, filePath: location, resolution, failedSubtitles, source, subtitlesViaInvidious }
 }

@@ -402,6 +402,45 @@ export async function getLocalMusicSearch(query, params, safetyMode) {
 }
 
 /**
+ * 白い熊 自由動画: the caption tracks of a video as a client answers that YouTube asks no
+ * proof-of-origin token of. The watch page's own caption URLs (WEB) carry our token, and
+ * when YouTube does not accept it the timedtext endpoint answers 200 with an empty body —
+ * for every track. These URLs need no token at all (the same route yt-dlp takes).
+ * Used by the download button when its first fetch comes back empty.
+ * @param {string} videoId
+ * @returns {Promise<{ url: string, language: string, vssId: string, kind: string, isTranslatable: boolean }[]>}
+ */
+export async function getLocalCaptionTracksWithoutToken(videoId) {
+  const innertube = await createInnertube()
+
+  const response = await innertube.actions.execute('/player', {
+    videoId,
+    client: 'VISIONOS',
+    racyCheckOk: true,
+    contentCheckOk: true
+  })
+
+  const tracks = response.data?.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? []
+
+  if (tracks.length === 0) {
+    const status = response.data?.playabilityStatus
+    throw new Error(`no caption tracks in the answer: HTTP ${response.status_code}, playability ${status?.status ?? '(none)'}` +
+      `${status?.reason ? ` — ${status.reason}` : ''}; fields ${Object.keys(response.data ?? {}).join(',')}`)
+  }
+
+  return tracks
+    .filter((track) => typeof track.baseUrl === 'string' && track.baseUrl !== '')
+    .map((track) => ({
+      url: track.baseUrl,
+      language: track.languageCode,
+      vssId: track.vssId ?? '',
+      // 'asr' auto-generated, 'frc' forced, '' an ordinary track
+      kind: track.kind ?? '',
+      isTranslatable: track.isTranslatable === true
+    }))
+}
+
+/**
  * 白い熊 自由動画: what YouTube Music knows about a track beyond its streams, for
  * the tags of a downloaded song (helpers/download-music.js): the square cover
  * art at its original size, and the lyrics. Either is null when YouTube Music

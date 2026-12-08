@@ -1,39 +1,48 @@
 <template>
-  <div
-    class="skuiDownloadOverlay"
-    role="alertdialog"
-    aria-modal="true"
-  >
-    <div class="skuiDownloadBox">
-      <h3 class="skuiDownloadTitle">
-        {{ title }}
-      </h3>
+  <!-- in .app, not in the watch page: a fixed box inside the page is sized by the page -->
+  <Teleport to=".app">
+    <div
+      class="skuiDownloadOverlay"
+      role="alertdialog"
+      aria-modal="true"
+    >
+      <div class="skuiDownloadBox">
+        <h3 class="skuiDownloadTitle">
+          {{ title }}
+        </h3>
 
-      <p class="skuiDownloadBody">
-        {{ body }}
-      </p>
+        <p class="skuiDownloadBody">
+          {{ body }}
+        </p>
 
-      <div
-        v-if="!isFinished"
-        class="skuiDownloadTrack"
-      >
         <div
-          class="skuiDownloadBar"
-          :style="{ inlineSize: `${Math.round(fraction * 100)}%` }"
-        />
-      </div>
-
-      <div class="skuiDownloadActions">
-        <button
-          class="skuiPill"
-          type="button"
-          @click="dismiss"
+          v-if="!isFinished"
+          class="skuiDownloadTrack"
         >
-          {{ isFinished ? t('SKUI.Download.OK') : t('SKUI.Download.Cancel') }}
-        </button>
+          <!-- nothing measurable yet: a bar that moves by itself says the dialog is alive -->
+          <div
+            v-if="isWaiting"
+            class="skuiDownloadBar skuiDownloadBarWaiting"
+          />
+          <div
+            v-else
+            class="skuiDownloadBar"
+            :style="{ inlineSize: `${Math.round(fraction * 100)}%` }"
+          />
+        </div>
+
+        <div class="skuiDownloadActions">
+          <button
+            class="skuiPill"
+            type="button"
+            @click="dismiss"
+          >
+            {{ isFinished ? t('SKUI.Download.OK') : t('SKUI.Download.Cancel') }}
+          </button>
+        </div>
       </div>
     </div>
-  </div>
+  </Teleport>
 </template>
 
 <script setup>
@@ -58,6 +67,11 @@ const props = defineProps({
     type: Number,
     default: 0
   },
+  /** @type {'' | 'subtitles' | 'stream' | 'direct' | 'invidious'} what the download is waiting for */
+  step: {
+    type: String,
+    default: ''
+  },
   fileName: {
     type: String,
     default: ''
@@ -75,6 +89,9 @@ const { t } = useI18n()
 // once it is over the only action left is dismissing the outcome; while it runs
 // the same button aborts
 const isFinished = computed(() => props.stage === 'done' || props.stage === 'failed')
+
+// before the first byte, and while the size is unknown, there is no fraction to draw
+const isWaiting = computed(() => props.stage === 'downloading' && !(props.fraction > 0))
 
 function dismiss() {
   if (isFinished.value) {
@@ -120,10 +137,28 @@ const body = computed(() => {
       return t('SKUI.Download.Muxing')
     case 'writing':
       return t('SKUI.Download.Writing')
-    default:
-      return props.total > 0
+    default: {
+      // nothing received yet: say what is being waited for instead of a bare dash
+      if (!(props.received > 0)) {
+        switch (props.step) {
+          case 'subtitles': return t('SKUI.Download.Step subtitles')
+          case 'direct': return t('SKUI.Download.Step direct')
+          case 'invidious': return t('SKUI.Download.Step invidious')
+          default: return t('SKUI.Download.Step stream')
+        }
+      }
+
+      const bytes = props.total > 0
         ? `${formatBytes(props.received)} / ${formatBytes(props.total)}`
         : formatBytes(props.received)
+      const source = props.step === 'direct'
+        ? t('SKUI.Download.Step direct receiving')
+        : props.step === 'invidious'
+          ? t('SKUI.Download.Step invidious receiving')
+          : t('SKUI.Download.Step stream receiving')
+
+      return `${source}\n${bytes}`
+    }
   }
 })
 </script>

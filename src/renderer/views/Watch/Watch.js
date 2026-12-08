@@ -52,6 +52,7 @@ import { MANIFEST_TYPE_SABR } from '../../helpers/player/SabrManifestParser'
 import { createUnplayableFormatFilter, isPlayableMimeType } from '../../helpers/player/codecSupport'
 import { useI18n } from 'vue-i18n'
 import { isMusicTrack, parseMusicTags } from '../../helpers/download-music'
+import { diagError } from '../../helpers/diag'
 
 /**
  * @typedef {{
@@ -1993,6 +1994,13 @@ export default defineComponent({
         poToken,
         // a token YouTube leaves "pending" streams only the first minute (SabrSchemePlugin)
         refreshPoToken: () => generateFreshContentPoToken(videoId),
+        // the player's replacement token, once YouTube accepts it, becomes the session's
+        // token: the download button's own SABR session starts from it
+        onPoTokenAccepted: (token) => {
+          if (this.sabrData?.videoId === videoId) {
+            this.sabrData.poToken = token
+          }
+        },
         ustreamerConfig: videoInfo.player_config.media_common_config.media_ustreamer_request_config.video_playback_ustreamer_config,
         clientInfo
       }
@@ -2329,6 +2337,7 @@ export default defineComponent({
         fraction: 0,
         received: 0,
         total: 0,
+        step: '',
         fileName: '',
         message: ''
       }
@@ -2342,7 +2351,7 @@ export default defineComponent({
           ? parseMusicTags({ title: this.videoTitle, channel: this.channelName, description: this.plainVideoDescription })
           : null
 
-        const { fileName, failedSubtitles } = await downloadVideo({
+        const { fileName, failedSubtitles, source, subtitlesViaInvidious = [] } = await downloadVideo({
           adaptiveFormats: this.adaptiveFormats,
           legacyFormats: this.legacyFormats,
           videoId: this.videoId,
@@ -2354,10 +2363,11 @@ export default defineComponent({
           channel: musicTags?.artist ?? this.channelName,
           published: this.videoPublished,
           chapters: this.videoChapters,
-          // the spoken language: the auto-generated track is always in it, while the first
-          // track in the list may be an auto-translation into the UI language
-          language: (this.captions.find((track) => track.id?.startsWith('a.')) ??
-            this.captions.find((track) => !track.isAutotranslated))?.language,
+          // the spoken language: the auto-generated track is always in it. Without one it is
+          // not guessed from the other tracks — the list is sorted for the reader, so its first
+          // entry tagged an English film as Japanese; the audio format's own language, where
+          // YouTube names it, is used by the download itself
+          language: this.captions.find((track) => track.id?.startsWith('a.'))?.language,
           subtitleTracks,
           musicTags,
           signal: controller.signal,
@@ -2369,7 +2379,8 @@ export default defineComponent({
               stage,
               fraction,
               received: detail?.received ?? this.downloadState.received,
-              total: detail?.total ?? this.downloadState.total
+              total: detail?.total ?? this.downloadState.total,
+              step: detail?.step ?? this.downloadState.step
             }
           }
         })
@@ -2379,13 +2390,17 @@ export default defineComponent({
           fraction: 1,
           received: 0,
           total: 0,
+          step: '',
           fileName,
-          message: failedSubtitles.length > 0
-            ? this.t('SKUI.Download.Subtitles Missing', { tracks: failedSubtitles.join(', ') })
-            : ''
+          // what was left out, and whatever a third party was asked for on the way
+          message: [
+            failedSubtitles.length > 0 ? this.t('SKUI.Download.Subtitles Missing', { tracks: failedSubtitles.join(', ') }) : '',
+            (source ?? '').startsWith('Invidious') ? this.t('SKUI.Download.Video Via Invidious') : '',
+            subtitlesViaInvidious.length > 0 ? this.t('SKUI.Download.Subtitles Via Invidious', { tracks: subtitlesViaInvidious.join(', ') }) : ''
+          ].filter((line) => line !== '').join('\n\n')
         }
       } catch (error) {
-        console.error('video download failed', error)
+        diagError('download', 'video download failed', error)
 
         if (error?.code === 'canceled') {
           this.downloadState = null
@@ -2403,6 +2418,7 @@ export default defineComponent({
             fraction: 0,
             received: 0,
             total: 0,
+            step: '',
             fileName: '',
             message: messages[error?.code] ?? this.t('SKUI.Download.Failed')
           }

@@ -86,7 +86,7 @@ function openAndroidSink(tree, fileName) {
 export async function downloadVideoAndroid({ title, channel, published, videoId, ...rest }) {
   const tree = await ensureDownloadDirectory()
 
-  const { location, resolution, failedSubtitles } = await runDownload({
+  const { location, resolution, failedSubtitles, source, subtitlesViaInvidious = [] } = await runDownload({
     ...rest,
     videoId,
     openSink: async (resolution, ext) => {
@@ -99,5 +99,5 @@ export async function downloadVideoAndroid({ title, channel, published, videoId,
     }
   })
 
-  return { fileName: location, resolution, failedSubtitles }
+  return { fileName: location, resolution, failedSubtitles, source, subtitlesViaInvidious }
 }

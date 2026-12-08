@@ -8,6 +8,9 @@
 // whatever arrives goes through the same parser and tag stripper either way.
 
 import { fetchCaptionFormat } from './study-export-common'
+import { diag, diagError } from './diag'
+import { invidiousFetch, invidiousGetVideoInformation } from './api/invidious'
+import store from '../store/index'
 
 /**
  * @typedef {object} SubtitleTrackChoice
@@ -150,12 +153,159 @@ function isYouTubeTimedtext(url) {
 }
 
 /**
+ * The same track on the token-free route: the watch page's caption URLs carry our
+ * proof-of-origin token, and timedtext answers with an empty body when YouTube does not
+ * accept it. Another client's URLs for the same video need none.
  * @param {SubtitleTrackChoice} track
+ * @param {CaptionRoutes} routes
  * @returns {Promise<string | null>}
  */
-async function fetchTrackText(track) {
+async function fetchTrackTextWithoutToken(track, routes) {
+  const { diagKind, formats } = routes
+
+  let tracks
+  try {
+    tracks = await routes.tokenFreeTracks()
+  } catch (error) {
+    diagError(diagKind, 'subtitles: the token-free caption list could not be fetched', error)
+    return null
+  }
+
+  // what the refused URL asked for: the source track, and for an auto-translation its target
+  const asked = new URL(track.url)
+  const language = asked.searchParams.get('lang') ?? track.language
+  const kind = asked.searchParams.get('kind') ?? ''
+  const translateTo = asked.searchParams.get('tlang')
+
+  const source = (track.id && !translateTo ? tracks.find((candidate) => candidate.vssId === track.id) : undefined) ??
+    tracks.find((candidate) => candidate.language === language && candidate.kind === kind) ??
+    (translateTo ? tracks.find((candidate) => candidate.isTranslatable) : undefined)
+
+  if (source === undefined) {
+    diag(diagKind, `subtitles: no token-free track for ${track.label} (${language}${kind ? `, ${kind}` : ''}) among ${tracks.length}`)
+    return null
+  }
+
+  const url = new URL(source.url)
+  if (translateTo) {
+    url.searchParams.set('tlang', translateTo)
+  }
+
+  let text = null
+  for (const format of formats) {
+    text ??= await fetchCaptionFormat(url.toString(), format)
+  }
+  diag(diagKind, `subtitles: ${track.label} over the token-free route: ${text === null ? 'nothing' : `${text.length} characters`}`)
+  return text
+}
+
+/**
+ * The last route: the same track from the Invidious instance, which fetches captions with
+ * its own standing at YouTube. Its WebVTT goes through the same parser as everything else.
+ * @param {SubtitleTrackChoice} track
+ * @param {CaptionRoutes} routes
+ * @returns {Promise<string | null>}
+ */
+async function fetchTrackTextFromInvidious(track, routes) {
+  const { diagKind } = routes
+  const instance = store.getters.getCurrentInvidiousInstanceUrl
+  if (!instance) { return null }
+
+  try {
+    const captions = await routes.invidiousCaptions()
+
+    const asked = new URL(track.url)
+    const language = asked.searchParams.get('lang') ?? track.language
+    const translateTo = asked.searchParams.get('tlang')
+
+    // an auto-translation is asked of its source track; everything else by its own name
+    const source = (translateTo ? undefined : captions.find((caption) => caption.label === track.label)) ??
+      captions.find((caption) => caption.language_code === language)
+
+    if (source === undefined) {
+      diag(diagKind, `subtitles: Invidious has no track for ${track.label} (${language}) among ${captions.length}`)
+      return null
+    }
+
+    const url = new URL(instance + source.url)
+    if (translateTo) {
+      url.searchParams.set('tlang', translateTo)
+    }
+
+    const response = await invidiousFetch(url)
+    const text = response.ok ? await response.text() : ''
+
+    diag(diagKind, `subtitles: ${track.label} from Invidious (${new URL(instance).hostname}): HTTP ${response.status}, ${text.length} characters`)
+
+    if (!CUE_TIMING.test(text.split('\n').find((line) => line.includes('-->')) ?? '')) { return null }
+
+    routes.viaInvidious.push(track.label)
+    return text
+  } catch (error) {
+    diagError(diagKind, `subtitles: ${track.label} could not be fetched from Invidious`, error)
+    return null
+  }
+}
+
+/**
+ * The further routes for a caption track YouTube answers with nothing: each list is asked
+ * for at most once, and only when a track came back empty.
+ * @typedef {object} CaptionRoutes
+ * @property {() => Promise<Awaited<ReturnType<import('./api/local').getLocalCaptionTracksWithoutToken>>>} tokenFreeTracks
+ * @property {() => Promise<{ label: string, language_code: string, url: string }[]>} invidiousCaptions
+ * @property {string[]} formats timedtext formats to ask for, in order of preference
+ * @property {'download' | 'playback'} diagKind which diagnostics file hears about it
+ * @property {string[]} viaInvidious labels of the tracks that came from Invidious
+ */
+
+/**
+ * @param {string} videoId
+ * @param {object} [options]
+ * @param {string[]} [options.formats]
+ * @param {'download' | 'playback'} [options.diagKind]
+ * @returns {CaptionRoutes}
+ */
+export function createCaptionRoutes(videoId, { formats = ['srt', 'vtt'], diagKind = 'download' } = {}) {
+  let tokenFreeTracks = null
+  let invidiousCaptions = null
+
+  return {
+    tokenFreeTracks: () => (tokenFreeTracks ??= import('./api/local')
+      .then(({ getLocalCaptionTracksWithoutToken }) => getLocalCaptionTracksWithoutToken(videoId))),
+    invidiousCaptions: () => (invidiousCaptions ??= invidiousGetVideoInformation(videoId)
+      .then((result) => result?.captions ?? [])),
+    formats,
+    diagKind,
+    viaInvidious: []
+  }
+}
+
+/**
+ * A caption track whose own address came back empty, over the other routes: a YouTube
+ * client that needs no proof-of-origin token, then the Invidious instance.
+ * @param {SubtitleTrackChoice} track
+ * @param {CaptionRoutes} routes
+ * @returns {Promise<string | null>} SRT or WebVTT
+ */
+export async function fetchCaptionOverOtherRoutes(track, routes) {
+  return await fetchTrackTextWithoutToken(track, routes) ??
+    await fetchTrackTextFromInvidious(track, routes)
+}
+
+/**
+ * @param {SubtitleTrackChoice} track
+ * @param {CaptionRoutes | null} routes
+ * @returns {Promise<string | null>}
+ */
+async function fetchTrackText(track, routes) {
   if (isYouTubeTimedtext(track.url)) {
-    return await fetchCaptionFormat(track.url, 'srt') ?? await fetchCaptionFormat(track.url, 'vtt')
+    const text = await fetchCaptionFormat(track.url, 'srt') ?? await fetchCaptionFormat(track.url, 'vtt')
+
+    if (text !== null || routes === null) {
+      return text
+    }
+
+    return await fetchCaptionOverOtherRoutes(track, routes)
   }
 
   try {
@@ -171,11 +321,14 @@ async function fetchTrackText(track) {
  * Fetches the chosen tracks, in the order given. A track that cannot be fetched
  * or holds no cues is left out rather than failing the download.
  * @param {SubtitleTrackChoice[]} tracks
- * @returns {Promise<{ subtitles: DownloadSubtitle[], failed: string[] }>}
+ * @param {string} [videoId] opens the token-free route for tracks YouTube answers with nothing
+ * @returns {Promise<{ subtitles: DownloadSubtitle[], failed: string[], viaInvidious: string[] }>}
  */
-export async function fetchDownloadSubtitles(tracks) {
+export async function fetchDownloadSubtitles(tracks, videoId) {
+  const routes = videoId ? createCaptionRoutes(videoId) : null
+
   const results = await Promise.all((tracks ?? []).map(async (track) => {
-    const text = await fetchTrackText(track)
+    const text = await fetchTrackText(track, routes)
     if (text === null) { return null }
 
     let cues = parseSubtitleCues(text)
@@ -189,6 +342,8 @@ export async function fetchDownloadSubtitles(tracks) {
 
   return {
     subtitles: results.filter((result) => result !== null),
-    failed: (tracks ?? []).filter((_, index) => results[index] === null).map((track) => track.label)
+    failed: (tracks ?? []).filter((_, index) => results[index] === null).map((track) => track.label),
+    // told to the person afterwards: a third party was asked on their behalf
+    viaInvidious: routes?.viaInvidious ?? []
   }
 }

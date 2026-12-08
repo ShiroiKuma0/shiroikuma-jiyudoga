@@ -170,6 +170,7 @@ import {
 import { MANIFEST_TYPE_SABR } from '../../helpers/player/SabrManifestParser.js'
 import { describeRecentSabrSegments, setupSabrScheme } from '../../helpers/player/SabrSchemePlugin.js'
 import { diag, diagError, diagState, diagWarn } from '../../helpers/diag'
+import { createCaptionRoutes, fetchCaptionOverOtherRoutes } from '../../helpers/download-subtitles'
 import { STATE_BUFFERING, STATE_PAUSED, STATE_PLAYING, updateMediaSessionState } from '../../helpers/android/media-session'
 import android from 'android'
 
@@ -1359,6 +1360,44 @@ if (process.env.SUPPORTS_LOCAL_API && props.sabrData) {
 
 // #region request/response filters
 
+/** @type {{ videoId: string, routes: import('../../helpers/download-subtitles').CaptionRoutes } | null} */
+let captionRoutes = null
+
+/**
+ * @param {URL} url the timedtext address that came back empty
+ * @returns {Promise<string | null>} WebVTT
+ */
+async function fetchEmptyCaptionAgain(url) {
+  if (captionRoutes?.videoId !== props.videoId) {
+    captionRoutes = { videoId: props.videoId, routes: createCaptionRoutes(props.videoId, { formats: ['vtt'], diagKind: 'playback' }) }
+  }
+
+  const caption = props.captions.find((track) => {
+    try {
+      const own = new URL(track.url)
+      return own.searchParams.get('lang') === url.searchParams.get('lang') &&
+        own.searchParams.get('kind') === url.searchParams.get('kind') &&
+        own.searchParams.get('tlang') === url.searchParams.get('tlang')
+    } catch {
+      return false
+    }
+  })
+
+  diag('playback', `subtitles: ${caption?.label ?? url.searchParams.get('lang')} came back empty from YouTube, trying the other routes`)
+
+  try {
+    return await fetchCaptionOverOtherRoutes({
+      id: caption?.id,
+      url: url.toString(),
+      label: caption?.label ?? url.searchParams.get('lang') ?? '',
+      language: caption?.language ?? url.searchParams.get('lang') ?? ''
+    }, captionRoutes.routes)
+  } catch (error) {
+    diagError('playback', 'subtitles: the other routes failed', error)
+    return null
+  }
+}
+
 /** @type {shaka.extern.ResponseFilter} */
 async function responseFilter(type, response, context) {
   if (type === RequestType.SEGMENT) {
@@ -1387,6 +1426,18 @@ async function responseFilter(type, response, context) {
       response.headers = redirectResponse.headers
       response.uri = redirectResponse.uri
     } else {
+      // shiroikuma: timedtext answers a proof-of-origin token it does not accept with 200 and
+      // an empty body, for every track — the subtitle menu then lists tracks that show nothing.
+      // The same track is fetched over the routes the download button uses.
+      if (process.env.SUPPORTS_LOCAL_API && url.hostname.endsWith('.youtube.com') && url.pathname === '/api/timedtext' &&
+        (!response.data || response.data.byteLength === 0)) {
+        const text = await fetchEmptyCaptionAgain(url)
+
+        if (text !== null) {
+          response.data = new TextEncoder().encode(text).buffer
+        }
+      }
+
       // Fix positioning for auto-generated subtitles
       if (url.hostname.endsWith('.youtube.com') && url.pathname === '/api/timedtext' &&
         url.searchParams.get('caps') === 'asr' && url.searchParams.get('kind') === 'asr' && url.searchParams.get('fmt') === 'vtt') {

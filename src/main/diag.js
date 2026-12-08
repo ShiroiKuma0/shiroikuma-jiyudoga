@@ -17,7 +17,7 @@ import { appendFile, copyFile, mkdir, open, readdir, readFile, rm, rmdir, stat, 
  */
 
 /** In the order the settings page shows them. */
-export const DIAG_KINDS = ['playback', 'sync', 'console']
+export const DIAG_KINDS = ['playback', 'download', 'sync', 'console']
 
 const PREFIX = 'jiyudoga-'
 const EXT = '.txt'

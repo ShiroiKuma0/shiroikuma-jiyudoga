@@ -5,6 +5,7 @@
 
 import { invidiousGetVideoInformation } from './api/invidious'
 import { fetchRangedBlob } from './ranged-download'
+import { diag, diagError } from './diag'
 
 // keep renderer memory in check — the whole file passes through the muxer
 export const MAX_VIDEO_BYTES = 400 * 1024 * 1024
@@ -65,14 +66,19 @@ export async function fetchCaptionFormat(trackUrl, format) {
     }
     try {
       const response = await fetch(url.toString())
-      if (response.ok) {
-        const text = await response.text()
-        if (text.trim() !== '') {
-          return text
-        }
+      const text = await response.text()
+
+      if (response.ok && text.trim() !== '') {
+        return text
       }
+
+      // an empty 200 is how timedtext refuses a request it does not accept
+      diag('download', () => `caption ${format} for ${url.searchParams.get('lang')}${url.searchParams.get('tlang') ? ' → ' + url.searchParams.get('tlang') : ''} ` +
+        `(${url.searchParams.get('kind') ?? 'manual'}), attempt ${attempt + 1}: HTTP ${response.status}, ${text.length} characters; ` +
+        `parameters ${[...url.searchParams.keys()].join(',')}; pot ${url.searchParams.get('pot') ? 'present' : 'absent'}` +
+        (text.trim() !== '' ? `\n${text.slice(0, 300)}` : ''))
     } catch (error) {
-      console.error(`caption ${format} fetch failed`, error)
+      diagError('download', `caption ${format} fetch failed`, error)
     }
   }
   return null

@@ -1,57 +1,60 @@
 <template>
-  <div
-    class="skuiDownloadOverlay"
-    role="dialog"
-    aria-modal="true"
-    tabindex="-1"
-    @click.self="emit('cancel')"
-    @keydown.esc="emit('cancel')"
-  >
-    <div class="skuiDownloadBox">
-      <h3 class="skuiDownloadTitle">
-        {{ t('SKUI.Download.Subtitles Title') }}
-      </h3>
+  <!-- in .app, not in the watch page: a fixed box inside the page is sized by the page -->
+  <Teleport to=".app">
+    <div
+      class="skuiDownloadOverlay"
+      role="dialog"
+      aria-modal="true"
+      tabindex="-1"
+      @click.self="emit('cancel')"
+      @keydown.esc="emit('cancel')"
+    >
+      <div class="skuiDownloadBox">
+        <h3 class="skuiDownloadTitle">
+          {{ t('SKUI.Download.Subtitles Title') }}
+        </h3>
 
-      <p class="skuiDownloadBody">
-        {{ t('SKUI.Download.Subtitles Body') }}
-      </p>
+        <p class="skuiDownloadBody">
+          {{ t('SKUI.Download.Subtitles Body') }}
+        </p>
 
-      <div class="skuiSubtitleList">
-        <label
-          v-for="track in rows"
-          :key="track.key"
-          class="skuiCheck"
-        >
-          <input
-            type="checkbox"
-            :checked="selected.has(track.key)"
-            @change="toggle(track.key, $event.target.checked)"
+        <div class="skuiSubtitleList">
+          <label
+            v-for="track in rows"
+            :key="track.key"
+            class="skuiCheck"
           >
-          <span>{{ track.label }}</span>
-        </label>
-      </div>
+            <input
+              type="checkbox"
+              :checked="selected.has(track.key)"
+              @change="toggle(track.key, $event.target.checked)"
+            >
+            <span>{{ track.label }}</span>
+          </label>
+        </div>
 
-      <div class="skuiDownloadActions">
-        <button
-          class="skuiPill"
-          type="button"
-          @click="emit('cancel')"
-        >
-          {{ t('SKUI.Download.Cancel') }}
-        </button>
-        <span class="skuiActionSpacer" />
-        <button
-          class="skuiPill skuiPillPrimary"
-          type="button"
-          @click="start"
-        >
-          {{ selected.size > 0
-            ? t('SKUI.Download.Download With Subtitles', { count: selected.size }, selected.size)
-            : t('SKUI.Download.Download Without Subtitles') }}
-        </button>
+        <div class="skuiDownloadActions">
+          <button
+            class="skuiPill"
+            type="button"
+            @click="emit('cancel')"
+          >
+            {{ t('SKUI.Download.Cancel') }}
+          </button>
+          <span class="skuiActionSpacer" />
+          <button
+            class="skuiPill skuiPillPrimary"
+            type="button"
+            @click="start"
+          >
+            {{ selected.size > 0
+              ? t('SKUI.Download.Download With Subtitles', { count: selected.size }, selected.size)
+              : t('SKUI.Download.Download Without Subtitles') }}
+          </button>
+        </div>
       </div>
     </div>
-  </div>
+  </Teleport>
 </template>
 
 <script setup>
@@ -127,7 +130,10 @@ function start() {
 <style scoped src="./SkuiDownloadProgress.css" />
 <style scoped>
 .skuiSubtitleList {
+  flex: 1 1 auto;
   margin-block-start: 12px;
+  min-block-size: 0;
+  overflow-y: auto;
 }
 
 .skuiCheck {

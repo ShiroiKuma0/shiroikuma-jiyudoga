@@ -15,6 +15,8 @@ import android from 'android'
 export const DIAG_KINDS = [
   // what the player and the stream did: playhead rewinds, SABR segments and sessions, decoder stalls
   { key: 'playback', group: 'Playback', icon: 'film', role: 'view' },
+  // every video download: which source was tried, what it delivered, and why one gave up
+  { key: 'download', group: 'Download', icon: 'download', role: 'share' },
   // every device-sync run: what was read, merged and sent, and why one failed
   { key: 'sync', group: 'Sync', icon: 'exchange-alt', role: 'connect' },
   // every warning and error the app prints, including the ones Chromium reports on its behalf
@@ -68,7 +70,7 @@ export function startDiag() {
 /**
  * One entry into today's file of `kind` — when its switch is on; otherwise nothing at all happens.
  * Multi-line text stays one entry (continuation lines are indented in the file).
- * @param {'playback' | 'sync' | 'console'} kind
+ * @param {'playback' | 'download' | 'sync' | 'console'} kind
  * @param {string | (() => string)} text a function is only called when the kind is on
  */
 export function diag(kind, text) {
@@ -90,7 +92,7 @@ export function diag(kind, text) {
 /**
  * For the lines that also belong in the console: printed as a warning (so the log viewer and the
  * console kind have it) AND written to `kind`.
- * @param {'playback' | 'sync'} kind
+ * @param {'playback' | 'download' | 'sync'} kind
  * @param {string} text
  * @param {...any} extra printed as-is, written as text (an Error, a value)
  */
@@ -111,7 +113,7 @@ function withExtra(text, extra) {
 
 /**
  * As {@link diagWarn}, printed as an error.
- * @param {'playback' | 'sync'} kind
+ * @param {'playback' | 'download' | 'sync'} kind
  * @param {string} text
  * @param {...any} extra
  */

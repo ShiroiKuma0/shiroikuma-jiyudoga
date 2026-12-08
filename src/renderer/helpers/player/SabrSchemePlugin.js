@@ -85,6 +85,8 @@ const MAX_SABR_REDIRECTS = 5
  * @property {boolean} poTokenRefreshing
  * @property {number} poTokenRefreshes
  * @property {(() => Promise<string>) | undefined} refreshPoToken
+ * @property {string | undefined} poTokenBase64 - the last replacement token, as minted
+ * @property {((token: string) => void) | undefined} onPoTokenAccepted - told the replacement YouTube accepted
  */
 /**
  * @typedef TimeoutController
@@ -369,6 +371,7 @@ function refreshPoTokenFor(currentState) {
   state.refreshPoToken()
     .then((token) => {
       state.poToken = base64ToU8(token)
+      state.poTokenBase64 = token
       state.poTokenGeneration++
     })
     .catch((error) => {
@@ -601,6 +604,12 @@ async function doRequest(
               currentState.sabrStreamState.poTokenRefreshes > 0
             ) {
               diagWarn('playback', `SABR: replacement PO token accepted after ${currentState.sabrStreamState.poTokenRefreshes} refresh(es)`)
+
+              // the watch page keeps it: the download button opens its own session, and
+              // with the first token that one would be refused all over again
+              if (currentState.sabrStreamState.poTokenBase64) {
+                currentState.sabrStreamState.onPoTokenAccepted?.(currentState.sabrStreamState.poTokenBase64)
+              }
             }
 
             currentState.sabrStreamState.protectionStatus = streamProtectionStatus.status
@@ -963,6 +972,8 @@ export function setupSabrScheme(sabrData, getPlayer, getManifest, playerWidth, p
     poTokenRefreshing: false,
     poTokenRefreshes: 0,
     refreshPoToken: sabrData.refreshPoToken,
+    poTokenBase64: undefined,
+    onPoTokenAccepted: sabrData.onPoTokenAccepted,
   }
 
   shaka.net.NetworkingEngine.registerScheme('sabr', (uri, request, requestType, _progressUpdated, headersReceived, _config) => {

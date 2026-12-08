@@ -9,6 +9,7 @@
     <string name="diag_all_off">すべてオフ</string>
     <string name="diag_marked">マーク #%1$d</string>
     <string name="diag_kind_playback">再生</string>
+    <string name="diag_kind_download">保存</string>
     <string name="diag_kind_sync">同期</string>
     <string name="diag_kind_console">コンソール</string>
     <!-- Automation export / import (automation/AutomationDataService.kt): the foreground notification -->

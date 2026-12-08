@@ -1550,6 +1550,15 @@ SKUI:
     Max filename length: Max filename length
     Bytes: '{count} bytes'
     Downloading: Downloading…
+    Step subtitles: Fetching the subtitles…
+    Step stream: Opening the stream…
+    Step stream receiving: Receiving the stream
+    Step direct: The stream did not deliver — fetching the video directly…
+    Step direct receiving: Fetching the video directly
+    Step invidious: The stream did not deliver — fetching the video through Invidious…
+    Step invidious receiving: Fetching the video through Invidious
+    Video Via Invidious: The video was fetched through Invidious, not from YouTube directly.
+    Subtitles Via Invidious: 'Subtitles fetched through Invidious: {tracks}'
     Muxing: Building the Matroska file…
     Writing: Saving…
     Finished: Download finished
@@ -1671,6 +1680,7 @@ SKUI:
       gets one file per day in this device's diag directory.
     Groups:
       Playback: Playback
+      Download: Download
       Sync: Device sync
       App: App
       Recording: Recording
@@ -1681,6 +1691,11 @@ SKUI:
         Every jump of the playhead backwards, with what moved it, the buffer and the stream
         state; every segment the stream delivers, and any whose time does not match; stream
         token refreshes, redirects and player reloads; decoder stalls on the phone.
+      download: Download trace
+      download description: >-
+        Every video download — the subtitles fetched, each source tried in turn (the
+        player's stream, then the direct addresses), what it delivered, why one gave up,
+        and where the file went.
       sync: Device sync
       sync description: >-
         Every sync run — what was read from the other device, what was merged, what was sent,

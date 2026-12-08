@@ -37,7 +37,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 object Diag {
   /** In the order the settings page shows them; the page owns the titles. */
-  val KINDS = listOf("playback", "sync", "console")
+  val KINDS = listOf("playback", "download", "sync", "console")
 
   const val ACTION_MARK = "shiroikuma.jiyudoga.action.DIAG_MARK"
   const val ACTION_ALL_OFF = "shiroikuma.jiyudoga.action.DIAG_ALL_OFF"
@@ -273,6 +273,7 @@ object Diag {
 
   private fun kindTitle(context: Context, kind: String) = when (kind) {
     "playback" -> AppLanguage.localized(context).getString(R.string.diag_kind_playback)
+    "download" -> AppLanguage.localized(context).getString(R.string.diag_kind_download)
     "sync" -> AppLanguage.localized(context).getString(R.string.diag_kind_sync)
     "console" -> AppLanguage.localized(context).getString(R.string.diag_kind_console)
     else -> kind

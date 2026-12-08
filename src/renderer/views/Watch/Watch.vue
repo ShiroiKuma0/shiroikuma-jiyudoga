@@ -183,6 +183,7 @@
         :fraction="downloadState.fraction"
         :received="downloadState.received"
         :total="downloadState.total"
+        :step="downloadState.step"
         :file-name="downloadState.fileName"
         :message="downloadState.message"
         @cancel="cancelVideoDownload"

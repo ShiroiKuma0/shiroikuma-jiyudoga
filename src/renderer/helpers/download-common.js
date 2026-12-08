@@ -22,6 +22,7 @@ import { muxDownloadMkv } from './download-mux'
 import { openSabrDownload } from './download-sabr'
 import { fetchDownloadSubtitles } from './download-subtitles'
 import { runMusicDownload } from './download-music'
+import { diag, diagError } from './diag'
 
 // Only the ranged-URL path holds its streams in renderer memory (the SABR path
 // and every output are streamed), so this caps that path alone.
@@ -165,7 +166,7 @@ export async function buildDownloadPlans({ adaptiveFormats, legacyFormats, video
       addPair(normalizeFormats(result?.adaptiveFormats, 'invidious'), 'Invidious adaptive')
       addProgressive(normalizeFormats(result?.formatStreams, 'invidious'), 'Invidious progressive')
     } catch (error) {
-      console.error('Invidious fallback for the download failed', error)
+      diagError('download', 'Invidious fallback for the download failed', error)
     }
   }
 
@@ -219,9 +220,10 @@ export function guardSink(sink) {
  * @param {import('./download-subtitles').SubtitleTrackChoice[]} [input.subtitleTracks] caption tracks to embed
  * @param {object | null} [input.musicTags] set for a YouTube Music track: only its audio is saved, as Ogg Opus with these tags (download-music.js)
  * @param {(resolution: string, ext: string) => Promise<import('./download-mux').DownloadSink>} input.openSink opens the output file
- * @param {(stage: 'downloading' | 'muxing' | 'writing', fraction: number, detail?: { received: number, total: number }) => void} [input.onProgress]
+ * @param {(stage: 'downloading' | 'muxing' | 'writing', fraction: number, detail?: { received?: number, total?: number, step?: 'subtitles' | 'stream' | 'direct' | 'invidious' }) => void} [input.onProgress]
+ *   `step` names what is being waited for, so the dialog has something to say before the first byte
  * @param {AbortSignal} [input.signal]
- * @returns {Promise<{ location: string, resolution: string, source: string, failedSubtitles: string[] }>}
+ * @returns {Promise<{ location: string, resolution: string, source: string, failedSubtitles: string[], subtitlesViaInvidious?: string[] }>}
  */
 export async function runDownload({
   adaptiveFormats,
@@ -237,14 +239,28 @@ export async function runDownload({
   onProgress,
   signal
 }) {
+  const startedAt = Date.now()
+  const elapsed = () => `${((Date.now() - startedAt) / 1000).toFixed(1)} s`
+
+  diag('download', () => `start ${videoId}${musicTags !== null ? ' (music track, audio only)' : ''}: ` +
+    `SABR session ${sabrData ? 'yes' : 'no'}, ${sabrFormats.length} SABR formats, ` +
+    `${(adaptiveFormats ?? []).length} adaptive formats with a URL, ${(legacyFormats ?? []).length} progressive, ` +
+    `${subtitleTracks.length} subtitle track(s) picked`)
+
   if (musicTags !== null) {
     return await runMusicDownload({ adaptiveFormats, sabrData, sabrFormats, videoId, tags: musicTags, openSink, onProgress, signal })
   }
 
   // small and quick next to the streams, so fetched first — a cancel or an
   // unfetchable track shows up before hundreds of megabytes have been pulled
-  const { subtitles, failed: failedSubtitles } = await fetchDownloadSubtitles(subtitleTracks)
+  if (subtitleTracks.length > 0) { onProgress?.('downloading', 0, { step: 'subtitles' }) }
+  const { subtitles, failed: failedSubtitles, viaInvidious: subtitlesViaInvidious } = await fetchDownloadSubtitles(subtitleTracks, videoId)
   if (signal?.aborted) { throw new VideoDownloadError('canceled') }
+  if (subtitleTracks.length > 0) {
+    diag('download', `subtitles after ${elapsed()}: ${subtitles.length} fetched` +
+      (failedSubtitles.length > 0 ? `, not fetched: ${failedSubtitles.join(', ')}` : '') +
+      (subtitlesViaInvidious.length > 0 ? `, from Invidious: ${subtitlesViaInvidious.join(', ')}` : ''))
+  }
 
   const muxOptions = { chapters, subtitles }
   let lastError = null
@@ -267,6 +283,7 @@ export async function runDownload({
       onProgress?.('writing', 0)
       const location = await sink.finish()
       onProgress?.('writing', 1)
+      diag('download', `written after ${elapsed()}: ${location} (${resolution}, video ends at ${videoEndSeconds.toFixed(1)} s of ${durationSeconds.toFixed(1)} s)`)
       return location
     } catch (error) {
       await sink.abort().catch((abortError) => console.error('removing the partial download failed', abortError))
@@ -284,17 +301,24 @@ export async function runDownload({
     const onAbort = () => session?.abort()
     signal?.addEventListener('abort', onAbort)
 
+    let sabrReceived = 0
+
     try {
       let total = 0
+      onProgress?.('downloading', 0, { step: 'stream', received: 0, total: 0 })
       session = await openSabrDownload({
         sabrData,
         formats: sabrFormats,
         onBytes: (received) => {
-          onProgress?.('downloading', total > 0 ? Math.min(1, received / total) : 0, { received, total })
+          sabrReceived = received
+          onProgress?.('downloading', total > 0 ? Math.min(1, received / total) : 0, { received, total, step: 'stream' })
         }
       })
       total = session.totalBytes
       if (signal?.aborted) { session.abort() }
+
+      diag('download', `SABR session open after ${elapsed()}: video itag ${session.video.itag} ${session.video.qualityLabel ?? ''} ${session.video.mimeType ?? ''}, ` +
+        `audio itag ${session.audio.itag} ${session.audio.mimeType ?? ''}, ${total} B expected, ${session.durationSeconds.toFixed(1)} s`)
 
       const resolution = session.video.qualityLabel || (session.video.height ? `${session.video.height}p` : '')
 
@@ -306,13 +330,13 @@ export async function runDownload({
         language: session.audio.language || language
       }, session.durationSeconds)
 
-      return { location, resolution, source: 'SABR', failedSubtitles }
+      return { location, resolution, source: 'SABR', failedSubtitles, subtitlesViaInvidious }
     } catch (error) {
       session?.abort()
       if (signal?.aborted) { throw new VideoDownloadError('canceled') }
       if (error instanceof VideoDownloadError) { throw error }
 
-      console.error('SABR download failed, trying the direct stream URLs', error)
+      diagError('download', `SABR download failed after ${elapsed()} with ${sabrReceived} B received, trying the direct stream URLs`, error)
       lastError = error
     } finally {
       signal?.removeEventListener('abort', onAbort)
@@ -320,7 +344,12 @@ export async function runDownload({
   }
 
   // 2. direct URLs — fetched into memory, then remuxed and written
+  onProgress?.('downloading', 0, { step: 'direct', received: 0, total: 0 })
   const plans = await buildDownloadPlans({ adaptiveFormats, legacyFormats, videoId })
+
+  diag('download', () => plans.length === 0
+    ? 'no direct source to try'
+    : `direct sources, in order: ${plans.map((plan) => `${plan.source} ${plan.video.qualityLabel || plan.video.height}`).join('; ')}`)
 
   if (plans.length === 0) {
     throw lastError === null
@@ -335,11 +364,17 @@ export async function runDownload({
       let videoTotal = 0
       let audioTotal = 0
 
+      // a third party is named while it is being asked, not only afterwards
+      const step = plan.source.startsWith('Invidious') ? 'invidious' : 'direct'
+
       const report = () => {
         const total = videoTotal + audioTotal
         const received = videoReceived + audioReceived
-        onProgress?.('downloading', total > 0 ? Math.min(1, received / total) : 0, { received, total })
+        onProgress?.('downloading', total > 0 ? Math.min(1, received / total) : 0, { received, total, step })
       }
+
+      onProgress?.('downloading', 0, { step, received: 0, total: 0 })
+      diag('download', `trying ${plan.source} at ${elapsed()}`)
 
       const videoBlob = await fetchRangedBlob(plan.video.url, {
         maxBytes: MAX_DOWNLOAD_BYTES,
@@ -367,6 +402,7 @@ export async function runDownload({
       }
 
       onProgress?.('downloading', 1)
+      diag('download', `${plan.source} fetched after ${elapsed()}: video ${videoBlob.size} B, audio ${audioBlob?.size ?? 0} B`)
 
       const videoInput = new Input({ formats: ALL_FORMATS, source: new BlobSource(videoBlob) })
       const audioInput = audioBlob !== null
@@ -380,12 +416,12 @@ export async function runDownload({
         onProgress: (fraction) => onProgress?.('muxing', fraction)
       }, await videoInput.computeDuration())
 
-      return { location, resolution, source: plan.source, failedSubtitles }
+      return { location, resolution, source: plan.source, failedSubtitles, subtitlesViaInvidious }
     } catch (error) {
       if (error instanceof VideoDownloadError && (error.code === 'video-too-large' || error.code === 'write-failed' || error.code === 'canceled')) { throw error }
       if (signal?.aborted) { throw new VideoDownloadError('canceled') }
 
-      console.error(`download via ${plan.source} failed, trying the next source`, error)
+      diagError('download', `download via ${plan.source} failed after ${elapsed()}, trying the next source`, error)
       lastError = error
     }
   }

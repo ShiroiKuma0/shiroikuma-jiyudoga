@@ -11,8 +11,19 @@
 // directly, so the file is remuxed while it arrives and never held in memory.
 
 import { SabrStream } from 'googlevideo/sabr-stream'
-import { EnabledTrackTypes } from 'googlevideo/utils'
+import { EnabledTrackTypes, base64ToU8 } from 'googlevideo/utils'
 import { ALL_FORMATS, Input, ReadableStreamSource } from 'mediabunny'
+
+import { diag, diagError } from './diag'
+
+// YouTube answers a token it does not accept by serving the first minute and then nothing
+// (status 2, "pending") or by refusing outright (status 3). The player mints a replacement
+// in that case (SabrSchemePlugin); the download session does the same, this many times.
+const MAX_TOKEN_REFRESHES = 3
+
+// A session that stops delivering without ending: given up on, so the caller can try its
+// next source instead of waiting for ever.
+const STALL_TIMEOUT_MS = 45_000
 
 /**
  * The adaptive format fields the download needs, captured on the watch page
@@ -71,7 +82,7 @@ export function pickSabrAudio(formats) {
 /**
  * Starts the SABR session and wraps its two streams as mediabunny inputs.
  * @param {object} input
- * @param {{ url: string, poToken: string, ustreamerConfig: string, clientInfo: object }} input.sabrData
+ * @param {{ url: string, poToken: string, ustreamerConfig: string, clientInfo: object, refreshPoToken?: () => Promise<string> }} input.sabrData
  * @param {DownloadSabrFormat[]} input.formats
  * @param {boolean} [input.audioOnly] fetch the audio alone (a music track); `videoInput` is then null
  * @param {DownloadSabrFormat[]} [input.audioPool] the formats the audio is picked from, when narrower than `formats`
@@ -103,10 +114,23 @@ export async function openSabrDownload({ sabrData, formats, audioOnly = false, a
     ? Number(audio.approxDurationMs) || Infinity
     : Math.min(Number(video.approxDurationMs) || Infinity, Number(audio.approxDurationMs) || Infinity)
 
+  let tokenRefreshes = 0
+  let protectionStatus = 0
+
   const stream = new SabrStream({
     // SabrStream calls this as its own method; the browser's fetch throws "Illegal
     // invocation" unless it is called on window, so it gets a bound wrapper
-    fetchFunction: (input, init) => fetch(input, init),
+    fetchFunction: async (input, init) => {
+      const response = await fetch(input, init)
+
+      if (!response.ok) {
+        const url = new URL(String(input))
+        diag('download', `SABR: HTTP ${response.status} from ${url.hostname}, request ${url.searchParams.get('rn')}, ` +
+          `${init?.body?.byteLength ?? 0} B sent, stream protection status ${protectionStatus}, ${tokenRefreshes} token refresh(es)`)
+      }
+
+      return response
+    },
     // googlevideo 5: media headers carrying another video id are ignored, so this is required
     videoId: sabrData.videoId,
     serverAbrStreamingUrl: sabrData.url,
@@ -115,6 +139,28 @@ export async function openSabrDownload({ sabrData, formats, audioOnly = false, a
     clientInfo: sabrData.clientInfo,
     formats,
     callbacks: {
+      // called by SabrStream when the server reports the token as pending or rejected
+      onMintPoToken: async () => {
+        // SabrStream also asks once before its first request; the session's own token
+        // (the one the player was last accepted with) is the answer to that
+        if (protectionStatus === 0) {
+          return base64ToU8(sabrData.poToken)
+        }
+
+        if (!sabrData.refreshPoToken || tokenRefreshes >= MAX_TOKEN_REFRESHES) {
+          throw new Error(`no further replacement token (${tokenRefreshes} minted)`)
+        }
+
+        tokenRefreshes++
+        diag('download', `SABR: PO token not accepted (status ${protectionStatus}), minting a new one (${tokenRefreshes}/${MAX_TOKEN_REFRESHES})`)
+
+        try {
+          return base64ToU8(await sabrData.refreshPoToken())
+        } catch (error) {
+          diagError('download', 'SABR: minting a replacement PO token failed', error)
+          throw error
+        }
+      },
       // we have no second player response to hand back; throwing ends the session, and the
       // caller falls through to its next download path
       onReloadPlayerResponse: async () => {
@@ -130,13 +176,48 @@ export async function openSabrDownload({ sabrData, formats, audioOnly = false, a
     videoFormat: video,
     audioFormat: audio,
     enabledTrackTypes: audioOnly ? EnabledTrackTypes.AUDIO_ONLY : EnabledTrackTypes.VIDEO_AND_AUDIO,
-    isPostLiveDvr: false
+    isPostLiveDvr: false,
+    // SabrStream's own ten retries spend 38 s on a session the server refuses from its
+    // first request; three are enough to ride out a hiccup, and the next source follows sooner
+    maxRetries: 3
+  })
+
+  stream.on('streamProtectionStatusUpdate', (update) => {
+    if (update.status !== protectionStatus) {
+      diag('download', `SABR: stream protection status ${update.status}` +
+        (update.status === 1 && tokenRefreshes > 0 ? ` — replacement PO token accepted after ${tokenRefreshes} refresh(es)` : ''))
+      protectionStatus = update.status
+    }
   })
 
   let received = 0
+  let lastByteAt = Date.now()
+  let ended = false
+
+  const watchdog = setInterval(() => {
+    if (ended) {
+      clearInterval(watchdog)
+    } else if (Date.now() - lastByteAt > STALL_TIMEOUT_MS) {
+      clearInterval(watchdog)
+      ended = true
+      diag('download', `SABR: nothing received for ${STALL_TIMEOUT_MS / 1000} s at ${received} B (stream protection status ${protectionStatus}), giving the session up`)
+      stream.abort()
+    }
+  }, 5000)
+
+  const stop = () => {
+    ended = true
+    clearInterval(watchdog)
+  }
+
+  stream.on('finish', stop)
+  stream.on('error', stop)
+  stream.on('abort', stop)
+
   const counted = (readable) => readable.pipeThrough(new TransformStream({
     transform(chunk, controller) {
       received += chunk.byteLength
+      lastByteAt = Date.now()
       onBytes?.(received)
       controller.enqueue(chunk)
     }
@@ -149,6 +230,9 @@ export async function openSabrDownload({ sabrData, formats, audioOnly = false, a
     audio,
     totalBytes: (audioOnly ? 0 : Number(video.contentLength) || 0) + (Number(audio.contentLength) || 0),
     durationSeconds: isFinite(durationMs) ? durationMs / 1000 : 0,
-    abort: () => stream.abort()
+    abort: () => {
+      stop()
+      stream.abort()
+    }
   }
 }

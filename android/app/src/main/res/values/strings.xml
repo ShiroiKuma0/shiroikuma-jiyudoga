@@ -11,6 +11,7 @@
     <string name="diag_all_off">Turn all off</string>
     <string name="diag_marked">Mark #%1$d</string>
     <string name="diag_kind_playback">Playback</string>
+    <string name="diag_kind_download">Download</string>
     <string name="diag_kind_sync">Sync</string>
     <string name="diag_kind_console">Console</string>
     <!-- Automation export / import (automation/AutomationDataService.kt): the foreground notification -->

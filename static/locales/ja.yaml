@@ -1415,6 +1415,15 @@ SKUI:
     Max filename length: ファイル名の最大長
     Bytes: '{count} バイト'
     Downloading: 取得中…
+    Step subtitles: 字幕を取得しています…
+    Step stream: ストリームを開いています…
+    Step stream receiving: ストリームを受信中
+    Step direct: ストリームから受け取れなかったため、動画を直接取得しています…
+    Step direct receiving: 動画を直接取得中
+    Step invidious: ストリームから受け取れなかったため、Invidious 経由で動画を取得しています…
+    Step invidious receiving: Invidious 経由で動画を取得中
+    Video Via Invidious: 動画は YouTube から直接ではなく、Invidious 経由で取得しました。
+    Subtitles Via Invidious: 'Invidious 経由で取得した字幕: {tracks}'
     Muxing: Matroska ファイルを作成中…
     Writing: 保存中…
     Finished: 保存が完了しました
@@ -1514,6 +1523,7 @@ SKUI:
     Description: 不具合が起きたときに後から原因を調べるために、アプリが自分について記録するものです。どの種類もオンにするまではオフで、オフの間は何も書き込みません。種類ごとに一日一つのファイルが、この端末の diag ディレクトリに作られます。
     Groups:
       Playback: 再生
+      Download: 保存
       Sync: 端末間の同期
       App: アプリ
       Recording: 記録
@@ -1521,6 +1531,8 @@ SKUI:
     Kinds:
       playback: 再生の記録
       playback description: 再生位置が後ろへ飛んだすべての場面と、その原因、バッファーとストリームの状態。ストリームが届けたすべての区間と、時刻が合わない区間。ストリームのトークンの更新、転送、プレーヤーの読み込み直し。スマートフォンでのデコーダーの停止。
+      download: 保存の記録
+      download description: 動画の保存のすべての実行 — 取得した字幕、順に試した取得元（プレーヤーのストリーム、次に直接のアドレス）、それぞれが届けたもの、あきらめた理由、ファイルの保存先。
       sync: 端末間の同期
       sync description: 同期のすべての実行 — 相手の端末から読んだもの、取り込んだもの、送ったもの、失敗した理由。
       console: コンソール
