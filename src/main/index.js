@@ -1086,6 +1086,20 @@ function runApp() {
 
       savedMaximized = maximized
       savedFullScreen = fullScreen
+
+      // shiroikuma: a window saved at the size of its whole screen (tiled or maximized by the
+      // window manager without Electron hearing of it — KWin on Wayland) comes back at that
+      // size PLUS its title bar, so its bottom edge, and every dialog button near it, lies
+      // below the screen and under the panel. Such a window is opened maximized instead,
+      // which the window manager fits into the space there really is.
+      if (savedBounds !== undefined && !savedFullScreen) {
+        const { workArea } = screen.getDisplayMatching(savedBounds)
+
+        if (savedBounds.width >= workArea.width && savedBounds.height >= workArea.height) {
+          savedBounds = undefined
+          savedMaximized = true
+        }
+      }
     }
 
     const newWindow = new BrowserWindow({
