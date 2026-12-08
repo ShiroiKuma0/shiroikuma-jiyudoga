@@ -94,35 +94,41 @@ export function reverseObject(object) {
 }
 
 // Split a fork versionName — `<FORK_VERSION>[+<pin>][+<pin>]+<NNN>`, e.g.
-// `0.25.2+2026-08-11.21-55.g86401956+2026-08-06.17-02.g4623e4a6+009` — into the only two
-// fields that ORDER builds: FORK_VERSION and the build counter. Everything between them is
-// upstream-base pins, which merely IDENTIFY the commits our layer sits on.
+// `0.26.0.1+2026-12-07.23-51.g8d875cb3+2026-11-15.13-31.gdb559aa7+013` — into what ORDERS
+// builds: FORK_VERSION, the time of each upstream-base pin (FreeTube first, FreeTubeAndroid
+// second) and the build counter.
+//
+// The counter restarts at +000 on every new base — a new FORK_VERSION or either pin moving
+// (白い熊, 2026-12-08) — so it only orders builds on ONE base; across bases the pins' times do.
+// Each pin is the merge-base with that upstream, so its committer time only moves forward.
+// Pins are compared only where BOTH sides carry one in the present shape (`+<yyyy-MM-dd>.<HH-MM>.g`,
+// UTC since 2026-08-12): older tags joined pins with dots or had no time, a degraded pin is a
+// bare `g<sha>`, and the switch to UTC once moved a pin date backwards — none of those may decide.
 function forkVersionOrder(version) {
-  const text = `${version}`.trim().replace(/^v/, '')
-    // Cut the pins out first — a released tag may carry either shape, since tags published
-    // before 2026-08-12 joined their pins with dots (`0.25.2.2026-08-12.g86401956…`) rather
-    // than opening each with `+`, and a pin whose timestamp was unavailable degrades to a
-    // bare `g<sha>`. Left in, a dot-joined pin's YEAR reads as a fourth version component.
+  const raw = `${version}`.trim().replace(/^v/, '')
+  const pins = [...raw.matchAll(/\+(\d{4})-(\d{2})-(\d{2})\.(\d{2})-(\d{2})\.g[0-9a-f]{7,}/g)]
+    .map(([, y, mo, d, h, mi]) => Date.UTC(+y, +mo - 1, +d, +h, +mi))
+  // Cut every pin out before reading FORK_VERSION and the counter — a dot-joined pin's YEAR
+  // would otherwise read as a fourth version component.
+  const text = raw
     .replaceAll(/[.+](?:\d{4}-\d{2}-\d{2}(?:\.\d{2}-\d{2})?\.)?g[0-9a-f]{7,}/g, '')
-  // the leading dotted numeric run is FORK_VERSION (maj.min.patch[.respin]); the counter is
-  // the trailing all-digit `+` group, and resets to 1 on every FORK_VERSION change, so it
-  // only ever breaks a tie between equal FORK_VERSIONs
   const base = /^\d+(?:\.\d+)*/.exec(text)
   const counter = /\+(\d+)$/.exec(text)
   return {
     version: base ? base[0].split('.').map(Number) : [],
+    pins,
     counter: counter ? parseInt(counter[1], 10) : 0
   }
 }
 
+/**
+ * Whether fork version A is newer than B: FORK_VERSION, then the FreeTube pin's time, then the
+ * FreeTubeAndroid pin's time, then the build counter (白い熊, 2026-12-08).
+ * @param {string} versionA
+ * @param {string} versionB
+ * @returns {boolean}
+ */
 export function versionNumberGt(versionA, versionB) {
-  // The pins must NEVER be compared. They are not monotonic: their shape has changed
-  // (dot-joined -> `+`-grouped, bare date -> date + HH-MM) and a pin can move BACKWARDS for
-  // the same commit — rendering both timestamps in UTC on 2026-08-12 turned `2026-08-12`
-  // into `2026-08-11`. The old comparison aligned every dot/plus/dash segment positionally,
-  // so it read a pin year against a build counter (every release newer forever, seen on
-  // 0.25.1.1+004, 2026-08-02) and, once both sides carried pins, let the stale `+006`
-  // release beat the running `+010` on that reversed pin date alone (2026-08-12).
   const a = forkVersionOrder(versionA)
   const b = forkVersionOrder(versionB)
   // missing segments count as 0, so `0.24.1.1` does not beat `0.25.1` by having more of them
@@ -131,6 +137,9 @@ export function versionNumberGt(versionA, versionB) {
     const segmentA = a.version[i] ?? 0
     const segmentB = b.version[i] ?? 0
     if (segmentA !== segmentB) { return segmentA > segmentB }
+  }
+  for (let i = 0; i < Math.min(a.pins.length, b.pins.length); i++) {
+    if (a.pins[i] !== b.pins[i]) { return a.pins[i] > b.pins[i] }
   }
   return a.counter > b.counter
 }
