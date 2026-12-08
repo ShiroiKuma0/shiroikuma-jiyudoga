@@ -1,17 +1,32 @@
-# Changelog
+# 白い熊 自由動画 — changelog
 
-This file carries **both** histories: 白い熊 自由動画's own releases, and — beneath them, whenever
-either upstream starts shipping one — the upstream changelog, untouched. Neither
+The releases of 白い熊 自由動画, newest first. Neither upstream,
 [FreeTube](https://github.com/FreeTubeApp/FreeTube) nor
-[FreeTubeAndroid](https://github.com/MarmadileManteater/FreeTubeAndroid) keeps a `CHANGELOG.md` in
-its tree today (their history lives in their GitHub releases), so for now the fork's history is the
-whole file. Our block always stays at the very top, so an upstream file arriving later inserts
-below it and merges cleanly.
+[FreeTubeAndroid](https://github.com/MarmadileManteater/FreeTubeAndroid), keeps a changelog file;
+their history is in their GitHub releases.
 
-Entries are **per-release deltas** — only the first fork release, `0.25.1+7`, lists everything the
-fork adds to stock. Each entry names the two upstream commits the build sits on; releases up to
-`0.25.1.1+001` predate the base pins, and those up to `0.25.1+37` predate the zero-padded counter.
-Both are left exactly as published.
+From 2026-12-08 every release has the section `## <version> — <yyyy-MM-dd>`, with
+`### 白い熊 自由動画` for our changes and `### Upstream FreeTube <range>` /
+`### Upstream FreeTubeAndroid <range>` for what each upstream newly brings. Between releases the
+top section is `## Unreleased`. The sections below it are left exactly as published: releases up
+to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded counter.
+
+---
+
+## Unreleased
+
+### 白い熊 自由動画
+
+- **Saving a video asks Invidious only when “Fallback to Non-Preferred Backend” is on** (or
+  Invidious is the chosen backend). With it off, a download YouTube refuses fails with a message
+  that names the setting; subtitles inside the player follow the same rule.
+- **“Fetch through Invidious” on that failure dialog** runs the same download once more, ticked
+  subtitle tracks included, through Invidious — for that one download, leaving the setting off.
+- **The update check orders versions by the upstream pins' times before the build counter**, so a
+  build on a newer base is newer even when its counter has started again.
+- **The build counter restarts at `+000` on every new base** — a new `FORK_VERSION`, or either
+  upstream pin moving — and the Android version code is a plain number, one higher with every
+  build (from 26001016).
 
 ---
 
