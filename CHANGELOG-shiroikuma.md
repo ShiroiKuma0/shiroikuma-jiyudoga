@@ -13,20 +13,33 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
-## Unreleased
+## 0.26.0.1+2026-12-07.23-51.g8d875cb3+2026-11-15.13-31.gdb559aa7+016 — 2026-12-08
+
+Built on the same upstream commits as `+013` — FreeTube `8d875cb3` (2026-12-07) and
+FreeTubeAndroid `db559aa7` (2026-11-15); neither upstream moved. Builds `+014` and `+015` were
+test builds and were never released. Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux
+package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on
+the first run).
 
 ### 白い熊 自由動画
 
 - **Saving a video asks Invidious only when “Fallback to Non-Preferred Backend” is on** (or
-  Invidious is the chosen backend). With it off, a download YouTube refuses fails with a message
-  that names the setting; subtitles inside the player follow the same rule.
-- **“Fetch through Invidious” on that failure dialog** runs the same download once more, ticked
-  subtitle tracks included, through Invidious — for that one download, leaving the setting off.
-- **The update check orders versions by the upstream pins' times before the build counter**, so a
-  build on a newer base is newer even when its counter has started again.
+  Invidious is the chosen backend), for the video and for its subtitle tracks. With the setting
+  off, a download YouTube refuses fails with a message that names the setting, in English and
+  Japanese. Subtitles inside the player follow the same rule; the YouTube client that needs no
+  token is still tried first.
+- **“Fetch through Invidious” on that failure dialog** (Invidious 経由で取得) runs the same
+  download once more, ticked subtitle tracks included, through Invidious — for that one download,
+  leaving the setting off. It is the dialog's main pill, beside OK.
+- **The update check orders versions by the upstream pins' times before the build counter**:
+  `FORK_VERSION`, then the FreeTube pin, then the FreeTubeAndroid pin, then the counter — so a
+  build on a newer base is newer even when its counter has started again. Pins in an older shape
+  are not compared.
 - **The build counter restarts at `+000` on every new base** — a new `FORK_VERSION`, or either
   upstream pin moving — and the Android version code is a plain number, one higher with every
-  build (from 26001016).
+  build (26001016 for this release, an upgrade from 26001013).
+- The changelog moved to `CHANGELOG-shiroikuma.md`; sync, commit and release now follow the
+  global fork skills, and the repository's own skills are gone.
 
 ---
 
