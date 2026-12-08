@@ -13,6 +13,16 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## Unreleased
+
+### Upstream FreeTube 8d875cb3..02a19b01
+
+- **Fix — SABR reload toast no longer one second off** (#10220): when YouTube asks the player to
+  back off, the “reloading in N s” countdown toast now appears at once with the right number,
+  instead of a second late. The listener is throttled rather than debounced.
+
+FreeTubeAndroid did not move (still `db559aa7`, 2026-11-15).
+
 ## 0.26.0.1+2026-12-07.23-51.g8d875cb3+2026-11-15.13-31.gdb559aa7+016 — 2026-12-08
 
 Built on the same upstream commits as `+013` — FreeTube `8d875cb3` (2026-12-07) and
