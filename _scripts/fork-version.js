@@ -10,14 +10,9 @@ const { execFileSync } = require('child_process')
 // artifact filenames.
 //
 // The upstream-base pins are part of this string so the bundles report exactly the versionName in
-// the APK and the artifact filenames (the top bar shows it). They are NOT ordering material: the
-// in-app updater compares only FORK_VERSION and the build counter, and `versionNumberGt`
-// (src/renderer/helpers/android/utils.js) strips the pins from BOTH sides before comparing. It
-// has to — pins are not monotonic. The old comparison aligned every dot/plus/dash segment
-// POSITIONALLY, which read a pin year against a build counter (`2026` vs `4`, every release newer
-// forever — the false banner on 0.25.1.1+004, 2026-08-02) and then, once both sides were pinned,
-// let the stale +006 release outrank the running +010 because switching these timestamps to UTC
-// had moved that same commit's pin date BACKWARDS from 2026-08-12 to 2026-08-11 (2026-08-12).
+// the APK and the artifact filenames (the top bar shows it). The in-app updater orders builds by
+// FORK_VERSION, then the time of each pin in its present UTC shape, then the counter, which
+// restarts at +000 on every new base (`versionNumberGt`, src/renderer/helpers/android/utils.js).
 const forkProperties = readFileSync(path.join(__dirname, '../fork.properties'), 'utf8')
 const buildNumber = /^BUILD_NUMBER=(\d+)$/m.exec(forkProperties)[1]
 const baseVersion = /^FORK_VERSION=(.+)$/m.exec(forkProperties)[1].trim()

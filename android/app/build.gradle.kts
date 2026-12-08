@@ -25,17 +25,14 @@ class VersionInfo {
 //                 build order)
 //   Both upstreams are git-tracking, so both are pinned (global git-versioning rule): master
 //   mirrors FreeTube's *development tip* and we merge FreeTubeAndroid's `development` branch, so
-//   FORK_VERSION alone never says how current either side is. Pins never touch versionCode,
-//   which carries the ordering on Android.
-//   baseCode    = (maj*10000 + min*100 + patch) * 10 + respin
-//   versionCode = baseCode * 1000 + BUILD_NUMBER
-//                 (0.25.1+039 -> 25010039, 0.25.1.1+001 -> 25011001)
-//   The respin gets its own digit so versionCode still RISES across a respin bump even
-//   though BUILD_NUMBER resets to 1 on every FORK_VERSION change; the counter's slot is
-//   three digits, which it already was in every name. Codes shipped under the previous
-//   formula reproduce unchanged (respin 0, counter <= 999).
-// FORK_VERSION and BUILD_NUMBER live in the repo-root fork.properties (shared with the deb
-// build); BUILD_NUMBER is bumped by _scripts/build-fork.sh.
+//   FORK_VERSION alone never says how current either side is.
+//   versionCode = FORK_VERSION_CODE, a plain number one higher with every build, never reset and
+//                 not computed from anything (白い熊, 2026-12-08). It started at 26001016, one
+//                 above the last code of the old formula ((maj*10000+min*100+patch)*10+respin)*1000+N.
+//   BUILD_NUMBER restarts at +000 on every new base (FORK_VERSION or either pin changed).
+// FORK_VERSION, BUILD_NUMBER, FORK_VERSION_CODE and LAST_BASE live in the repo-root
+// fork.properties (shared with the deb build); _scripts/build-fork.sh raises the counter and the
+// code after each build and restarts the counter on a new base.
 fun gitOutput(project: Project, vararg command: String): String = try {
   ProcessBuilder()
     .command(*command)
@@ -104,11 +101,10 @@ fun getVersionInfo(project: Project): VersionInfo {
   }
 
   val forkVersion = forkProperties.getProperty("FORK_VERSION").split("-")[0]
-  val numbers = forkVersion.split(".")
-  val major = numbers[0].toInt()
-  val minor = numbers[1].toInt()
-  val patch = numbers[2].toInt()
-  val respin = numbers.getOrNull(3)?.toIntOrNull() ?: 0
+
+  // A plain number, one higher with every build, never reset and not computed from anything
+  // (白い熊, 2026-12-08); _scripts/build-fork.sh raises it after each successful build.
+  val versionCode = forkProperties.getProperty("FORK_VERSION_CODE").trim().toInt()
 
   val buildNumber = forkProperties.getProperty("BUILD_NUMBER")?.toInt() ?: 1
   val appId = project.properties["APP_ID"] as? String ?: "shiroikuma.jiyudoga"
@@ -122,8 +118,6 @@ fun getVersionInfo(project: Project): VersionInfo {
   // is synced, which is exactly the "this upstream has not moved" signal.
   val upstreamPin = forkPin(project, "master") + forkPinAndroid(project, "android/development")
 
-  val baseCode = (major * 10000 + minor * 100 + patch) * 10 + respin
-  val versionCode = baseCode * 1000 + buildNumber
   val versionName = "$forkVersion$upstreamPin+%03d".format(buildNumber)
 
   return VersionInfo(appId, versionName, versionCode)

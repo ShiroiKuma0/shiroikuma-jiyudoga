@@ -12,7 +12,10 @@
 # upstreams' versions and may carry FreeTubeAndroid's fourth "respin" component — see
 # fork.properties, which holds it together with BUILD_NUMBER. Both upstreams are git-tracking, so
 # both are pinned, FreeTube first (global git-versioning rule).
-# Android versionCode = ((maj*10000 + min*100 + patch) * 10 + respin) * 1000 + BUILD_NUMBER.
+# The counter restarts at +000 on every new base — FORK_VERSION or either pin changed since the
+# last build, recorded as LAST_BASE in fork.properties — and rises by one with every build on one
+# base. The Android versionCode is the plain FORK_VERSION_CODE, one higher with every build and
+# never reset (白い熊, 2026-12-08).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -21,9 +24,7 @@ export PATH="$PNPM_HOME:$PATH"
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 export ANDROID_HOME="$HOME/android-sdk"
 
-BUILD_NUMBER=$(sed -n 's/^BUILD_NUMBER=//p' fork.properties)
 VERSION=$(sed -n 's/^FORK_VERSION=//p' fork.properties)
-printf -v PADDED '%03d' "$BUILD_NUMBER"
 
 # Upstream-base pins — BOTH upstreams are git-tracking, so both get one. Neither upstream's
 # version literal identifies the commit we actually contain: master mirrors FreeTube's
@@ -65,6 +66,20 @@ fork_pin_android() {         # $1 = upstream ref; echoes a pin, or "" while only
 
 PIN="$(fork_pin master)$(fork_pin_android android/development)"
 
+# --- New base → counter back to +000 ----------------------------------------
+# Written BEFORE the packs, because fork-version.js and Gradle read BUILD_NUMBER themselves.
+BASE="${VERSION}+$(git merge-base HEAD master 2>/dev/null | cut -c1-8)+$(git merge-base HEAD android/development 2>/dev/null | cut -c1-8)"
+LAST_BASE=$(sed -n 's/^LAST_BASE=//p' fork.properties)
+if [ "$BASE" != "$LAST_BASE" ]; then
+  echo ">>> new base ${BASE} (was ${LAST_BASE:-none}): counter restarts at +000"
+  sed -i "s/^BUILD_NUMBER=.*/BUILD_NUMBER=0/; s/^LAST_BASE=.*/LAST_BASE=${BASE}/" fork.properties
+  grep -q '^LAST_BASE=' fork.properties || echo "LAST_BASE=${BASE}" >> fork.properties
+fi
+
+BUILD_NUMBER=$(sed -n 's/^BUILD_NUMBER=//p' fork.properties)
+VERSION_CODE=$(sed -n 's/^FORK_VERSION_CODE=//p' fork.properties)
+printf -v PADDED '%03d' "$BUILD_NUMBER"
+
 FORKVER="${VERSION}${PIN}+${PADDED}"
 
 echo ">>> Building shiroikuma-jiyudoga ${FORKVER} (deb + win zip + apk)"
@@ -95,14 +110,11 @@ cp "$DEB" ~/tmp/
 cp "$WINZIP" ~/tmp/
 cp "$APK" ~/tmp/"shiroikuma-jiyudoga_${FORKVER}_arm64-v8a.apk"
 
-# --- Bump BUILD_NUMBER ----------------------------------------------------
-sed -i "s/^BUILD_NUMBER=.*/BUILD_NUMBER=$((BUILD_NUMBER + 1))/" fork.properties
-
-VERSION_CODE=$(awk -F. -v n="$BUILD_NUMBER" \
-  '{ r = (NF >= 4 ? $4 : 0); print ((($1*10000 + $2*100 + $3) * 10) + r) * 1000 + n }' <<< "$VERSION")
+# --- Raise BUILD_NUMBER and FORK_VERSION_CODE -----------------------------
+sed -i "s/^BUILD_NUMBER=.*/BUILD_NUMBER=$((BUILD_NUMBER + 1))/; s/^FORK_VERSION_CODE=.*/FORK_VERSION_CODE=$((VERSION_CODE + 1))/" fork.properties
 
 echo ">>> ~/tmp/shiroikuma-jiyudoga_${FORKVER}_amd64.deb"
 echo ">>> ~/tmp/shiroikuma-jiyudoga_${FORKVER}_win-x64.zip"
 echo ">>> ~/tmp/shiroikuma-jiyudoga_${FORKVER}_arm64-v8a.apk"
 echo ">>> versionCode ${VERSION_CODE}"
-echo ">>> BUILD_NUMBER bumped to $((BUILD_NUMBER + 1))"
+echo ">>> BUILD_NUMBER now $((BUILD_NUMBER + 1)), FORK_VERSION_CODE now $((VERSION_CODE + 1))"
