@@ -13,7 +13,18 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
-## Unreleased
+## 0.26.0.1+2026-12-08.09-35.g02a19b01+2026-11-15.13-31.gdb559aa7+000 — 2026-12-08
+
+Built on FreeTube `02a19b01` (2026-12-08) + FreeTubeAndroid `db559aa7` (2026-11-15) — **FreeTube
+moved** (one commit), FreeTubeAndroid did not. Neither upstream raised its version, so
+`FORK_VERSION` stays `0.26.0.1`; the new FreeTube base restarts the counter at `+000` (Android
+version code 26001017, an upgrade from 26001016). Files: the Android APK (`_arm64-v8a.apk`), the
+GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so
+SmartScreen asks on the first run).
+
+### 白い熊 自由動画
+
+- No changes of ours since `+016`; this release carries the upstream fix below.
 
 ### Upstream FreeTube 8d875cb3..02a19b01
 
@@ -22,6 +33,8 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
   instead of a second late. The listener is throttled rather than debounced.
 
 FreeTubeAndroid did not move (still `db559aa7`, 2026-11-15).
+
+---
 
 ## 0.26.0.1+2026-12-07.23-51.g8d875cb3+2026-11-15.13-31.gdb559aa7+016 — 2026-12-08
 
