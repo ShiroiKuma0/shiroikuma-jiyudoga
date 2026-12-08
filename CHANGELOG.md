@@ -15,6 +15,66 @@ Both are left exactly as published.
 
 ---
 
+## 白い熊 自由動画 `0.26.0.1+2026-12-07.23-51.g8d875cb3+2026-11-15.13-31.gdb559aa7+013` — 2026-12-08
+
+Built on FreeTube `8d875cb3` (2026-12-07) + FreeTubeAndroid `db559aa7` (2026-11-15) — **FreeTube
+moved** (22 commits), FreeTubeAndroid did not. Neither upstream raised its version, so
+`FORK_VERSION` stays `0.26.0.1` and the counter runs on (Android versionCode 26001013). Builds
+`+007` to `+012` were test builds and were never released.
+
+### Downloads
+
+- **Android** (arm64-v8a): `shiroikuma-jiyudoga_0.26.0.1+2026-12-07.23-51.g8d875cb3+2026-11-15.13-31.gdb559aa7+013_arm64-v8a.apk`
+- **GNU/Linux** (amd64): `shiroikuma-jiyudoga_0.26.0.1+2026-12-07.23-51.g8d875cb3+2026-11-15.13-31.gdb559aa7+013_amd64.deb`
+- **Windows** (x64): `shiroikuma-jiyudoga_0.26.0.1+2026-12-07.23-51.g8d875cb3+2026-11-15.13-31.gdb559aa7+013_win-x64.zip` — unsigned, so SmartScreen asks on the
+  first run.
+
+### From FreeTube (22 commits)
+
+- **The side navigation marks the page one is on.** Its colours come from the theme's roles.
+- **A private video's watch page no longer shows elements that have no data.**
+- **Player errors keep their original message** in the console instead of a generic one.
+- googlevideo 5.1.0, Electron 45.6.0, vue-router 5.6.0, vue-i18n 11.4.24, marked 18.4.0,
+  swiper 14.5.0; translation updates in Slovak, Indonesian, Ukrainian, Swedish and Croatian.
+
+### Saving videos and music
+
+- **The progress dialog shows what it is doing before the first byte arrives**: fetching the
+  subtitles, opening the stream, fetching the video directly or through Invidious — with a moving
+  bar while nothing can be counted yet. It used to show a bare dash for as long as that took.
+- **Subtitles are saved even when YouTube answers the caption request with nothing.** YouTube
+  returns an empty body when it does not accept the proof-of-origin token; such a track is now
+  fetched from a YouTube client that needs no token, and after that from the Invidious instance.
+- **The same holds inside the player**: a subtitle track that came back empty is fetched over
+  those two routes, instead of being listed and showing nothing.
+- **Invidious is named whenever it is used**: while the video is being fetched through it, and in
+  the finished dialog for the video and for each subtitle track that came that way.
+- **The stream session renews its proof-of-origin token** when YouTube asks for a new one (up to
+  three times), stops waiting after 45 seconds without data, and gives a refused session three
+  retries instead of ten — the next source starts after a few seconds, not after 38.
+- **The audio track's language is no longer guessed from the caption list**, which tagged an
+  English film as Japanese. It comes from the auto-generated track or from the audio format, and
+  is written as undetermined otherwise.
+- **The subtitle picker and the progress dialog fit the window**: the track list scrolls, the
+  buttons stay reachable.
+
+### Diagnostics
+
+- **New kind “Download trace”** (保存の記録), off by default, on both platforms: every step of a
+  video or music download — the session, each refused request with its HTTP status, the
+  subtitle routes tried, the sources in order, what was written and how long it took.
+- Empty and refused caption answers are recorded with their HTTP status.
+
+### Fixes
+
+- **Desktop: a window saved as large as the screen reopens maximized.** Under KWin on Wayland it
+  came back taller than the screen by the title bar, and dialogs lost their bottom buttons.
+- **Android: scrolling boxes keep scrolling on an older WebView.** Upstream's stylesheets now use
+  `overflow-block` / `overflow-inline`, which Chromium knows from version 135; the Android bundle
+  writes them as `overflow-y` / `overflow-x`.
+
+---
+
 ## 白い熊 自由動画 `0.26.0.1+2026-11-28.23-51.g623f0380+2026-11-15.13-31.gdb559aa7+006` — 2026-11-29
 
 Built on FreeTube `623f0380` (2026-11-28) + FreeTubeAndroid `db559aa7` (2026-11-15) — **FreeTube
