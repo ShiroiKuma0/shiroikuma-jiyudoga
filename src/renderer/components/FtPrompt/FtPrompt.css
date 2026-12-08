@@ -16,7 +16,7 @@
 }
 
 .promptCard {
-  overflow-y: scroll;
+  overflow-block: scroll;
   max-block-size: 95%;
 }
 
@@ -73,10 +73,10 @@
 
 @media only screen and (width <= 420px) {
   .promptCard.fullscreen {
-    min-block-size: 100vh;
+    min-block-size: 100vb;
     max-block-size: 100%;
     max-inline-size: 100%;
-    inline-size: 100vw;
+    inline-size: 100vi;
     inset-inline-start: 0;
     overflow: initial;
   }

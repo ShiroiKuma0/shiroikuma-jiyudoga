@@ -11,6 +11,11 @@
   display: block;
 }
 
+.navOption.router-link-active {
+  background-color: var(--side-nav-current-color);
+  color: var(--side-nav-current-text-color);
+}
+
 .navOption:hover {
   background-color: var(--side-nav-hover-color);
   color: var(--side-nav-hover-text-color);
@@ -43,7 +48,7 @@
     block-size: 60px;
     inline-size: 100%;
     inset-block: auto 0;
-    overflow-y: inherit;
+    overflow-block: inherit;
   }
 
   .navOption,

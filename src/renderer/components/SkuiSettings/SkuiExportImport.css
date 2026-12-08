@@ -30,7 +30,7 @@
   margin-inline: auto;
   max-block-size: 100%;
   max-inline-size: 40em;
-  overflow-y: auto;
+  overflow-block: auto;
   padding-block: 16px 20px;
   padding-inline: 20px;
   inline-size: 100%;
@@ -188,7 +188,7 @@
   box-sizing: border-box;
   max-block-size: 100%;
   max-inline-size: 32em;
-  overflow-y: auto;
+  overflow-block: auto;
   padding-block: 20px 16px;
   padding-inline: 22px;
   inline-size: 100%;

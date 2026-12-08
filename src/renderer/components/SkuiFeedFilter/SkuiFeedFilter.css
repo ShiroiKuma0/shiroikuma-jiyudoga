@@ -15,7 +15,8 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  overflow: auto hidden;
+  overflow-block: hidden;
+  overflow-inline: auto;
   scrollbar-width: none;
 
   /* a held pill is dragged along this axis, so the strip must not claim the gesture first */
@@ -87,7 +88,7 @@
   inset-inline-end: 10px;
   z-index: 20;
   inline-size: 330px;
-  max-inline-size: calc(100vw - 20px);
+  max-inline-size: calc(100vi - 20px);
   margin: 0;
   padding: 10px;
   background-color: var(--card-bg-color);
@@ -110,8 +111,8 @@
 
 /* 320px is the panel's fixed furniture: title, legend, the upcoming row, count and footer */
 .profileRows {
-  overflow-y: auto;
-  max-block-size: calc(90vh - 320px);
+  overflow-block: auto;
+  max-block-size: calc(90vb - 320px);
   min-block-size: 120px;
   padding-block: 4px;
   border-block-start: 1px solid var(--secondary-card-bg-color);

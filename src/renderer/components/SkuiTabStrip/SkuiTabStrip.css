@@ -62,7 +62,8 @@
 
   /* the first folder's rounded corner would otherwise be cut off by the window edge */
   padding-inline-start: 8px;
-  overflow: auto hidden;
+  overflow-block: hidden;
+  overflow-inline: auto;
   scrollbar-width: none;
 }
 

@@ -723,6 +723,9 @@ export function applySkuiTheme(theme, customFonts = []) {
     '--side-nav-active-color': c('sideNavActive'),
     '--side-nav-hover-text-color': c('sideNavText'),
     '--side-nav-active-text-color': c('sideNavText'),
+    // upstream's mark for the page one is on (#10184)
+    '--side-nav-current-color': c('sideNavActive'),
+    '--side-nav-current-text-color': c('sideNavText'),
     '--scrollbar-color': c('scrollbar'),
     '--scrollbar-color-hover': c('scrollbarHover'),
     '--scrollbar-text-color-hover': c('scrollbarHover'),

@@ -4,7 +4,7 @@
 
 .settingsSections,
 .switchRow {
-  overflow-x: hidden;
+  overflow-inline: hidden;
   max-inline-size: 90%;
 }
 
@@ -229,7 +229,7 @@
 
 .section {
   /* enables anchor link clicks to land with the section title in the top quarter of the page */
-  scroll-margin-top: 24vh;
+  scroll-margin-block-start: 24vb;
 }
 
 @media only screen and (width <= 1015px) {
@@ -244,7 +244,7 @@
   }
 
   .settingsSections {
-    overflow-y: hidden;
+    overflow-block: hidden;
   }
 
   .switchRow,
@@ -308,7 +308,7 @@
 
   .settingsSections:last-child {
     /* Add enough blank space to have the last setting section be active on the FtSettingsMenu when scrolled to *\/
-    margin-block-end: calc(76vh - 150px);
+    margin-block-end: calc(76vb - 150px);
   }
 }
 
@@ -342,7 +342,7 @@
   }
 
   .settingsSections {
-    overflow-y: hidden;
+    overflow-block: hidden;
     margin-block-end: 80px;
   }
 

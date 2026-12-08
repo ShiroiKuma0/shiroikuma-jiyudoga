@@ -79,6 +79,8 @@ const config = {
               esModule: false
             }
           },
+          // shiroikuma: see the loader
+          path.join(__dirname, 'overflow-physical-loader.js'),
           {
             loader: 'sass-loader',
             options: {
@@ -107,7 +109,9 @@ const config = {
                 options: {
                   esModule: false
                 }
-              }
+              },
+              // shiroikuma: see the loader
+              path.join(__dirname, 'overflow-physical-loader.js')
             ],
             rules: [
               {

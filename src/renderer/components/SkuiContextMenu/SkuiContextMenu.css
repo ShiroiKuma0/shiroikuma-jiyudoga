@@ -17,7 +17,7 @@
   overflow: hidden;
   font-size: 14px;
   min-inline-size: 180px;
-  max-inline-size: min(360px, calc(100vw - 16px));
+  max-inline-size: min(360px, calc(100vi - 16px));
   user-select: none;
 
   /* the Android WebView's font boosting would otherwise decide 14px means something else */

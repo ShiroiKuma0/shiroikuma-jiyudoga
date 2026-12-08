@@ -43,7 +43,7 @@
 @media only screen and (width >= 681px) {
   .app:has(.skuiTabStrip) .sideNav {
     inset-block-start: calc(60px + var(--sk-tabstrip-height));
-    block-size: calc(100vh - 60px - var(--sk-tabstrip-height));
+    block-size: calc(100vb - 60px - var(--sk-tabstrip-height));
   }
 }
 
@@ -134,8 +134,8 @@
 }
 
 .changeLogText {
-  overflow-y: scroll;
-  block-size: 40vh;
+  overflow-block: scroll;
+  block-size: 40vb;
   display: block;
   padding-inline: 16px;
   margin-block-end: 16px;
@@ -176,7 +176,7 @@
   }
 
   .changeLogText {
-    block-size: 65vh;
+    block-size: 65vb;
   }
 }
 
@@ -188,8 +188,8 @@
 
   .changeLogText {
     block-size: revert;
-    max-block-size: calc(100vh - 100px);
-    overflow-y: scroll;
+    max-block-size: calc(100vb - 100px);
+    overflow-block: scroll;
   }
 
   .changeLogText + :deep(.ft-flex-box) {

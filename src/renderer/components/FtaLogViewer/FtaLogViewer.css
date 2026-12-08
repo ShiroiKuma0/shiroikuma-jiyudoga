@@ -4,8 +4,8 @@
 }
 
 .logs {
-  max-block-size: calc(100vh - 164px);
-  overflow-y: scroll;
+  max-block-size: calc(100vb - 164px);
+  overflow-block: scroll;
   display: flex;
   flex-direction: column-reverse;
 }
