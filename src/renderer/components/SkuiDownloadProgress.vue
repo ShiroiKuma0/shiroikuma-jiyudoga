@@ -39,6 +39,14 @@
           >
             {{ isFinished ? t('SKUI.Download.OK') : t('SKUI.Download.Cancel') }}
           </button>
+          <button
+            v-if="stage === 'failed' && canRetryThroughInvidious"
+            class="skuiPill skuiPillPrimary"
+            type="button"
+            @click="emit('retry-through-invidious')"
+          >
+            {{ t('SKUI.Download.Fetch Through Invidious') }}
+          </button>
         </div>
       </div>
     </div>
@@ -50,6 +58,11 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps({
+  /** the failure was Invidious being off: offer this one download through it */
+  canRetryThroughInvidious: {
+    type: Boolean,
+    default: false
+  },
   /** @type {'downloading' | 'muxing' | 'writing' | 'done' | 'failed'} */
   stage: {
     type: String,
@@ -82,7 +95,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['cancel', 'close'])
+const emit = defineEmits(['cancel', 'close', 'retry-through-invidious'])
 
 const { t } = useI18n()
 

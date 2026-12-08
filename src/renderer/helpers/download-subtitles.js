@@ -200,6 +200,16 @@ async function fetchTrackTextWithoutToken(track, routes) {
 }
 
 /**
+ * Whether a third-party Invidious instance may be asked on the person's behalf: only when
+ * they chose Invidious as the backend, or allowed falling back to it (白い熊, 2026-12-08 —
+ * with the fallback off a download fails rather than ask it).
+ * @returns {boolean}
+ */
+export function mayAskInvidious() {
+  return store.getters.getBackendPreference === 'invidious' || store.getters.getBackendFallback === true
+}
+
+/**
  * The last route: the same track from the Invidious instance, which fetches captions with
  * its own standing at YouTube. Its WebVTT goes through the same parser as everything else.
  * @param {SubtitleTrackChoice} track
@@ -210,6 +220,11 @@ async function fetchTrackTextFromInvidious(track, routes) {
   const { diagKind } = routes
   const instance = store.getters.getCurrentInvidiousInstanceUrl
   if (!instance) { return null }
+
+  if (!routes.allowInvidious && !mayAskInvidious()) {
+    diag(diagKind, `subtitles: ${track.label} not asked from Invidious — the Invidious fallback is off`)
+    return null
+  }
 
   try {
     const captions = await routes.invidiousCaptions()
@@ -255,6 +270,7 @@ async function fetchTrackTextFromInvidious(track, routes) {
  * @property {() => Promise<{ label: string, language_code: string, url: string }[]>} invidiousCaptions
  * @property {string[]} formats timedtext formats to ask for, in order of preference
  * @property {'download' | 'playback'} diagKind which diagnostics file hears about it
+ * @property {boolean} allowInvidious Invidious may be asked although the fallback is off
  * @property {string[]} viaInvidious labels of the tracks that came from Invidious
  */
 
@@ -263,9 +279,10 @@ async function fetchTrackTextFromInvidious(track, routes) {
  * @param {object} [options]
  * @param {string[]} [options.formats]
  * @param {'download' | 'playback'} [options.diagKind]
+ * @param {boolean} [options.allowInvidious]
  * @returns {CaptionRoutes}
  */
-export function createCaptionRoutes(videoId, { formats = ['srt', 'vtt'], diagKind = 'download' } = {}) {
+export function createCaptionRoutes(videoId, { formats = ['srt', 'vtt'], diagKind = 'download', allowInvidious = false } = {}) {
   let tokenFreeTracks = null
   let invidiousCaptions = null
 
@@ -276,6 +293,8 @@ export function createCaptionRoutes(videoId, { formats = ['srt', 'vtt'], diagKin
       .then((result) => result?.captions ?? [])),
     formats,
     diagKind,
+    // asked for by hand for this one download, whatever the setting says
+    allowInvidious,
     viaInvidious: []
   }
 }
@@ -324,8 +343,8 @@ async function fetchTrackText(track, routes) {
  * @param {string} [videoId] opens the token-free route for tracks YouTube answers with nothing
  * @returns {Promise<{ subtitles: DownloadSubtitle[], failed: string[], viaInvidious: string[] }>}
  */
-export async function fetchDownloadSubtitles(tracks, videoId) {
-  const routes = videoId ? createCaptionRoutes(videoId) : null
+export async function fetchDownloadSubtitles(tracks, videoId, allowInvidious = false) {
+  const routes = videoId ? createCaptionRoutes(videoId, { allowInvidious }) : null
 
   const results = await Promise.all((tracks ?? []).map(async (track) => {
     const text = await fetchTrackText(track, routes)

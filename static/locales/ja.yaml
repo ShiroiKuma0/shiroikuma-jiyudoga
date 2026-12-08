@@ -1422,6 +1422,8 @@ SKUI:
     Step direct receiving: 動画を直接取得中
     Step invidious: ストリームから受け取れなかったため、Invidious 経由で動画を取得しています…
     Step invidious receiving: Invidious 経由で動画を取得中
+    Invidious Off: YouTube から動画を受け取れませんでした。設定 › 一般の「データ取得の問題発生時には取得方法を自動変更」がオフのため、Invidious 経由では取得していません。設定を変えずに、この動画だけ Invidious 経由で取得できます。
+    Fetch Through Invidious: Invidious 経由で取得
     Video Via Invidious: 動画は YouTube から直接ではなく、Invidious 経由で取得しました。
     Subtitles Via Invidious: 'Invidious 経由で取得した字幕: {tracks}'
     Muxing: Matroska ファイルを作成中…

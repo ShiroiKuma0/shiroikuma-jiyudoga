@@ -187,6 +187,8 @@
         :step="downloadState.step"
         :file-name="downloadState.fileName"
         :message="downloadState.message"
+        :can-retry-through-invidious="downloadState.canRetryThroughInvidious === true"
+        @retry-through-invidious="retryVideoDownloadThroughInvidious"
         @cancel="cancelVideoDownload"
         @close="downloadState = null"
       />

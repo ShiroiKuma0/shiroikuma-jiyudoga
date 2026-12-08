@@ -20,7 +20,7 @@ import { invidiousGetVideoInformation } from './api/invidious'
 import { fetchRangedBlob } from './ranged-download'
 import { muxDownloadMkv } from './download-mux'
 import { openSabrDownload } from './download-sabr'
-import { fetchDownloadSubtitles } from './download-subtitles'
+import { fetchDownloadSubtitles, mayAskInvidious } from './download-subtitles'
 import { runMusicDownload } from './download-music'
 import { diag, diagError } from './diag'
 
@@ -37,7 +37,7 @@ const COMPLETENESS_SLACK_SECONDS = 3
  */
 export class VideoDownloadError extends Error {
   /**
-   * @param {'canceled' | 'no-download-dir' | 'no-format' | 'download-failed' | 'video-too-large' | 'write-failed'} code
+   * @param {'canceled' | 'no-download-dir' | 'no-format' | 'invidious-off' | 'download-failed' | 'video-too-large' | 'write-failed'} code
    * @param {string} [detail]
    */
   constructor(code, detail = '') {
@@ -132,9 +132,10 @@ function bestProgressive(streams) {
  * @param {object[]} [input.adaptiveFormats] local adaptive formats, when they carry URLs
  * @param {object[]} [input.legacyFormats] local progressive formats
  * @param {string} input.videoId
+ * @param {boolean} [input.allowInvidious] Invidious may be asked although the fallback is off
  * @returns {Promise<{ video: DownloadStream, audio: DownloadStream | null, source: string }[]>}
  */
-export async function buildDownloadPlans({ adaptiveFormats, legacyFormats, videoId }) {
+export async function buildDownloadPlans({ adaptiveFormats, legacyFormats, videoId, allowInvidious = false }) {
   const plans = []
 
   const addPair = (streams, source) => {
@@ -161,6 +162,13 @@ export async function buildDownloadPlans({ adaptiveFormats, legacyFormats, video
   // Invidious is asked for only if the local session gave us nothing usable,
   // since it costs a request to a third-party instance
   if (plans.length === 0 || plans.every((plan) => plan.audio === null)) {
+    if (!allowInvidious && !mayAskInvidious()) {
+      diag('download', 'Invidious not asked for the video — the Invidious fallback is off')
+      plans.sort((a, b) => (a.audio === null ? 1 : 0) - (b.audio === null ? 1 : 0))
+      plans.invidiousWithheld = true
+      return plans
+    }
+
     try {
       const result = await invidiousGetVideoInformation(videoId)
       addPair(normalizeFormats(result?.adaptiveFormats, 'invidious'), 'Invidious adaptive')
@@ -223,6 +231,7 @@ export function guardSink(sink) {
  * @param {(stage: 'downloading' | 'muxing' | 'writing', fraction: number, detail?: { received?: number, total?: number, step?: 'subtitles' | 'stream' | 'direct' | 'invidious' }) => void} [input.onProgress]
  *   `step` names what is being waited for, so the dialog has something to say before the first byte
  * @param {AbortSignal} [input.signal]
+ * @param {boolean} [input.allowInvidious] this one download may use Invidious although the fallback is off
  * @returns {Promise<{ location: string, resolution: string, source: string, failedSubtitles: string[], subtitlesViaInvidious?: string[] }>}
  */
 export async function runDownload({
@@ -237,7 +246,8 @@ export async function runDownload({
   musicTags = null,
   openSink,
   onProgress,
-  signal
+  signal,
+  allowInvidious = false
 }) {
   const startedAt = Date.now()
   const elapsed = () => `${((Date.now() - startedAt) / 1000).toFixed(1)} s`
@@ -254,7 +264,7 @@ export async function runDownload({
   // small and quick next to the streams, so fetched first — a cancel or an
   // unfetchable track shows up before hundreds of megabytes have been pulled
   if (subtitleTracks.length > 0) { onProgress?.('downloading', 0, { step: 'subtitles' }) }
-  const { subtitles, failed: failedSubtitles, viaInvidious: subtitlesViaInvidious } = await fetchDownloadSubtitles(subtitleTracks, videoId)
+  const { subtitles, failed: failedSubtitles, viaInvidious: subtitlesViaInvidious } = await fetchDownloadSubtitles(subtitleTracks, videoId, allowInvidious)
   if (signal?.aborted) { throw new VideoDownloadError('canceled') }
   if (subtitleTracks.length > 0) {
     diag('download', `subtitles after ${elapsed()}: ${subtitles.length} fetched` +
@@ -345,13 +355,17 @@ export async function runDownload({
 
   // 2. direct URLs — fetched into memory, then remuxed and written
   onProgress?.('downloading', 0, { step: 'direct', received: 0, total: 0 })
-  const plans = await buildDownloadPlans({ adaptiveFormats, legacyFormats, videoId })
+  const plans = await buildDownloadPlans({ adaptiveFormats, legacyFormats, videoId, allowInvidious })
 
   diag('download', () => plans.length === 0
     ? 'no direct source to try'
     : `direct sources, in order: ${plans.map((plan) => `${plan.source} ${plan.video.qualityLabel || plan.video.height}`).join('; ')}`)
 
   if (plans.length === 0) {
+    if (plans.invidiousWithheld) {
+      throw new VideoDownloadError('invidious-off', String(lastError ?? ''))
+    }
+
     throw lastError === null
       ? new VideoDownloadError('no-format')
       : new VideoDownloadError('download-failed', String(lastError))

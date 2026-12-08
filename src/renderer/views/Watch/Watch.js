@@ -2330,7 +2330,15 @@ export default defineComponent({
       this.handleVideoDownload(subtitleTracks)
     },
 
-    handleVideoDownload: async function (subtitleTracks = []) {
+    // the pill of the "Invidious is off" failure: the same download once more, with
+    // Invidious allowed for it alone — the setting stays as it is
+    retryVideoDownloadThroughInvidious: function () {
+      const subtitleTracks = this.downloadState?.retryTracks ?? []
+      this.downloadState = null
+      this.handleVideoDownload(subtitleTracks, true)
+    },
+
+    handleVideoDownload: async function (subtitleTracks = [], allowInvidious = false) {
       if ((!process.env.IS_ANDROID && !process.env.IS_ELECTRON) || this.downloadState !== null) { return }
 
       const controller = new AbortController()
@@ -2372,6 +2380,7 @@ export default defineComponent({
           // YouTube names it, is used by the download itself
           language: this.captions.find((track) => track.id?.startsWith('a.'))?.language,
           subtitleTracks,
+          allowInvidious,
           musicTags,
           signal: controller.signal,
           onProgress: (stage, fraction, detail) => {
@@ -2411,6 +2420,7 @@ export default defineComponent({
           const messages = {
             'no-download-dir': this.t('SKUI.Download.Bad Directory'),
             'no-format': this.t('SKUI.Download.No Format'),
+            'invidious-off': this.t('SKUI.Download.Invidious Off'),
             'download-failed': this.t('SKUI.Download.Download Failed'),
             'video-too-large': this.t('SKUI.Download.Too Large'),
             'write-failed': this.t('SKUI.Download.Write Failed')
@@ -2423,7 +2433,9 @@ export default defineComponent({
             total: 0,
             step: '',
             fileName: '',
-            message: messages[error?.code] ?? this.t('SKUI.Download.Failed')
+            message: messages[error?.code] ?? this.t('SKUI.Download.Failed'),
+            canRetryThroughInvidious: error?.code === 'invidious-off',
+            retryTracks: subtitleTracks
           }
         }
       } finally {

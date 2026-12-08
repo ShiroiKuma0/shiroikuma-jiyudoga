@@ -87,6 +87,12 @@
   white-space: nowrap;
 }
 
+/* the main action of the block: thick frame, bold text — never filled */
+.skuiPillPrimary {
+  border-width: 3px;
+  font-weight: 700;
+}
+
 .skuiDownloadActions {
   display: flex;
   flex: 0 0 auto;

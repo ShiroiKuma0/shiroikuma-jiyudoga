@@ -1557,6 +1557,8 @@ SKUI:
     Step direct receiving: Fetching the video directly
     Step invidious: The stream did not deliver — fetching the video through Invidious…
     Step invidious receiving: Fetching the video through Invidious
+    Invidious Off: YouTube did not deliver the video. It was not fetched through Invidious, because “Fallback to Non-Preferred Backend” is off in Settings › General. You can fetch this one video through Invidious without changing the setting.
+    Fetch Through Invidious: Fetch through Invidious
     Video Via Invidious: The video was fetched through Invidious, not from YouTube directly.
     Subtitles Via Invidious: 'Subtitles fetched through Invidious: {tracks}'
     Muxing: Building the Matroska file…
