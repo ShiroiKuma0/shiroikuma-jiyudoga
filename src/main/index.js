@@ -627,8 +627,9 @@ function runApp() {
       .split(' ')
       // 白い熊 自由動画: the productName holds a space, so its halves arrive as separate
       // parts and the includes() check never matched them — the app name leaked into
-      // every request. Non-ASCII parts are what is left of it (and break hand-built headers)
-      .filter(part => !part.includes('Electron') && !part.includes(packageDetails.productName) && /^[\x20-\x7e]*$/.test(part))
+      // every request. Non-ASCII parts are what is left of it (and break hand-built headers).
+      // 'Electron' stays in, as upstream decided (#10192): hiding it broke PO token integrity
+      .filter(part => !part.includes(packageDetails.productName) && /^[\x20-\x7e]*$/.test(part))
       .join(' ')
     session.defaultSession.setUserAgent(fixedUserAgent)
 
