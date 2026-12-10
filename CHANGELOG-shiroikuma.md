@@ -13,6 +13,20 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## Unreleased
+
+### Upstream FreeTube b9c6381f..b6de8d21
+
+- **Fix — videos no longer fail with 403 at the start of playback** (#10230, closes #10114): the
+  player response embedded in the watch page’s HTML is no longer used. YouTube refused the
+  streams set up from it — the first audio and video request answered “403 Forbidden”, shown as
+  “[BAD_HTTP_STATUS: 403] Potential causes: IP block or streaming URL deciphering failed” — so
+  the response is now fetched from the `/player` endpoint instead. Both platforms.
+
+FreeTubeAndroid did not move (still `db559aa7`, 2026-11-15).
+
+---
+
 ## 0.26.0.1+2026-12-09.22-27.gb9c6381f+2026-11-15.13-31.gdb559aa7+000 — 2026-12-10
 
 Built on FreeTube `b9c6381f` (2026-12-09) + FreeTubeAndroid `db559aa7` (2026-11-15) — **FreeTube
