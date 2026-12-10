@@ -13,6 +13,32 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## Unreleased
+
+Built on FreeTube `de104278` (2026-12-10) + FreeTubeAndroid `db559aa7` (2026-11-15) — **FreeTube
+moved** (two commits), FreeTubeAndroid did not. Neither upstream raised its version, so
+`FORK_VERSION` stays `0.26.0.1`; the new FreeTube base restarts the counter at `+000` (Android
+version code 26001021).
+
+### 白い熊 自由動画
+
+- No changes of our own: this release exists to carry the upstream changes below.
+
+### Upstream FreeTube 73a5d8e0..de104278
+
+- **Fix — a video whose page lacks the block below the player still plays** (#10236): when
+  YouTube answers without `secondary_info` (owner, licence, subscriber count, description runs),
+  the watch page no longer fails; the video plays and the channel thumbnail and subscriber count
+  stay empty. Upstream calls the fix partial. Both platforms.
+- **Internal — the player’s own buttons follow a language change through shaka** (#10233): the
+  custom controls (audio tracks, autoplay, full window, legacy quality, screenshot, skip, stats,
+  theatre mode) now implement shaka’s `updateLocalizedStrings` instead of listening for a
+  `localeChanged` event of the player component. Nothing visible changes. Both platforms.
+
+FreeTubeAndroid did not move (still `db559aa7`, 2026-11-15).
+
+---
+
 ## 0.26.0.1+2026-12-10.10-36.g73a5d8e0+2026-11-15.13-31.gdb559aa7+000 — 2026-12-10
 
 Built on FreeTube `73a5d8e0` (2026-12-10) + FreeTubeAndroid `db559aa7` (2026-11-15) — **FreeTube
