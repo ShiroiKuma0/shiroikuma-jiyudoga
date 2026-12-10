@@ -1189,8 +1189,6 @@ async function setLocale(locale) {
   })
 
   localization.insert(shakaLocale, shakaControlKeysToShortcutLocalizations)
-
-  events.dispatchEvent(new CustomEvent('localeChanged'))
 }
 
 watch(locale, setLocale)
@@ -1833,7 +1831,7 @@ function registerAudioTrackSelection() {
   /** @implements {shaka.extern.IUIElement.Factory} */
   class AudioTrackSelectionFactory {
     create(rootElement, controls) {
-      return new AudioTrackSelection(events, rootElement, controls)
+      return new AudioTrackSelection(rootElement, controls)
     }
   }
 
