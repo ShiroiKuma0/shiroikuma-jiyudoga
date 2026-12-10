@@ -13,6 +13,23 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## Unreleased
+
+### 白い熊 自由動画
+
+- No changes of our own: this release carries upstream’s version bump below. FreeTube’s 0.26.1
+  overtakes FreeTubeAndroid’s 0.26.0.1, so `FORK_VERSION` rises to `0.26.1` and the counter
+  restarts at `+000`.
+
+### Upstream FreeTube de104278..8d31db60
+
+- **Internal — the version is now 0.26.1** (#10234): upstream’s `package.json` moves from 0.26.0
+  to 0.26.1 ahead of its next release. Nothing in the app’s behaviour changes. Both platforms.
+
+FreeTubeAndroid did not move (still `db559aa7`, 2026-11-15).
+
+---
+
 ## 0.26.0.1+2026-12-10.11-19.gde104278+2026-11-15.13-31.gdb559aa7+000 — 2026-12-10
 
 Built on FreeTube `de104278` (2026-12-10) + FreeTubeAndroid `db559aa7` (2026-11-15) — **FreeTube
