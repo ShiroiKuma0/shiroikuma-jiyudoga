@@ -13,6 +13,26 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## Unreleased
+
+### 白い熊 自由動画
+
+- The desktop user agent keeps our filter that drops the halves of the app name and every
+  non-ASCII part, now without dropping “Electron” (merged with the upstream fix below).
+
+### Upstream FreeTube 02a19b01..b9c6381f
+
+- **Fix — the token minter no longer returns invalid PO tokens** (#10192, closes #10090 and
+  #10024): the desktop app keeps “Electron” in its user agent instead of hiding it. With it
+  removed, YouTube’s integrity check saw a Chrome user agent in an environment that is not
+  Chrome and rejected about half of the minted tokens, so playback and downloads failed at
+  random; with it kept, every token in upstream’s tests was valid. Desktop only — the Android
+  WebView is not affected.
+
+FreeTubeAndroid did not move (still `db559aa7`, 2026-11-15).
+
+---
+
 ## 0.26.0.1+2026-12-08.09-35.g02a19b01+2026-11-15.13-31.gdb559aa7+000 — 2026-12-08
 
 Built on FreeTube `02a19b01` (2026-12-08) + FreeTubeAndroid `db559aa7` (2026-11-15) — **FreeTube
