@@ -1837,8 +1837,10 @@ function registerAudioTrackSelection() {
     }
   }
 
-  shakaControls.registerElement('ft_audio_tracks', new AudioTrackSelectionFactory())
-  shakaOverflowMenu.registerElement('ft_audio_tracks', new AudioTrackSelectionFactory())
+  const audioTrackSelectionFactory = new AudioTrackSelectionFactory()
+
+  shakaControls.registerElement('ft_audio_tracks', audioTrackSelectionFactory)
+  shakaOverflowMenu.registerElement('ft_audio_tracks', audioTrackSelectionFactory)
 }
 
 function registerAutoplayToggle() {
@@ -1855,8 +1857,10 @@ function registerAutoplayToggle() {
     }
   }
 
-  shakaControls.registerElement('ft_autoplay_toggle', new AutoplayToggleFactory())
-  shakaOverflowMenu.registerElement('ft_autoplay_toggle', new AutoplayToggleFactory())
+  const autoplayToggleFactory = new AutoplayToggleFactory()
+
+  shakaControls.registerElement('ft_autoplay_toggle', autoplayToggleFactory)
+  shakaOverflowMenu.registerElement('ft_autoplay_toggle', autoplayToggleFactory)
 }
 
 function registerTheatreModeButton() {
@@ -1873,8 +1877,10 @@ function registerTheatreModeButton() {
     }
   }
 
-  shakaControls.registerElement('ft_theatre_mode', new TheatreModeButtonFactory())
-  shakaOverflowMenu.registerElement('ft_theatre_mode', new TheatreModeButtonFactory())
+  const theatreModeButtonFactory = new TheatreModeButtonFactory()
+
+  shakaControls.registerElement('ft_theatre_mode', theatreModeButtonFactory)
+  shakaOverflowMenu.registerElement('ft_theatre_mode', theatreModeButtonFactory)
 }
 
 function registerFullWindowButton() {
@@ -1907,8 +1913,10 @@ function registerFullWindowButton() {
     }
   }
 
-  shakaControls.registerElement('ft_full_window', new FullWindowButtonFactory())
-  shakaOverflowMenu.registerElement('ft_full_window', new FullWindowButtonFactory())
+  const fullWindowButtonFactory = new FullWindowButtonFactory()
+
+  shakaControls.registerElement('ft_full_window', fullWindowButtonFactory)
+  shakaOverflowMenu.registerElement('ft_full_window', fullWindowButtonFactory)
 }
 
 function registerLegacyQualitySelection() {
@@ -1942,8 +1950,10 @@ function registerLegacyQualitySelection() {
     }
   }
 
-  shakaControls.registerElement('ft_legacy_quality', new LegacyQualitySelectionFactory())
-  shakaOverflowMenu.registerElement('ft_legacy_quality', new LegacyQualitySelectionFactory())
+  const legacyQualitySelectionFactory = new LegacyQualitySelectionFactory()
+
+  shakaControls.registerElement('ft_legacy_quality', legacyQualitySelectionFactory)
+  shakaOverflowMenu.registerElement('ft_legacy_quality', legacyQualitySelectionFactory)
 }
 
 function registerStatsButton() {
@@ -1981,8 +1991,10 @@ function registerScreenshotButton() {
     }
   }
 
-  shakaControls.registerElement('ft_screenshot', new ScreenshotButtonFactory())
-  shakaOverflowMenu.registerElement('ft_screenshot', new ScreenshotButtonFactory())
+  const screenshotButtonFactory = new ScreenshotButtonFactory()
+
+  shakaControls.registerElement('ft_screenshot', screenshotButtonFactory)
+  shakaOverflowMenu.registerElement('ft_screenshot', screenshotButtonFactory)
 }
 
 function registerSkipButtons() {
@@ -1997,8 +2009,10 @@ function registerSkipButtons() {
     }
   }
 
-  shakaControls.registerElement('ft_skip_next', new SkipNextButtonFactory())
-  shakaOverflowMenu.registerElement('ft_skip_next', new SkipNextButtonFactory())
+  const skipNextButtonFactory = new SkipNextButtonFactory()
+
+  shakaControls.registerElement('ft_skip_next', skipNextButtonFactory)
+  shakaOverflowMenu.registerElement('ft_skip_next', skipNextButtonFactory)
 
   // skip to previous video button
   events.addEventListener('previousVideo', () => {
@@ -2011,8 +2025,10 @@ function registerSkipButtons() {
     }
   }
 
-  shakaControls.registerElement('ft_skip_previous', new SkipPreviousButtonFactory())
-  shakaOverflowMenu.registerElement('ft_skip_previous', new SkipPreviousButtonFactory())
+  const skipPreviousButtonFactory = new SkipPreviousButtonFactory()
+
+  shakaControls.registerElement('ft_skip_previous', skipPreviousButtonFactory)
+  shakaOverflowMenu.registerElement('ft_skip_previous', skipPreviousButtonFactory)
 }
 
 /**
