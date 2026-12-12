@@ -13,6 +13,24 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## 0.26.1+2026-12-12.13-53.g2f156c64+2026-11-15.13-31.gdb559aa7+000 — 2026-12-12
+
+Built on FreeTube `2f156c64` (2026-12-12) + FreeTubeAndroid `db559aa7` (2026-11-15) — **FreeTube moved** (1 commit, a Romanian translation update), FreeTubeAndroid did not. `FORK_VERSION` stays `0.26.1`; the new FreeTube pin restarts the counter at `+000` (Android version code 26001025). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
+
+### 白い熊 自由動画
+
+- No changes of our own. The Romanian locale keeps its 白い熊 自由動画 branding after the merge.
+
+### Upstream FreeTube c8d1a452..2f156c64
+
+| # | Change | Kind | What it means in the app |
+| --- | --- | --- | --- |
+| 1 | Romanian translation update | UI | Some Romanian strings are reworded. |
+
+FreeTubeAndroid did not move (`db559aa7`).
+
+---
+
 ## 0.26.1+2026-12-12.11-51.gc8d1a452+2026-11-15.13-31.gdb559aa7+000 — 2026-12-12
 
 Built on FreeTube `c8d1a452` (2026-12-12) + FreeTubeAndroid `db559aa7` (2026-11-15) — **FreeTube
