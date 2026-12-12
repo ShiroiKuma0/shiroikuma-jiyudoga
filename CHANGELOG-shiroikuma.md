@@ -13,6 +13,31 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## 0.26.1+2026-12-12.11-51.gc8d1a452+2026-11-15.13-31.gdb559aa7+000 — 2026-12-12
+
+Built on FreeTube `c8d1a452` (2026-12-12) + FreeTubeAndroid `db559aa7` (2026-11-15) — **FreeTube
+moved** (22 commits, dependency updates and translations), FreeTubeAndroid did not. `FORK_VERSION`
+stays `0.26.1`; the new FreeTube pin restarts the counter at `+000` (Android version code
+26001024, an upgrade from 26001023). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux
+package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on
+the first run).
+
+### 白い熊 自由動画
+
+- No changes of our own: this release carries upstream’s dependency updates below. The Romanian
+  locale keeps its 白い熊 自由動画 branding after the merge.
+
+### Upstream FreeTube 34dfa609..c8d1a452
+
+22 commits, 2026-12-11 – 2026-12-12; `package.json` stays at `0.26.1`.
+
+- Dependency: googlevideo 5.1.0 → 5.2.0 (#10252), shaka-player 5.3.6 → 5.3.7 (#10249), electron
+  45.6.0 → 45.6.1 (#10247), vue 3.5.47 (#10251), vue-i18n 11.4.27 (#10254), vue-router 5.6.1
+  (#10253), marked 18.4.1 (#10250), dompurify 3.5.1 (#10248), js-yaml 5.5.1 (#10246).
+- Internal: lefthook 2.3.2 (#10255), eslint and stylelint groups (#10244, #10245),
+  actions/setup-node 7.2.0 (#10242).
+- UI: Weblate translations for Romanian, Portuguese and Traditional Chinese.
+
 ## 0.26.1+2026-12-10.22-47.g34dfa609+2026-11-15.13-31.gdb559aa7+000 — 2026-12-11
 
 Built on FreeTube `34dfa609` (2026-12-10) + FreeTubeAndroid `db559aa7` (2026-11-15) — **FreeTube
