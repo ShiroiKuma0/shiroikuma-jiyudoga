@@ -13,7 +13,13 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
-## Unreleased
+## 0.26.1+2026-12-12.18-51.g0f98ca10+2026-11-15.13-31.gdb559aa7+000 — 2026-12-13
+
+Built on FreeTube `0f98ca10` (2026-12-12) + FreeTubeAndroid `db559aa7` (2026-11-15). `FORK_VERSION` stays `0.26.1`; the FreeTube pin moved, so the counter restarts at `+000` (Android version code 26001032). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
+
+### 白い熊 自由動画
+
+- No changes of ours: this release only carries the upstream sync below.
 
 ### Upstream FreeTube `2f156c64..0f98ca10` (development, 1 commit; version still 0.26.1)
 
