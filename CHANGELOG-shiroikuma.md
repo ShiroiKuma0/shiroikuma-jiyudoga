@@ -13,6 +13,29 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## 0.26.1+2026-12-12.13-53.g2f156c64+2026-11-15.13-31.gdb559aa7+006 — 2026-12-13
+
+Built on FreeTube `2f156c64` (2026-12-12) + FreeTubeAndroid `db559aa7` (2026-11-15) — neither upstream moved since the previous release except for one Romanian translation commit. `FORK_VERSION` stays `0.26.1`; the base is the one of the `+000` build, so this is its seventh build (counter `+006`, Android version code 26001031). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
+
+### 白い熊 自由動画
+
+- **One dialog before every download**, replacing the subtitle picker (Android and desktop):
+  - **Quality**: “Maximum” is offered and preselected, then every height the video has, each with its codec (“720p · VP9”, “480p · H.264”, “AV1”). A choice means that exact height and codec; the direct sources, which name no codec, are capped by height.
+  - **Audio language**: the track names where the video carries several (the original preselected, chosen through the SABR session); otherwise the language the auto-generated captions say is spoken, or a note that the video does not say.
+  - **Subtitles**: the same ticks as before, with last time’s choice remembered, and “This video has no subtitles.” where there are none.
+  - **Save directory** at the bottom with a Change button: the phone’s directory picker, and on the desktop a new main-process dialog (`CHOOSE_DOWNLOAD_DIRECTORY`). A music track shows only the directory.
+  - The “Fetch through Invidious” retry keeps the choices. Japanese translation included.
+- **Android download directory**: when the stored directory can no longer be used (access revoked, moved or deleted), the app forgets it and opens the directory picker once, then continues the same download, instead of ending in a dead-end “Download failed” dialog. The native side now reports why a file could not be created (directory not writable, file refused, file could not be opened, or the exception); it shows under the dialog text and in the `download` diagnostics.
+- **Fixed**: the Android bridge had no `treeUriToPath`, which the download dialog, the UI settings page’s directory lines and the study export all call. Without it the dialog never appeared and those lines could not show a path.
+- **VP9 stays the preferred codec** (the smaller files). A VP9 file played on the Mate XT as a small picture on a green plane although the file is sound (all 8,616 frames decode at 960×720 in ffmpeg); the cause was the direct hardware decoder path of the player, which MPV Kakuchō `1.3.1+2026-09-25.12-07.g2afbe2fd+001` now avoids for VP9. Older MPV Kakuchō builds still show the green plane.
+- The `download` diagnostics list every video format the video offers (itag, height, frame rate, codec), so a choice that was not honoured can be told from a format that did not exist.
+
+### Upstream
+
+FreeTube: nothing new since `2f156c64` (see the `+000` release above); FreeTubeAndroid did not move (`db559aa7`).
+
+---
+
 ## 0.26.1+2026-12-12.13-53.g2f156c64+2026-11-15.13-31.gdb559aa7+000 — 2026-12-12
 
 Built on FreeTube `2f156c64` (2026-12-12) + FreeTubeAndroid `db559aa7` (2026-11-15) — **FreeTube moved** (1 commit, a Romanian translation update), FreeTubeAndroid did not. `FORK_VERSION` stays `0.26.1`; the new FreeTube pin restarts the counter at `+000` (Android version code 26001025). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
