@@ -13,6 +13,14 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## Unreleased
+
+### Upstream FreeTube `2f156c64..0f98ca10` (development, 1 commit; version still 0.26.1)
+
+- Polish translation (Weblate): the button that reveals a community-post quiz’s answers now reads “Ujawnij odpowiedzi”.
+
+FreeTubeAndroid has not moved (`db559aa7`, release 0.26.0.1).
+
 ## 0.26.1+2026-12-12.13-53.g2f156c64+2026-11-15.13-31.gdb559aa7+006 — 2026-12-13
 
 Built on FreeTube `2f156c64` (2026-12-12) + FreeTubeAndroid `db559aa7` (2026-11-15) — neither upstream moved since the previous release except for one Romanian translation commit. `FORK_VERSION` stays `0.26.1`; the base is the one of the `+000` build, so this is its seventh build (counter `+006`, Android version code 26001031). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
