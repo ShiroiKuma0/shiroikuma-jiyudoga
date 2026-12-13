@@ -1572,10 +1572,19 @@ SKUI:
     Download Failed: The download failed — try again later
     Too Large: This video is too large to download in one piece
     Write Failed: The file could not be written to the download directory
-    Subtitles Title: Download video
+    Options Title: Download video
+    Quality Heading: Quality
+    Quality Maximum: 'Maximum ({height})'
+    Audio Heading: Audio language
+    Audio Original: '{name} (original)'
+    Audio Spoken: '{name} (judging by the auto-generated captions)'
+    Audio Unknown: The video does not say which language is spoken.
+    Subtitles Heading: Subtitles
     Subtitles Body: Tick the subtitles to embed in the file as SRT tracks.
-    Download With Subtitles: 'Download with {count} subtitle track | Download with {count} subtitle tracks'
-    Download Without Subtitles: Download without subtitles
+    Subtitles None: This video has no subtitles.
+    Directory Heading: Save to
+    Directory Change: Change…
+    Start: Download
     Subtitles Missing: 'Not embedded — could not be fetched: {tracks}'
   Similar:
     Section: Similar tab

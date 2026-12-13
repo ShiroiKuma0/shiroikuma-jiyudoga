@@ -19,7 +19,7 @@ import { ALL_FORMATS, BlobSource, Input } from 'mediabunny'
 import { invidiousGetVideoInformation } from './api/invidious'
 import { fetchRangedBlob } from './ranged-download'
 import { muxDownloadMkv } from './download-mux'
-import { openSabrDownload } from './download-sabr'
+import { codecFamily, openSabrDownload } from './download-sabr'
 import { fetchDownloadSubtitles, mayAskInvidious } from './download-subtitles'
 import { runMusicDownload } from './download-music'
 import { diag, diagError } from './diag'
@@ -100,11 +100,21 @@ function normalizeFormats(formats, shape) {
 }
 
 /**
+ * The streams no taller than the chosen quality; all of them when none is that small.
  * @param {DownloadStream[]} streams
+ * @param {number} maxHeight
  */
-function bestVideoOnly(streams) {
-  return streams
-    .filter((stream) => stream.hasVideo && !stream.hasAudio)
+function withinHeight(streams, maxHeight) {
+  const capped = streams.filter((stream) => stream.height <= maxHeight)
+  return capped.length > 0 ? capped : streams
+}
+
+/**
+ * @param {DownloadStream[]} streams
+ * @param {number} [maxHeight]
+ */
+function bestVideoOnly(streams, maxHeight = Infinity) {
+  return withinHeight(streams.filter((stream) => stream.hasVideo && !stream.hasAudio), maxHeight)
     .sort((a, b) => b.height - a.height || b.bitrate - a.bitrate)[0] ?? null
 }
 
@@ -119,10 +129,10 @@ function bestAudioOnly(streams) {
 
 /**
  * @param {DownloadStream[]} streams
+ * @param {number} [maxHeight]
  */
-function bestProgressive(streams) {
-  return streams
-    .filter((stream) => stream.hasVideo && stream.hasAudio)
+function bestProgressive(streams, maxHeight = Infinity) {
+  return withinHeight(streams.filter((stream) => stream.hasVideo && stream.hasAudio), maxHeight)
     .sort((a, b) => b.height - a.height || b.bitrate - a.bitrate)[0] ?? null
 }
 
@@ -133,13 +143,14 @@ function bestProgressive(streams) {
  * @param {object[]} [input.legacyFormats] local progressive formats
  * @param {string} input.videoId
  * @param {boolean} [input.allowInvidious] Invidious may be asked although the fallback is off
+ * @param {number} [input.maxHeight] the tallest video to take
  * @returns {Promise<{ video: DownloadStream, audio: DownloadStream | null, source: string }[]>}
  */
-export async function buildDownloadPlans({ adaptiveFormats, legacyFormats, videoId, allowInvidious = false }) {
+export async function buildDownloadPlans({ adaptiveFormats, legacyFormats, videoId, allowInvidious = false, maxHeight = Infinity }) {
   const plans = []
 
   const addPair = (streams, source) => {
-    const video = bestVideoOnly(streams)
+    const video = bestVideoOnly(streams, maxHeight)
     const audio = bestAudioOnly(streams)
     if (video !== null && audio !== null) {
       plans.push({ video, audio, source })
@@ -147,7 +158,7 @@ export async function buildDownloadPlans({ adaptiveFormats, legacyFormats, video
   }
 
   const addProgressive = (streams, source) => {
-    const progressive = bestProgressive(streams)
+    const progressive = bestProgressive(streams, maxHeight)
     if (progressive !== null) {
       plans.push({ video: progressive, audio: null, source })
     }
@@ -232,6 +243,10 @@ export function guardSink(sink) {
  *   `step` names what is being waited for, so the dialog has something to say before the first byte
  * @param {AbortSignal} [input.signal]
  * @param {boolean} [input.allowInvidious] this one download may use Invidious although the fallback is off
+ * @param {number} [input.maxHeight] the tallest video to take (the dialog's quality choice)
+ * @param {string} [input.audioTrackId] the audio track to take (SABR only)
+ * @param {boolean} [input.preferH264] H.264 before VP9 at the same height (SABR only)
+ * @param {{ height: number, family: string } | null} [input.videoChoice] one height and codec named in the dialog (SABR only)
  * @returns {Promise<{ location: string, resolution: string, source: string, failedSubtitles: string[], subtitlesViaInvidious?: string[] }>}
  */
 export async function runDownload({
@@ -247,13 +262,18 @@ export async function runDownload({
   openSink,
   onProgress,
   signal,
-  allowInvidious = false
+  allowInvidious = false,
+  maxHeight,
+  audioTrackId,
+  preferH264 = false,
+  videoChoice = null
 }) {
   const startedAt = Date.now()
   const elapsed = () => `${((Date.now() - startedAt) / 1000).toFixed(1)} s`
 
   diag('download', () => `start ${videoId}${musicTags !== null ? ' (music track, audio only)' : ''}: ` +
     `SABR session ${sabrData ? 'yes' : 'no'}, ${sabrFormats.length} SABR formats, ` +
+    `[${sabrFormats.filter((format) => (format.mimeType ?? '').startsWith('video/')).map((format) => `${format.itag}:${format.height}p${format.fps ?? ''}:${codecFamily(format.mimeType ?? '') || format.mimeType}`).join(' ')}], ` +
     `${(adaptiveFormats ?? []).length} adaptive formats with a URL, ${(legacyFormats ?? []).length} progressive, ` +
     `${subtitleTracks.length} subtitle track(s) picked`)
 
@@ -319,6 +339,10 @@ export async function runDownload({
       session = await openSabrDownload({
         sabrData,
         formats: sabrFormats,
+        maxHeight,
+        audioTrackId,
+        preferH264,
+        videoChoice,
         onBytes: (received) => {
           sabrReceived = received
           onProgress?.('downloading', total > 0 ? Math.min(1, received / total) : 0, { received, total, step: 'stream' })
@@ -355,7 +379,7 @@ export async function runDownload({
 
   // 2. direct URLs — fetched into memory, then remuxed and written
   onProgress?.('downloading', 0, { step: 'direct', received: 0, total: 0 })
-  const plans = await buildDownloadPlans({ adaptiveFormats, legacyFormats, videoId, allowInvidious })
+  const plans = await buildDownloadPlans({ adaptiveFormats, legacyFormats, videoId, allowInvidious, maxHeight })
 
   diag('download', () => plans.length === 0
     ? 'no direct source to try'

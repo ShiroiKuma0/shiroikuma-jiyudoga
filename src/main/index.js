@@ -1727,6 +1727,17 @@ function runApp() {
     await asyncFs.unlink(entry.partPath).catch(() => {})
   }
 
+  ipcMain.handle(IpcChannels.CHOOSE_DOWNLOAD_DIRECTORY, async (event) => {
+    if (!isFreeTubeUrl(event.senderFrame.url)) {
+      return null
+    }
+
+    const currentPath = (await baseHandlers.settings._findOne('downloadDirectoryPath'))?.value
+    const chosen = await chooseDefaultFolder(event.sender, currentPath, 'downloadDirectoryPath')
+
+    return typeof chosen === 'string' && chosen.length > 0 ? path.normalize(chosen) : null
+  })
+
   ipcMain.handle(IpcChannels.DOWNLOAD_FILE_OPEN, async (event, filename) => {
     if (!isFreeTubeUrl(event.senderFrame.url) || typeof filename !== 'string') {
       return null

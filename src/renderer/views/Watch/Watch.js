@@ -15,7 +15,7 @@ import WatchVideoRecommendations from '../../components/WatchVideoRecommendation
 import FtAgeRestricted from '../../components/FtAgeRestricted/FtAgeRestricted.vue'
 import SkuiDownloadProgress from '../../components/SkuiDownloadProgress.vue'
 import SkuiAccountCookies from '../../components/SkuiAccountCookies.vue'
-import SkuiDownloadSubtitles from '../../components/SkuiDownloadSubtitles.vue'
+import SkuiDownloadOptions from '../../components/SkuiDownloadOptions.vue'
 import { calculateColorLuminance } from '../../helpers/colors'
 import {
   buildChaptersVttFile,
@@ -95,7 +95,7 @@ export default defineComponent({
     'ft-age-restricted': FtAgeRestricted,
     SkuiAccountCookies,
     SkuiDownloadProgress,
-    SkuiDownloadSubtitles
+    SkuiDownloadOptions
   },
   beforeRouteLeave: async function (to, from, next) {
     this.handleRouteChange()
@@ -167,8 +167,8 @@ export default defineComponent({
       studyExportRunning: false,
       /** @type {{ stage: string, fraction: number, received: number, total: number, fileName: string, message: string } | null} */
       downloadState: null,
-      // the subtitle picker shown before a download of a video that has captions
-      downloadSubtitlePicker: false,
+      // the dialog shown before every download: quality, languages, subtitles, save directory
+      downloadOptionsPicker: false,
       /** @type {'missing' | 'expired' | null} */
       accountCookiesDialog: null,
       /** @type {AbortController | null} */
@@ -2025,6 +2025,7 @@ export default defineComponent({
         qualityLabel: format.quality_label,
         audioQuality: format.audio_quality,
         audioTrackId: format.audio_track?.id,
+        audioTrackName: format.audio_track?.display_name,
         approxDurationMs: format.approx_duration_ms,
         contentLength: format.content_length,
         isDrc: format.is_drc,
@@ -2312,13 +2313,10 @@ export default defineComponent({
     openVideoDownload: function () {
       if ((!process.env.IS_ANDROID && !process.env.IS_ELECTRON) || this.downloadState !== null) { return }
 
-      // nothing to choose from — straight to the download, as before subtitles existed;
-      // a music track is saved as audio alone, which carries no subtitles
-      if (this.captions.length === 0 || this.isMusicTrack) {
-        this.handleVideoDownload([])
-      } else {
-        this.downloadSubtitlePicker = true
-      }
+      // always asked first (白い熊, 2026-12-13): it shows what the video offers — qualities,
+      // audio languages, subtitles — and where the file will go. A music track is saved as
+      // audio alone, so only the directory is left in it.
+      this.downloadOptionsPicker = true
     },
 
     onAccountCookiesImported: function () {
@@ -2326,20 +2324,21 @@ export default defineComponent({
       this.reloadView()
     },
 
-    startVideoDownloadWithSubtitles: function (subtitleTracks) {
-      this.downloadSubtitlePicker = false
-      this.handleVideoDownload(subtitleTracks)
+    startVideoDownloadWithOptions: function ({ subtitleTracks, maxHeight, audioTrackId, videoChoice }) {
+      this.downloadOptionsPicker = false
+      this.handleVideoDownload(subtitleTracks, false, { maxHeight, audioTrackId, videoChoice })
     },
 
     // the pill of the "Invidious is off" failure: the same download once more, with
     // Invidious allowed for it alone — the setting stays as it is
     retryVideoDownloadThroughInvidious: function () {
       const subtitleTracks = this.downloadState?.retryTracks ?? []
+      const choices = this.downloadState?.retryChoices ?? {}
       this.downloadState = null
-      this.handleVideoDownload(subtitleTracks, true)
+      this.handleVideoDownload(subtitleTracks, true, choices)
     },
 
-    handleVideoDownload: async function (subtitleTracks = [], allowInvidious = false) {
+    handleVideoDownload: async function (subtitleTracks = [], allowInvidious = false, { maxHeight, audioTrackId, videoChoice } = {}) {
       if ((!process.env.IS_ANDROID && !process.env.IS_ELECTRON) || this.downloadState !== null) { return }
 
       const controller = new AbortController()
@@ -2382,6 +2381,9 @@ export default defineComponent({
           language: this.captions.find((track) => track.id?.startsWith('a.'))?.language,
           subtitleTracks,
           allowInvidious,
+          maxHeight,
+          audioTrackId,
+          videoChoice,
           musicTags,
           signal: controller.signal,
           onProgress: (stage, fraction, detail) => {
@@ -2434,9 +2436,11 @@ export default defineComponent({
             total: 0,
             step: '',
             fileName: '',
-            message: messages[error?.code] ?? this.t('SKUI.Download.Failed'),
+            message: (messages[error?.code] ?? this.t('SKUI.Download.Failed')) +
+              (error?.code === 'write-failed' && error.message.includes(': ') ? `\n\n${error.message.slice(error.message.indexOf(': ') + 2)}` : ''),
             canRetryThroughInvidious: error?.code === 'invidious-off',
-            retryTracks: subtitleTracks
+            retryTracks: subtitleTracks,
+            retryChoices: { maxHeight, audioTrackId, videoChoice }
           }
         }
       } finally {

@@ -1437,10 +1437,19 @@ SKUI:
     Download Failed: 保存に失敗しました — 後でもう一度お試しください
     Too Large: この動画は一度に保存するには大きすぎます
     Write Failed: 保存先ディレクトリにファイルを書き込めませんでした
-    Subtitles Title: 動画を保存
+    Options Title: 動画を保存
+    Quality Heading: 画質
+    Quality Maximum: '最高画質（{height}）'
+    Audio Heading: 音声の言語
+    Audio Original: '{name}（オリジナル）'
+    Audio Spoken: '{name}（自動生成字幕から判断）'
+    Audio Unknown: この動画は話されている言語を示していません。
+    Subtitles Heading: 字幕
     Subtitles Body: SRT トラックとしてファイルに埋め込む字幕にチェックを入れてください。
-    Download With Subtitles: 字幕 {count} 本を付けて保存 | 字幕 {count} 本を付けて保存
-    Download Without Subtitles: 字幕なしで保存
+    Subtitles None: この動画には字幕がありません。
+    Directory Heading: 保存先
+    Directory Change: 変更…
+    Start: 保存
     Subtitles Missing: '取得できず、埋め込まれなかった字幕: {tracks}'
   Similar:
     Section: 「類似」タブ

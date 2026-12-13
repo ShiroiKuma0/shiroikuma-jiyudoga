@@ -11,6 +11,7 @@ import { blobToBase64 } from './utils'
 import { VideoDownloadError, runDownload } from '../download-common'
 import { buildDownloadFilename } from '../download-filename'
 import store from '../../store/index'
+import { diag } from '../diag'
 
 /**
  * Ensures a download directory is configured, prompting with the SAF directory
@@ -43,7 +44,7 @@ function openAndroidSink(tree, fileName) {
   const id = android.openDownloadFile(tree, fileName)
 
   if (!id) {
-    throw new VideoDownloadError('write-failed', 'could not create the file')
+    throw new VideoDownloadError('write-failed', `could not create the file: ${android.downloadOpenError?.() ?? 'unknown reason'}`)
   }
 
   return {
@@ -84,7 +85,7 @@ function openAndroidSink(tree, fileName) {
  * @returns {Promise<{ fileName: string, resolution: string, failedSubtitles: string[] }>}
  */
 export async function downloadVideoAndroid({ title, channel, published, videoId, ...rest }) {
-  const tree = await ensureDownloadDirectory()
+  let tree = await ensureDownloadDirectory()
 
   const { location, resolution, failedSubtitles, source, subtitlesViaInvidious = [] } = await runDownload({
     ...rest,
@@ -95,7 +96,18 @@ export async function downloadVideoAndroid({ title, channel, published, videoId,
         { title, channel, published, videoId, resolution, ext },
         store.getters.getDownloadMaxFilenameBytes
       )
-      return openAndroidSink(tree, fileName)
+      try {
+        return openAndroidSink(tree, fileName)
+      } catch (error) {
+        // The stored directory no longer works (access revoked, directory moved or deleted):
+        // forget it and ask once, instead of ending in a dead-end dialog.
+        if (error?.code !== 'write-failed' || !error.message.includes('could not create the file')) { throw error }
+
+        diag('download', `the download directory ${tree} cannot be used (${error.message}); asking for a new one`)
+        await store.dispatch('updateDownloadDirectoryTree', '')
+        tree = await ensureDownloadDirectory()
+        return openAndroidSink(tree, fileName)
+      }
     }
   })
 

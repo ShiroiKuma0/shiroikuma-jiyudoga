@@ -80,6 +80,8 @@ const IpcChannels = {
 
   // download button: the file is written while it is muxed (open → write… → finish | abort)
   DOWNLOAD_FILE_OPEN: 'download-file-open',
+  // the download dialog's "change the save directory"
+  CHOOSE_DOWNLOAD_DIRECTORY: 'choose-download-directory',
   DOWNLOAD_FILE_WRITE: 'download-file-write',
   DOWNLOAD_FILE_FINISH: 'download-file-finish',
   DOWNLOAD_FILE_ABORT: 'download-file-abort',

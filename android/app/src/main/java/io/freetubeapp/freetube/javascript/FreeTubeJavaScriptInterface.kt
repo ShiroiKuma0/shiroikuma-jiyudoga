@@ -195,25 +195,50 @@ class FreeTubeJavaScriptInterface(
 
   private val downloadFiles = ConcurrentHashMap<String, DownloadFile>()
 
+  @Volatile
+  private var downloadOpenError = ""
+
+  /**
+   * Why the last [openDownloadFile] returned "" — the page shows it and writes it to the
+   * `download` diagnostics, since the empty id alone says nothing.
+   */
+  @JavascriptInterface
+  fun downloadOpenError(): String = downloadOpenError
+
   /**
    * Creates (or replaces) a file in the tree and opens it for positional writes.
-   * @return a handle id, "" when the file could not be created
+   * @return a handle id, "" when the file could not be created (see [downloadOpenError])
    */
   @JavascriptInterface
   fun openDownloadFile(tree: String, fileName: String): String {
+    downloadOpenError = ""
     return try {
-      val directory = DocumentFile.fromTreeUri(context, tree.toUri()) ?: return ""
+      val directory = DocumentFile.fromTreeUri(context, tree.toUri())
+      if (directory == null) {
+        downloadOpenError = "the directory address is not a document tree"
+        return ""
+      }
+      if (!directory.canWrite()) {
+        downloadOpenError = "the directory is not writable (access revoked, or the directory is gone)"
+        return ""
+      }
       directory.findFile(fileName)?.delete()
-      val document = directory.createFile("*/*", fileName) ?: return ""
+      val document = directory.createFile("*/*", fileName)
+      if (document == null) {
+        downloadOpenError = "the directory refused to create the file"
+        return ""
+      }
       val descriptor = context.contentResolver.openFileDescriptor(document.uri, "rw")
       if (descriptor == null) {
         document.delete()
+        downloadOpenError = "the created file could not be opened"
         return ""
       }
       val id = "${randomUUID()}"
       downloadFiles[id] = DownloadFile(document, descriptor, FileOutputStream(descriptor.fileDescriptor).channel)
       id
     } catch (ex: Exception) {
+      downloadOpenError = "${ex.javaClass.simpleName}: ${ex.message}"
       ""
     }
   }
@@ -647,6 +672,13 @@ class FreeTubeJavaScriptInterface(
     }
     return list.toString()
   }
+
+  /**
+   * The absolute path of a device-storage tree uri, "" for a provider that has none. The
+   * download dialog, the UI settings page and the study export call this by name.
+   */
+  @JavascriptInterface
+  fun treeUriToPath(tree: String): String = SafPaths.treeUriToPath(tree)
 
   /** `{}` when unset, otherwise `{ tree, path, name }` of the configured backup directory. */
   @JavascriptInterface

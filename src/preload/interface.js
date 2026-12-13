@@ -332,6 +332,14 @@ export default {
    * @param {string} filename
    * @returns {Promise<string | null>} a handle id, null when the directory prompt was cancelled
    */
+  /**
+   * Asks for another download directory with the main process's picker.
+   * @returns {Promise<string | null>} the chosen path, null when cancelled
+   */
+  chooseDownloadDirectory: async () => {
+    return await ipcRenderer.invoke(IpcChannels.CHOOSE_DOWNLOAD_DIRECTORY)
+  },
+
   downloadFileOpen: async (filename) => {
     return await ipcRenderer.invoke(IpcChannels.DOWNLOAD_FILE_OPEN, filename)
   },

@@ -172,11 +172,16 @@
         @imported="onAccountCookiesImported"
         @close="accountCookiesDialog = null"
       />
-      <SkuiDownloadSubtitles
-        v-if="downloadSubtitlePicker"
+      <SkuiDownloadOptions
+        v-if="downloadOptionsPicker"
         :tracks="captions"
-        @start="startVideoDownloadWithSubtitles"
-        @cancel="downloadSubtitlePicker = false"
+        :sabr-formats="sabrFormats"
+        :adaptive-formats="adaptiveFormats"
+        :legacy-formats="legacyFormats"
+        :audio-only="isMusicTrack"
+        :spoken-language="captions.find((track) => track.id?.startsWith('a.'))?.language ?? ''"
+        @start="startVideoDownloadWithOptions"
+        @cancel="downloadOptionsPicker = false"
       />
       <SkuiDownloadProgress
         v-if="downloadState !== null"

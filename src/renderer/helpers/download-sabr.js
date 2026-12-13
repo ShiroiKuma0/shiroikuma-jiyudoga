@@ -34,14 +34,29 @@ const STALL_TIMEOUT_MS = 45_000
 const HDR_TRANSFERS = new Set(['SMPTE2084', 'ARIB_STD_B67', 'COLOR_TRANSFER_CHARACTERISTICS_SMPTEST2084', 'COLOR_TRANSFER_CHARACTERISTICS_ARIB_STD_B67'])
 
 /**
+ * `preferH264` (the phone): H.264 before everything, because every phone decodes it in hardware
+ * and a VP9 file played green on 白い熊's Mate XT (2026-12-13).
  * Same height and frame rate: VP9 first, then H.264, AV1 last — AV1 is decoded
  * in software on many phones, which a 1080p file then stutters through.
  * @param {string} mimeType
  */
-function codecRank(mimeType) {
+function codecRank(mimeType, preferH264 = false) {
+  if (preferH264 && mimeType.includes('avc1')) { return 4 }
   if (mimeType.includes('vp9') || mimeType.includes('vp09')) { return 3 }
   if (mimeType.includes('avc1')) { return 2 }
   return 1
+}
+
+/**
+ * The codec family as the download dialog names it.
+ * @param {string} mimeType
+ * @returns {'VP9' | 'H.264' | 'AV1' | ''}
+ */
+export function codecFamily(mimeType) {
+  if (mimeType.includes('vp9') || mimeType.includes('vp09')) { return 'VP9' }
+  if (mimeType.includes('avc1')) { return 'H.264' }
+  if (mimeType.includes('av01')) { return 'AV1' }
+  return ''
 }
 
 /**
@@ -49,15 +64,23 @@ function codecRank(mimeType) {
  * HDR is passed over while an SDR stream exists — tone-mapping in a desktop or
  * phone player is hit and miss.
  * @param {DownloadSabrFormat[]} formats
+ * @param {number} [maxHeight] the dialog's quality choice: nothing taller is taken while anything at or below it exists
  */
-export function pickSabrVideo(formats) {
-  const video = formats.filter((format) => (format.mimeType ?? '').startsWith('video/'))
+export function pickSabrVideo(formats, maxHeight = Infinity, preferH264 = false, choice = null) {
+  const all = formats.filter((format) => (format.mimeType ?? '').startsWith('video/'))
+  if (choice !== null) {
+    // the dialog named one height and codec: that, if the video still has it
+    const exact = all.filter((format) => format.height === choice.height && codecFamily(format.mimeType ?? '') === choice.family)
+    if (exact.length > 0) { return pickSabrVideo(exact) }
+  }
+  const capped = all.filter((format) => (format.height ?? 0) <= maxHeight)
+  const video = capped.length > 0 ? capped : all
   const sdr = video.filter((format) => !HDR_TRANSFERS.has(format.colorTransfer ?? ''))
 
   return (sdr.length > 0 ? sdr : video).sort((a, b) =>
     (b.height ?? 0) - (a.height ?? 0) ||
     (b.fps ?? 0) - (a.fps ?? 0) ||
-    codecRank(b.mimeType ?? '') - codecRank(a.mimeType ?? '') ||
+    codecRank(b.mimeType ?? '', preferH264) - codecRank(a.mimeType ?? '', preferH264) ||
     (b.bitrate ?? 0) - (a.bitrate ?? 0)
   )[0] ?? null
 }
@@ -66,9 +89,12 @@ export function pickSabrVideo(formats) {
  * bestaudio: the original track (not a dub, an audio description or a
  * dynamic-range-compressed copy), highest bitrate.
  * @param {DownloadSabrFormat[]} formats
+ * @param {string} [audioTrackId] the dialog's audio-language choice; the original track when absent or unknown
  */
-export function pickSabrAudio(formats) {
-  const audio = formats.filter((format) => (format.mimeType ?? '').startsWith('audio/'))
+export function pickSabrAudio(formats, audioTrackId) {
+  const all = formats.filter((format) => (format.mimeType ?? '').startsWith('audio/'))
+  const chosen = audioTrackId ? all.filter((format) => format.audioTrackId === audioTrackId && !format.isDrc) : []
+  const audio = chosen.length > 0 ? chosen : all
   const plain = audio.filter((format) =>
     !format.isDrc && !format.isDescriptive && !format.isDubbed && !format.isAutoDubbed && !format.isSecondary
   )
@@ -86,6 +112,10 @@ export function pickSabrAudio(formats) {
  * @param {DownloadSabrFormat[]} input.formats
  * @param {boolean} [input.audioOnly] fetch the audio alone (a music track); `videoInput` is then null
  * @param {DownloadSabrFormat[]} [input.audioPool] the formats the audio is picked from, when narrower than `formats`
+ * @param {number} [input.maxHeight] the tallest video to take (the dialog's quality choice)
+ * @param {string} [input.audioTrackId] the audio track to take (the dialog's audio-language choice)
+ * @param {boolean} [input.preferH264] take H.264 over VP9 at the same height (the phone)
+ * @param {{ height: number, family: string } | null} [input.videoChoice] one height and codec named in the dialog
  * @param {(received: number) => void} [input.onBytes] running total over both streams
  * @returns {Promise<{
  *   videoInput: Input | null,
@@ -97,14 +127,14 @@ export function pickSabrAudio(formats) {
  *   abort: () => void
  * }>}
  */
-export async function openSabrDownload({ sabrData, formats, audioOnly = false, audioPool, onBytes }) {
+export async function openSabrDownload({ sabrData, formats, audioOnly = false, audioPool, maxHeight, audioTrackId, preferH264, videoChoice, onBytes }) {
   // audio only: SabrStream still wants a video format, which it then marks as
   // already buffered and never requests — the smallest one will do
   const video = audioOnly
     ? formats.filter((format) => (format.mimeType ?? '').startsWith('video/'))
       .sort((a, b) => (a.height ?? 0) - (b.height ?? 0) || (a.bitrate ?? 0) - (b.bitrate ?? 0))[0] ?? null
-    : pickSabrVideo(formats)
-  const audio = pickSabrAudio(audioPool ?? formats)
+    : pickSabrVideo(formats, maxHeight, preferH264, videoChoice ?? null)
+  const audio = pickSabrAudio(audioPool ?? formats, audioTrackId)
 
   if (video === null || audio === null) {
     throw new Error('no SABR video/audio format to download')
