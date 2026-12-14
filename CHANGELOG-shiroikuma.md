@@ -13,6 +13,23 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## 0.26.1+2026-12-14.10-51.g9e6b3267+2026-11-15.13-31.gdb559aa7+000 — 2026-12-14
+
+Built on FreeTube `9e6b3267` (2026-12-14) + FreeTubeAndroid `db559aa7` (2026-11-15). `FORK_VERSION` stays `0.26.1`; the FreeTube pin moved, so the counter restarts at `+000` (Android version code 26001033). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
+
+### 白い熊 自由動画
+
+- No changes of ours: this release only carries the upstream sync below.
+
+### Upstream FreeTube `0f98ca10..9e6b3267` (development, 4 commits; version still 0.26.1)
+
+- **SABR playback works with googlevideo 5.2.0** (#10256): every SABR request now carries the `partialSegments` field the 5.2.0 library expects, which the player already installs.
+- **Quick bookmark follows “Hide Playlists”** (#10269): with playlists hidden, the quick-bookmark button no longer appears on video tiles or on the watch page.
+- French translation (Weblate): one string updated.
+- Romanian translation (Weblate): updated throughout.
+
+FreeTubeAndroid has not moved (`db559aa7`, release 0.26.0.1).
+
 ## 0.26.1+2026-12-12.18-51.g0f98ca10+2026-11-15.13-31.gdb559aa7+000 — 2026-12-13
 
 Built on FreeTube `0f98ca10` (2026-12-12) + FreeTubeAndroid `db559aa7` (2026-11-15). `FORK_VERSION` stays `0.26.1`; the FreeTube pin moved, so the counter restarts at `+000` (Android version code 26001032). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
