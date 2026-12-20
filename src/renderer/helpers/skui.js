@@ -326,6 +326,36 @@ export const SKUI_SECTIONS = [
       ]
     }]
   },
+  // the filter heads over narrowed lists (black-yellow-theme, "Filters"): controls you operate
+  {
+    key: 'Filters',
+    icon: 'filter',
+    section: 'controls',
+    groups: [
+      {
+        key: null,
+        slots: [
+          color('filterText', 'font'),
+          color('filterCountFound', 'hashtag'),
+          color('filterCountTotal', 'hashtag'),
+          color('filterBadgeGround', 'circle-exclamation'),
+          color('filterBadgeText', 'font'),
+          color('filterPanelFrame', 'border-all'),
+          color('filterHelp', 'info-circle'),
+        ]
+      },
+      {
+        key: 'Filter measures',
+        slots: [
+          { key: 'filterFrameOff', kind: 'dimen', min: 0.5, max: 4, step: 0.25, unit: 'px' },
+          { key: 'filterFrameOn', kind: 'dimen', min: 1, max: 8, step: 0.5, unit: 'px' },
+          { key: 'filterGlow', kind: 'dimen', min: 0, max: 24, step: 1, unit: 'px' },
+          { key: 'filterPanelRadius', kind: 'dimen', min: 0, max: 30, step: 1, unit: 'px' },
+          { key: 'filterBadgeSize', kind: 'dimen', min: 10, max: 30, step: 1, unit: 'px' },
+        ]
+      },
+    ]
+  },
   {
     key: 'Shape & lines',
     icon: 'ruler-horizontal',
@@ -565,6 +595,14 @@ const DEFAULTS = {
   note: r => mix(r('background'), r('text'), 0.78),
   divider: r => mix(r('background'), r('accent'), 0.70),
   warning: () => MEANING_RED,
+  // the filter heads: the found count bright, the total dim, the badge filled — the one fill
+  filterText: r => r('text'),
+  filterCountFound: r => r('accent'),
+  filterCountTotal: r => mix(r('background'), r('text'), 0.55),
+  filterBadgeGround: r => r('accent'),
+  filterBadgeText: r => r('background'),
+  filterPanelFrame: r => r('accent'),
+  filterHelp: r => r('note'),
   sectionBase: r => r('accent'),
   sectionControls: () => MEANING_GREEN,
   sectionWords: () => MEANING_LIGHT_BLUE,
@@ -588,6 +626,11 @@ export const SKUI_DIMEN_DEFAULTS = {
   borderWidth: 1,
   roundness: 4,
   dividerWidth: 1,
+  filterFrameOff: 1.25,
+  filterFrameOn: 3,
+  filterGlow: 8,
+  filterPanelRadius: 14,
+  filterBadgeSize: 16,
 }
 
 export const SKUI_FONT_DEFAULTS = {
@@ -748,6 +791,11 @@ export function applySkuiTheme(theme, customFonts = []) {
   // every role under its own name, for the fork's stylesheets: --skui-<key in kebab case>
   for (const key of Object.keys(colors)) {
     vars[`--skui-${key.replaceAll(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}`] = c(key)
+  }
+
+  // every measure under its own name too: --skui-dim-<key in kebab case>, in px
+  for (const [key, value] of Object.entries(dims)) {
+    vars[`--skui-dim-${key.replaceAll(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}`] = `${value}px`
   }
 
   for (const [name, value] of Object.entries(vars)) {

@@ -1,0 +1,379 @@
+/*
+ * The filter head (black-yellow-theme, "Filters"). Every colour and measure is a role of the UI
+ * page's "Filters" section (helpers/skui.js): --skui-filter-* colours and --skui-dim-filter-*
+ * measures. A chip takes the colour of its group, one of the seven section colours, as --fc.
+ *
+ * On = a thicker frame in the filter's colour, bold text and a soft glow. Never a fill. The glow
+ * is allowed here and only here (白い熊, 2026-12-15).
+ */
+
+.skuiFilterHead {
+  /* the WebView loads the page scaled down; font boosting would inflate the chips */
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  margin-block: 0 10px;
+}
+
+.skuiFilterColor-base { --fc: var(--skui-section-base); }
+.skuiFilterColor-controls { --fc: var(--skui-section-controls); }
+.skuiFilterColor-words { --fc: var(--skui-section-words); }
+.skuiFilterColor-frame { --fc: var(--skui-section-frame); }
+.skuiFilterColor-reach { --fc: var(--skui-section-reach); }
+.skuiFilterColor-warning { --fc: var(--skui-section-warning); }
+.skuiFilterColor-flash { --fc: var(--skui-section-flash); }
+
+/* the field and the row stay at the top; the open fold-under scrolls away with the list */
+.skuiFilterTop {
+  background-color: var(--card-bg-color);
+  padding-block: 6px 4px;
+}
+
+.skuiFilterSticky {
+  inset-block-start: 60px;
+  position: sticky;
+  z-index: 3;
+}
+
+.app:has(.skuiTabStrip) .skuiFilterSticky {
+  inset-block-start: calc(60px + var(--sk-tabstrip-height));
+}
+
+/* ---- the search field ---------------------------------------------------------------------- */
+
+.skuiFilterField {
+  align-items: center;
+  background-color: var(--skui-field-ground);
+  border: 1px solid var(--skui-field-frame);
+  border-radius: var(--skui-dim-roundness, 4px);
+  box-sizing: border-box;
+  cursor: text;
+  display: flex;
+  gap: 8px;
+  min-block-size: 48px;
+  padding-inline: 14px 8px;
+}
+
+.skuiFilterFieldIcon {
+  color: var(--skui-field-text);
+  flex: none;
+}
+
+.skuiFilterInput {
+  background: none;
+  border: 0;
+  color: var(--skui-field-text);
+  flex: 1 1 auto;
+  font: inherit;
+  font-size: 16px;
+  min-inline-size: 0;
+  outline: none;
+  padding-block: 10px;
+}
+
+.skuiFilterInput::placeholder {
+  color: var(--skui-field-placeholder);
+}
+
+.skuiFilterFieldButton {
+  align-items: center;
+  background: none;
+  block-size: 32px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--skui-field-text);
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  font-size: 16px;
+  inline-size: 32px;
+  justify-content: center;
+  padding: 0;
+}
+
+.skuiFilterFieldButton:hover,
+.skuiFilterFieldButton:focus-visible {
+  background-color: var(--skui-menu-hover);
+}
+
+.skuiFilterClearAll {
+  font-size: 18px;
+}
+
+.skuiFilterCount {
+  color: var(--skui-filter-count-total);
+  flex: none;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.skuiFilterFound {
+  color: var(--skui-filter-count-found);
+}
+
+/* ---- the filter row ------------------------------------------------------------------------ */
+
+.skuiFilterRow {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  margin-block-start: 6px;
+}
+
+.skuiFilterRowMiddle {
+  align-items: center;
+  display: flex;
+  flex: 1 1 auto;
+  gap: 6px;
+  min-inline-size: 0;
+  overflow-inline: auto;
+  padding-block: 5px;
+  padding-inline: 4px;
+  scrollbar-width: none;
+}
+
+.skuiFilterNothing {
+  color: var(--skui-filter-help);
+  font-size: 13px;
+  padding-inline: 4px;
+}
+
+.skuiFilterFold {
+  align-items: center;
+  background: none;
+  block-size: 36px;
+  border: var(--skui-dim-filter-frame-off) solid var(--skui-filter-panel-frame);
+  border-radius: 50%;
+  box-sizing: border-box;
+  color: var(--skui-filter-text);
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  font-size: 18px;
+  inline-size: 36px;
+  justify-content: center;
+  padding: 0;
+  position: relative;
+}
+
+.skuiFilterFoldOpen {
+  border-width: var(--skui-dim-filter-frame-on);
+}
+
+.skuiFilterBadge {
+  align-items: center;
+  background-color: var(--skui-filter-badge-ground);
+  block-size: var(--skui-dim-filter-badge-size);
+  border-radius: 100px;
+  box-sizing: border-box;
+  color: var(--skui-filter-badge-text);
+  display: flex;
+  font-size: calc(var(--skui-dim-filter-badge-size) * 0.68);
+  font-weight: 700;
+  inset-block-start: -6px;
+  inset-inline-end: -6px;
+  justify-content: center;
+  min-inline-size: var(--skui-dim-filter-badge-size);
+  padding-inline: 3px;
+  position: absolute;
+}
+
+/* ---- chips and tokens ---------------------------------------------------------------------- */
+
+.skuiFilterChip,
+.skuiFilterToken {
+  align-items: center;
+  background: none;
+  border: var(--skui-dim-filter-frame-off) solid var(--fc);
+  border-radius: 100px;
+  box-sizing: border-box;
+  color: var(--skui-filter-text);
+  display: inline-flex;
+  flex: none;
+  font: inherit;
+  font-size: 14px;
+  gap: 6px;
+  line-height: 1.2;
+  padding-block: 5px;
+  padding-inline: 11px;
+  white-space: nowrap;
+}
+
+.skuiFilterChip {
+  cursor: pointer;
+
+  /* a swipe still scrolls the line; a hold becomes a grab and then stops the scroll itself */
+  touch-action: pan-x pan-y;
+  user-select: none;
+}
+
+.skuiFilterChipIcon {
+  color: var(--fc);
+  flex: none;
+}
+
+.skuiFilterChipCount {
+  color: var(--skui-filter-count-total);
+  font-weight: 400;
+}
+
+/* on: the thick frame, bold, the glow — and the padding gives back what the frame takes */
+.skuiFilterToken,
+.skuiFilterChip.skuiFilterOn {
+  border-width: var(--skui-dim-filter-frame-on);
+  box-shadow: 0 0 var(--skui-dim-filter-glow) color-mix(in srgb, var(--fc) 60%, transparent);
+  font-weight: 700;
+  padding-block: calc(5px - (var(--skui-dim-filter-frame-on) - var(--skui-dim-filter-frame-off)));
+  padding-inline: calc(11px - (var(--skui-dim-filter-frame-on) - var(--skui-dim-filter-frame-off)));
+}
+
+.skuiFilterToken {
+  padding-inline-end: 4px;
+}
+
+.skuiFilterTokenOff {
+  align-items: center;
+  background: none;
+  block-size: 22px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--skui-filter-text);
+  cursor: pointer;
+  display: flex;
+  font-size: 13px;
+  inline-size: 22px;
+  justify-content: center;
+  padding: 0;
+}
+
+.skuiFilterChip:hover,
+.skuiFilterChip:focus-visible,
+.skuiFilterTokenOff:hover {
+  background-color: var(--skui-menu-hover);
+}
+
+/* the place a carried chip will land: a hollow dashed slot */
+.skuiFilterChip.skuiFilterSlot {
+  border-style: dashed;
+  box-shadow: none;
+  color: transparent;
+}
+
+.skuiFilterSlot .skuiFilterChipIcon {
+  visibility: hidden;
+}
+
+.skuiFilterGhost {
+  background-color: var(--card-bg-color);
+  border-width: var(--skui-dim-filter-frame-on);
+  box-shadow: 0 4px 14px var(--skui-dialog-scrim);
+  cursor: grabbing;
+  font-weight: 700;
+  justify-content: center;
+  pointer-events: none;
+  position: fixed;
+  z-index: 300;
+}
+
+/* ---- the fold-under ------------------------------------------------------------------------ */
+
+.skuiFilterUnder {
+  border: var(--skui-dim-filter-frame-off) solid var(--skui-filter-panel-frame);
+  border-radius: var(--skui-dim-filter-panel-radius);
+  margin-block: 4px 0;
+  padding-block: 6px;
+  padding-inline: 10px;
+}
+
+.skuiFilterLine {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.skuiFilterLineSlot {
+  opacity: 0.38;
+}
+
+.skuiFilterGroupHead {
+  align-items: center;
+  color: var(--fc);
+  cursor: grab;
+  display: inline-flex;
+  flex: none;
+  font-size: 14px;
+  font-weight: 700;
+  gap: 6px;
+  inline-size: 7.5em;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.skuiFilterChips {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 6px;
+  min-inline-size: 0;
+  overflow-inline: auto;
+  padding-block: 5px;
+  padding-inline: 4px;
+  scrollbar-width: none;
+}
+
+.skuiFilterChips::-webkit-scrollbar,
+.skuiFilterRowMiddle::-webkit-scrollbar {
+  display: none;
+}
+
+/* "All": every chip of every group in view */
+.skuiFilterUnderAll .skuiFilterLine {
+  align-items: flex-start;
+}
+
+.skuiFilterUnderAll .skuiFilterGroupHead {
+  padding-block-start: 10px;
+}
+
+.skuiFilterUnderAll .skuiFilterChips {
+  flex-wrap: wrap;
+  overflow-inline: visible;
+}
+
+.skuiFilterFoot {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  margin-block-start: 6px;
+}
+
+.skuiFilterHelp {
+  color: var(--skui-filter-help);
+  flex: 1 1 auto;
+  font-size: 12px;
+}
+
+.skuiFilterPill {
+  align-items: center;
+  background: none;
+  border: 1.25px solid var(--skui-button-frame);
+  border-radius: 100px;
+  color: var(--skui-button-text);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  font: inherit;
+  font-size: 13px;
+  gap: 6px;
+  padding-block: 3px;
+  padding-inline: 12px;
+}
+
+.skuiFilterPill:hover,
+.skuiFilterPill:focus-visible {
+  background-color: var(--skui-menu-hover);
+}
+
+.skuiFilterPill:disabled {
+  cursor: default;
+  opacity: 0.38;
+}

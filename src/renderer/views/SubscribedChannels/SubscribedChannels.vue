@@ -8,16 +8,16 @@
         />
         {{ $t('Channels.Title') }}
       </h2>
-      <ft-input
-        v-show="subscribedChannels.length > 1"
+      <!-- the filter head with nothing to filter but the text: the field and its count only -->
+      <SkuiFilterHead
+        v-if="subscribedChannels.length > 1"
         ref="searchBarChannels"
+        screen="channels"
+        :query="query"
         :placeholder="$t('Channels.Search bar placeholder')"
-        :value="query"
-        :show-clear-text-button="true"
-        :show-action-button="false"
-        :maxlength="255"
-        @input="handleQueryChange"
-        @clear="() => handleQueryChange('')"
+        :found="channelList.length"
+        :total="subscribedChannels.length"
+        @update:query="handleQueryChange"
       />
       <ft-flex-box
         v-if="activeSubscriptionList.length === 0"
@@ -27,9 +27,6 @@
         </p>
       </ft-flex-box>
       <template v-else>
-        <ft-flex-box class="count">
-          {{ $t('Channels.Count', { number: channelList.length }) }}
-        </ft-flex-box>
         <ft-flex-box class="channels">
           <div
             v-for="channel in channelList"
@@ -88,8 +85,8 @@ import { computed, onMounted, onBeforeUnmount, ref, watch, useTemplateRef } from
 import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
-import FtInput from '../../components/FtInput/FtInput.vue'
 import FtSubscribeButton from '../../components/FtSubscribeButton/FtSubscribeButton.vue'
+import SkuiFilterHead from '../../components/SkuiFilterHead/SkuiFilterHead.vue'
 import { invidiousGetChannelInfo, youtubeImageUrlToInvidious, invidiousImageUrlToInvidious } from '../../helpers/api/invidious'
 import { getLocalChannel, parseLocalChannelHeader } from '../../helpers/api/local'
 import { ctrlFHandler, debounce } from '../../helpers/utils'

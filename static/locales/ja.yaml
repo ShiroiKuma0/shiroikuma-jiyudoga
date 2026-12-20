@@ -1222,6 +1222,7 @@ SKUI:
     Description: このアプリだけの言語です。「システムの既定」は端末の言語に従います。
     System default: システムの既定
   Sections:
+    Filters: 絞り込み
     Foundation: 基礎
     Typography: 文字
     Top bar: トップバー
@@ -1240,6 +1241,7 @@ SKUI:
     Toasts: 通知と説明の吹き出し
     Player: プレーヤー
   Groups:
+    Filter measures: 寸法
     Settings page: 説明文と線
     Row icons: 行のアイコン（行の働きごと）
     Section icons: このページの節のアイコン（節の種類ごと）
@@ -1251,6 +1253,18 @@ SKUI:
     Bar: バー
     Search bar: 検索バー
   Slots:
+    filterText: チップの文字
+    filterCountFound: 件数（該当）
+    filterCountTotal: 件数（全体）
+    filterBadgeGround: バッジ
+    filterBadgeText: バッジの数字
+    filterPanelFrame: 開閉ボタンとパネルの枠
+    filterHelp: 説明の行
+    filterFrameOff: オフのチップの枠
+    filterFrameOn: オンのチップの枠
+    filterGlow: オンのチップの光
+    filterPanelRadius: パネルの角
+    filterBadgeSize: バッジの大きさ
     note: 説明文とその縦線
     switchOn: スイッチ（オン）
     switchOff: スイッチ（オフ）
@@ -1521,8 +1535,27 @@ SKUI:
     Regenerate: 作り直す
     Token copied: 自動化のトークンをクリップボードにコピーしました
     Token regenerated: 新しい自動化のトークンを作りました — 貼り付けてある写しをすべて更新してください
+  Filters:
+    Clear text: 文字を消す
+    Clear filters: 絞り込みをすべて解除
+    Switch off: 「{filter}」を解除
+    Nothing is on: 絞り込みなし
+    Fold: 絞り込みを閉じる
+    Unfold: 絞り込みを開く
+    All: すべて表示
+    Less: 一行ずつ
+    Help: チップを長押ししてドラッグすると、並べ替えたり上の列に固定したりできます。
+    Clear: 解除
+    Open the UI page: UI 設定
+    Explain group: 「{group}」は絞り込みのまとまりです。見出しを長押ししてドラッグすると、行ごと上下に動かせます。
+    Explain all: 「{filter}」は「{group}」で絞り込まず、すべてを表示します。行の最初のチップとして固定されています。
+    Explain switch: 「{filter}」（{group}）：タップすると該当するものだけを表示し、もう一度タップすると解除します。長押ししてドラッグすると行の中で並べ替えられ、上の列へ運ぶとそこに固定されます。
+    Explain choice: 「{filter}」（{group}）：タップで選び、選ばれているものをもう一度タップすると最初のチップに戻ります。長押ししてドラッグすると行の中で並べ替えられ、上の列へ運ぶとそこに固定されます。
   Maintenance:
     Section: 保守
+    Reset filter order: 絞り込みの並びを元に戻す
+    Reset filter order description: すべての一覧の絞り込みを最初の並びと最初の固定に戻します。オンになっている絞り込みは変わりません。
+    Reset filter order confirm: すべての一覧の絞り込みを最初の並びに戻しますか？
     Reset section order: 節の並びを元に戻す
     Reset section order description: このページの節を最初の並びに戻します。どの節が開いているかは変わりません。
     Reset section order confirm: このページの節を最初の並びに戻しますか？

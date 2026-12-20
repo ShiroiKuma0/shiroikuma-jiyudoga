@@ -78,15 +78,20 @@
         <template
           v-if="shownPlaylistItems.length > 0"
         >
-          <FtSelect
+          <!-- not sticky here: the playlist's own info bar already sticks to the top -->
+          <SkuiFilterHead
             v-if="isUserPlaylistRequested && shownPlaylistItems.length > 1"
-            class="sortSelect"
-            :value="sortOrder"
-            :select-names="sortBySelectNames"
-            :select-values="SORT_BY_SELECT_VALUES"
-            :placeholder="t('Global.Sort By')"
-            :icon="sortOrderIcon"
-            @change="updateUserPlaylistSortOrder"
+            ref="filterHead"
+            screen="playlist"
+            :sticky="false"
+            :query="videoSearchQuery"
+            :placeholder="t('User Playlists.SinglePlaylistView.Search for Videos')"
+            :found="sometimesFilteredUserPlaylistItems.length"
+            :total="shownPlaylistItems.length"
+            :groups="filterGroups"
+            :default-pins="['sort:custom', 'sort:video_title_ascending']"
+            @update:query="handleVideoSearchQueryChange"
+            @set="setFilter"
           />
           <AutoScrollWrapper
             v-if="visiblePlaylistItems.length > 0"
@@ -205,7 +210,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isNavigationFailure, NavigationFailureType, onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 
@@ -216,7 +221,7 @@ import FtListVideoNumbered from '../../components/FtListVideoNumbered/FtListVide
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
-import FtSelect from '../../components/FtSelect/FtSelect.vue'
+import SkuiFilterHead from '../../components/SkuiFilterHead/SkuiFilterHead.vue'
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import AutoScrollWrapper from '../../components/AutoScrollWrapper/AutoScrollWrapper.vue'
 
@@ -231,6 +236,7 @@ import {
 import {
   debounce,
   extractNumberFromString,
+  ctrlFHandler,
   getIconForSortPreference,
   showToast,
   deepCopy,
@@ -401,8 +407,6 @@ const visiblePlaylistItems = computed(() => {
   }
 })
 
-const sortOrderIcon = computed(() => getIconForSortPreference(sortOrder.value))
-
 const SORT_BY_SELECT_VALUES = Object.values(SORT_BY_VALUES)
 
 const sortBySelectNames = computed(() => {
@@ -436,6 +440,32 @@ const sortBySelectNames = computed(() => {
     }
   })
 })
+
+/** The one group of the filter head: the sort order, fixed as the last group. */
+const filterGroups = computed(() => [{
+  key: 'sort',
+  title: t('Global.Sort By'),
+  icon: ['fas', 'arrow-down-wide-short'],
+  color: 'base',
+  defaultValue: SORT_BY_VALUES.DateAddedNewest,
+  value: sortOrder.value,
+  last: true,
+  options: SORT_BY_SELECT_VALUES.map((value, index) => ({
+    value,
+    label: sortBySelectNames.value[index],
+    icon: getIconForSortPreference(value)
+  }))
+}])
+
+/**
+ * @param {string} group
+ * @param {string} value
+ */
+function setFilter(group, value) {
+  if (group === 'sort') {
+    updateUserPlaylistSortOrder(value)
+  }
+}
 
 /**
  * @param {string} value
@@ -1166,14 +1196,23 @@ function handleCloseAlert() {
   showUnavailableVideosAlert.value = false
 }
 
+const filterHead = useTemplateRef('filterHead')
+
+/** Ctrl+F: the video search, which moved from the info bar into the filter head */
+function keyboardShortcutHandler(event) {
+  ctrlFHandler(event, filterHead.value)
+}
+
 onMounted(() => {
   getPlaylistInfoDebounce()
   handleResize()
   window.addEventListener('resize', handleResize)
+  document.addEventListener('keydown', keyboardShortcutHandler)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', handleResize)
+  document.removeEventListener('keydown', keyboardShortcutHandler)
 })
 
 onBeforeRouteLeave((to) => {

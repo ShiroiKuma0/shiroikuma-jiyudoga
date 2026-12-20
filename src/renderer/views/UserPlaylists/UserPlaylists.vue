@@ -18,42 +18,30 @@
           class="newPlaylistButton"
           @click="createNewPlaylist"
         />
-        <div
-          v-if="fullData.length > 1"
-          class="searchInputsRow"
-        >
-          <FtInput
-            ref="searchBar"
-            :placeholder="$t('User Playlists.Search bar placeholder')"
-            :value="query"
-            :show-clear-text-button="true"
-            :show-action-button="false"
-            :maxlength="255"
-            @input="handleQueryChange"
-            @clear="() => handleQueryChange('')"
-          />
-        </div>
-        <div
-          v-if="fullData.length > 1"
-          class="optionsRow"
-        >
+      </div>
+      <template v-if="fullData.length > 1">
+        <SkuiFilterHead
+          ref="searchBar"
+          screen="userPlaylists"
+          :query="query"
+          :placeholder="$t('User Playlists.Search bar placeholder')"
+          :found="foundCount"
+          :total="allPlaylists.length"
+          :groups="filterGroups"
+          :default-pins="['sort:name_ascending', 'sort:latest_updated_first']"
+          @update:query="handleQueryChange"
+          @set="setFilter"
+        />
+        <!-- a mode, not a filter: it changes what the text is matched against -->
+        <div class="optionsRow">
           <FtToggleSwitch
             :label="$t('User Playlists.Playlists with Matching Videos')"
             :compact="true"
             :default-value="doSearchPlaylistsWithMatchingVideos"
             @change="doSearchPlaylistsWithMatchingVideos = !doSearchPlaylistsWithMatchingVideos"
           />
-          <FtSelect
-            class="sortSelect"
-            :value="sortBy"
-            :select-names="sortByNames"
-            :select-values="SORT_BY_VALUES"
-            :placeholder="$t('Global.Sort By')"
-            :icon="sortByIcon"
-            @change="updateUserPlaylistsSortBy"
-          />
         </div>
-      </div>
+      </template>
       <FtFlexBox
         v-if="fullData.length === 0"
       >
@@ -105,9 +93,8 @@ import FtCard from '../../components/ft-card/ft-card.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
-import FtInput from '../../components/FtInput/FtInput.vue'
-import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
+import SkuiFilterHead from '../../components/SkuiFilterHead/SkuiFilterHead.vue'
 
 import store from '../../store/index'
 
@@ -123,6 +110,8 @@ const showLoadMoreButton = ref(false)
 const query = ref('')
 const doSearchPlaylistsWithMatchingVideos = ref(false)
 const activeData = ref([])
+/** how many playlists the text matches, before the page limit */
+const foundCount = ref(0)
 
 const SORT_BY_OPTIONS = {
   NameAscending: 'name_ascending',
@@ -169,7 +158,31 @@ const sortByNames = computed(() => {
 /** @type {import('vue').ComputedRef<'name_ascending' | 'name_descending' | 'latest_created_first' | 'earliest_created_first' | 'latest_updated_first' | 'earliest_updated_first' | 'latest_played_first' | 'earliest_played_first'>} */
 const sortBy = computed(() => store.getters.getUserPlaylistsSortBy)
 
-const sortByIcon = computed(() => getIconForSortPreference(sortBy.value))
+/** The one group of the filter head: the sort order, fixed as the last group. */
+const filterGroups = computed(() => [{
+  key: 'sort',
+  title: t('Global.Sort By'),
+  icon: ['fas', 'arrow-down-wide-short'],
+  color: 'base',
+  defaultValue: SORT_BY_OPTIONS.LatestPlayedFirst,
+  value: sortBy.value,
+  last: true,
+  options: SORT_BY_VALUES.map((value, index) => ({
+    value,
+    label: sortByNames.value[index],
+    icon: getIconForSortPreference(value)
+  }))
+}])
+
+/**
+ * @param {string} group
+ * @param {string} value
+ */
+function setFilter(group, value) {
+  if (group === 'sort') {
+    updateUserPlaylistsSortBy(value)
+  }
+}
 
 const cachedCollator = computed(() => new Intl.Collator([locale.value, 'en'], { sensitivity: 'base' }))
 
@@ -326,6 +339,7 @@ function filterPlaylist() {
 
   if (lowerCaseQuery_ === '') {
     activeData.value = fullData.value
+    foundCount.value = allPlaylists.value.length
     showLoadMoreButton.value = allPlaylists.value.length > activeData.value.length
   } else {
     const findMatchingVideos = doSearchPlaylistsWithMatchingVideos.value
@@ -347,6 +361,7 @@ function filterPlaylist() {
 
     const searchDataLimit_ = searchDataLimit.value
 
+    foundCount.value = filteredPlaylists.length
     showLoadMoreButton.value = filteredPlaylists.length > searchDataLimit_
     activeData.value = filteredPlaylists.length < searchDataLimit_ ? filteredPlaylists : filteredPlaylists.slice(0, searchDataLimit_)
   }

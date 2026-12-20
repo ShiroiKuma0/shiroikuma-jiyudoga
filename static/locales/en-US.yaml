@@ -1330,6 +1330,7 @@ SKUI:
       The language of this app only. "System default" follows the language of the device.
     System default: System default
   Sections:
+    Filters: Filters
     Foundation: Foundation
     Typography: Typography
     Top bar: Top bar
@@ -1348,6 +1349,7 @@ SKUI:
     Toasts: Toasts and tooltips
     Player: Player
   Groups:
+    Filter measures: Measures
     Settings page: Notes and lines
     Row icons: Row icons, by what the row does
     Section icons: Section icons of this page, by what the section is
@@ -1359,6 +1361,18 @@ SKUI:
     Bar: Bar
     Search bar: Search bar
   Slots:
+    filterText: Chip and token text
+    filterCountFound: Count, found
+    filterCountTotal: Count, total
+    filterBadgeGround: Badge
+    filterBadgeText: Badge number
+    filterPanelFrame: Fold button and panel frame
+    filterHelp: Help line
+    filterFrameOff: Frame of a chip that is off
+    filterFrameOn: Frame of a chip that is on
+    filterGlow: Glow of a chip that is on
+    filterPanelRadius: Corner of the panel
+    filterBadgeSize: Badge size
     note: Explanations and their rule
     switchOn: Switch, on
     switchOff: Switch, off
@@ -1671,8 +1685,38 @@ SKUI:
     Regenerate: Regenerate
     Token copied: Automation token copied to the clipboard
     Token regenerated: New automation token generated — update every pasted copy
+  Filters:
+    Clear text: Clear the text
+    Clear filters: Switch every filter off
+    Switch off: Switch “{filter}” off
+    Nothing is on: No filter is on
+    Fold: Fold the filters
+    Unfold: Unfold the filters
+    All: All
+    Less: Less
+    Help: 'Hold a chip and drag it: rearrange it, or pin it up in the row.'
+    Clear: Clear
+    Open the UI page: UI settings
+    Explain group: >-
+      “{group}” is a group of filters. Hold its heading and drag it to move the whole line up
+      or down.
+    Explain all: >-
+      “{filter}” shows everything, with no “{group}” filter. It stays the first chip of its
+      line.
+    Explain switch: >-
+      “{filter}” ({group}): a tap shows only what has it, another tap switches it off. Hold it
+      and drag it to move it within its line, or carry it up into the row to pin it there.
+    Explain choice: >-
+      “{filter}” ({group}): a tap chooses it, a tap on the chosen one goes back to the first
+      chip. Hold it and drag it to move it within its line, or carry it up into the row to pin
+      it there.
   Maintenance:
     Section: Maintenance
+    Reset filter order: Reset filter order
+    Reset filter order description: >-
+      Puts the filters of every list back in their original order and pins the original ones.
+      What is switched on stays as it is.
+    Reset filter order confirm: Put the filters of every list back in their original order?
     Reset section order: Reset section order
     Reset section order description: >-
       Puts the sections of this page back in their original order. Which ones are open stays

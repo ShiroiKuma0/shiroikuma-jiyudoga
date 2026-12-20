@@ -126,18 +126,8 @@
           @clear="clearLastSuggestionQuery"
           @remove="removeSearchHistoryEntryInDbAndCache"
         />
-        <button
-          class="navFilterButton navButton"
-          :class="{ filterChanged: searchFilterValueChanged }"
-          :aria-label="t('Search Filters.Search Filters')"
-          :title="t('Search Filters.Search Filters')"
-          @click="showSearchFilters"
-        >
-          <FontAwesomeIcon
-            class="navIcon"
-            :icon="['fas', 'filter']"
-          />
-        </button>
+        <!-- 白い熊 自由動画: no funnel — the search filters are the results page's own filter
+             head now (black-yellow-theme, "Filters") -->
       </div>
     </div>
     <div class="side profiles">
@@ -464,11 +454,6 @@ function toggleSideNav() {
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */
-const searchFilterValueChanged = computed(() => store.getters.getSearchFilterValueChanged)
-
-function showSearchFilters() {
-  store.dispatch('showSearchFilters')
-}
 
 const searchContainer = useTemplateRef('searchContainer')
 const searchInput = useTemplateRef('searchInput')

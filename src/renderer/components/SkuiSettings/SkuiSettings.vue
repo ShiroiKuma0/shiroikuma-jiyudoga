@@ -894,6 +894,20 @@
         </div>
         <div class="skuiPillRow skuiIndent1">
           <button
+            class="skuiPill"
+            type="button"
+            @click="showResetFilterOrderPrompt = true"
+          >
+            <FontAwesomeIcon
+              :icon="['fas', 'filter']"
+              class="skuiRowIcon skuiRole-view"
+            />
+            <span class="skuiPillLabel">{{ $t('SKUI.Maintenance.Reset filter order') }}</span>
+          </button>
+          <span class="skuiEntrySummary skuiPillSummary">{{ $t('SKUI.Maintenance.Reset filter order description') }}</span>
+        </div>
+        <div class="skuiPillRow skuiIndent1">
+          <button
             class="skuiPill skuiPillDanger"
             type="button"
             @click="showResetColorsPrompt = true"
@@ -920,6 +934,13 @@
           :option-names="resetOrderPromptNames"
           :option-values="RESET_ORDER_PROMPT_VALUES"
           @click="handleResetOrderPrompt"
+        />
+        <FtPrompt
+          v-if="showResetFilterOrderPrompt"
+          :label="$t('SKUI.Maintenance.Reset filter order confirm')"
+          :option-names="resetFilterOrderPromptNames"
+          :option-values="RESET_ORDER_PROMPT_VALUES"
+          @click="handleResetFilterOrderPrompt"
         />
       </SkuiFoldSection>
     </div>
@@ -950,6 +971,7 @@ import SkuiFoldSection from './SkuiFoldSection.vue'
 import SkuiLanguageDialog from './SkuiLanguageDialog.vue'
 import SkuiSectionIndex from './SkuiSectionIndex.vue'
 import { provideSkuiPageLayout } from '../../helpers/skuiPageLayout'
+import { resetFilterLayouts } from '../../helpers/skuiFilters'
 import { skuiLanguageLabel } from '../../helpers/skuiLanguage'
 import allLocales from '../../../../static/locales/activeLocales.json'
 import SkuiExportImport from './SkuiExportImport.vue'
@@ -1028,6 +1050,7 @@ const DEFAULT_SECTION_ORDER = [
   'theme-Marks', // controls
   'theme-Menus', // reach
   'theme-Lists', // frame
+  'theme-Filters', // controls
   'theme-Toasts', // flash
   'theme-Cards & links', // frame
   'theme-Player', // base
@@ -1075,6 +1098,19 @@ function handleResetOrderPrompt(option) {
 
   if (option === 'reset') {
     pageLayout.resetOrder()
+  }
+}
+
+// Maintenance › Reset filter order: every filter head's group order, chip order and pins
+const resetFilterOrderPromptNames = computed(() => [t('SKUI.Maintenance.Reset filter order'), t('Cancel')])
+const showResetFilterOrderPrompt = ref(false)
+
+/** @param {'reset' | 'cancel' | null} option */
+function handleResetFilterOrderPrompt(option) {
+  showResetFilterOrderPrompt.value = false
+
+  if (option === 'reset') {
+    resetFilterLayouts()
   }
 }
 

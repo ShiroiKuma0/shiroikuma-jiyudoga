@@ -11,36 +11,29 @@
         {{ t('History.History') }}
         <SkuiSyncButton />
       </h2>
-      <FtInput
-        v-show="fullData.length > 1"
-        ref="searchBar"
-        :placeholder="t('History.Search bar placeholder')"
-        :show-clear-text-button="true"
-        :show-action-button="false"
-        :value="query"
-        @input="handleQueryChange"
-        @clear="() => handleQueryChange('')"
-      />
-      <div
-        v-if="fullData.length > 1"
-        class="optionsRow"
-      >
-        <FtToggleSwitch
-          :label="t('History.Case Sensitive Search')"
-          :compact="true"
-          :default-value="doCaseSensitiveSearch"
-          @change="doCaseSensitiveSearch = !doCaseSensitiveSearch"
+      <template v-if="fullData.length > 1">
+        <SkuiFilterHead
+          ref="searchBar"
+          screen="history"
+          :query="query"
+          :placeholder="t('History.Search bar placeholder')"
+          :found="foundCount"
+          :total="historyCacheSorted.length"
+          :groups="filterGroups"
+          :default-pins="['sort:earliest_played_first']"
+          @update:query="handleQueryChange"
+          @set="setFilter"
         />
-        <FtSelect
-          class="sortSelect"
-          :placeholder="t('Global.Sort By')"
-          :value="sortBy"
-          :select-names="sortByNames"
-          :select-values="SORT_BY_VALUES"
-          :icon="sortByIcon"
-          @change="updateUserHistorySortBy"
-        />
-      </div>
+        <!-- a mode, not a filter: it changes how the text is read, so it keeps its own row -->
+        <div class="optionsRow">
+          <FtToggleSwitch
+            :label="t('History.Case Sensitive Search')"
+            :compact="true"
+            :default-value="doCaseSensitiveSearch"
+            @change="doCaseSensitiveSearch = !doCaseSensitiveSearch"
+          />
+        </div>
+      </template>
       <FtFlexBox
         v-if="fullData.length === 0"
       >
@@ -90,10 +83,9 @@ import FtButton from '../../components/FtButton/FtButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
-import FtInput from '../../components/FtInput/FtInput.vue'
-import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import SkuiSyncButton from '../../components/SkuiSyncButton.vue'
+import SkuiFilterHead from '../../components/SkuiFilterHead/SkuiFilterHead.vue'
 
 import store from '../../store'
 
@@ -111,6 +103,8 @@ const doCaseSensitiveSearch = ref(false)
 const showLoadMoreButton = ref(false)
 const query = ref('')
 const activeData = ref([])
+/** how many videos the text matches, before the page limit */
+const foundCount = ref(0)
 
 const HISTORY_SORT_BY_VALUES = {
   DateAddedNewest: 'latest_played_first',
@@ -127,7 +121,31 @@ const sortByNames = computed(() => [
 /** @type {import('vue').ComputedRef<'latest_played_first' | 'earliest_played_first'>} */
 const sortBy = computed(() => store.getters.getUserHistorySortBy)
 
-const sortByIcon = computed(() => getIconForSortPreference(sortBy.value))
+/** The one group of the filter head: the sort order, fixed as the last group. */
+const filterGroups = computed(() => [{
+  key: 'sort',
+  title: t('Global.Sort By'),
+  icon: ['fas', 'arrow-down-wide-short'],
+  color: 'base',
+  defaultValue: HISTORY_SORT_BY_VALUES.DateAddedNewest,
+  value: sortBy.value,
+  last: true,
+  options: SORT_BY_VALUES.map((value, index) => ({
+    value,
+    label: sortByNames.value[index],
+    icon: getIconForSortPreference(value)
+  }))
+}])
+
+/**
+ * @param {string} group
+ * @param {'latest_played_first' | 'earliest_played_first'} value
+ */
+function setFilter(group, value) {
+  if (group === 'sort') {
+    updateUserHistorySortBy(value)
+  }
+}
 
 /**
  * @param {'latest_played_first' | 'earliest_played_first'} value
@@ -207,6 +225,7 @@ function increaseLimit() {
 function filterHistory() {
   if (query.value.length === 0) {
     activeData.value = fullData.value
+    foundCount.value = historyCacheSorted.value.length
     showLoadMoreButton.value = activeData.value.length < historyCacheSorted.value.length
     return
   }
@@ -218,6 +237,7 @@ function filterHistory() {
     filteredQuery = filterVideosWithQuery(historyCacheSorted.value, query.value.toLowerCase(), (s) => s.toLowerCase())
   }
 
+  foundCount.value = filteredQuery.length
   activeData.value = filteredQuery.length < searchDataLimit.value ? filteredQuery : filteredQuery.slice(0, searchDataLimit.value)
   showLoadMoreButton.value = activeData.value.length > searchDataLimit.value
 }

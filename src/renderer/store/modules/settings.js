@@ -383,6 +383,11 @@ const state = {
   // keys. Transferable on purpose, so a restore brings the arrangement with the colours
   skuiUiSectionOrder: '[]',
   skuiUiSectionsOpen: '[]',
+  // the filter heads (black-yellow-theme, "Filters"): per screen, the order of the group lines
+  // and of the chips in each, the pinned filters, and whether the fold-under is open and at
+  // which size — see helpers/skuiFilters.js. Transferable like the section order above
+  skuiFilterLayout: '{}',
+  skuiFilterFold: '{}',
   // SAF tree uri of the jisho study-export directory (Android; '' = not chosen yet)
   studyDirectoryTree: '',
   // study-export directory on desktop (set only via the main-process directory picker)

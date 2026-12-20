@@ -1,12 +1,23 @@
 <template>
   <div>
+    <!-- the YouTube Music search is its own view; the filter head stays above it, so that the
+         type can be switched back from there -->
+    <FtCard
+      v-if="isMusicSearch"
+      class="card"
+    >
+      <SkuiFilterHead
+        screen="search"
+        :sticky="false"
+        v-bind="filterHeadProps"
+        @update:query="fieldQuery = $event"
+        @submit="submitSearch"
+        @set="setSearchFilter"
+      />
+    </FtCard>
     <SkuiMusicSearch
       v-if="isMusicSearch"
       :query="processedQuery"
-    />
-    <FtLoader
-      v-else-if="isLoading"
-      :fullscreen="true"
     />
     <FtCard
       v-else
@@ -19,31 +30,43 @@
         />
         {{ t("Search Filters.Search Results") }}
       </h2>
-      <FtElementList
-        :data="shownResults"
+      <SkuiFilterHead
+        screen="search"
+        v-bind="filterHeadProps"
+        @update:query="fieldQuery = $event"
+        @submit="submitSearch"
+        @set="setSearchFilter"
       />
-      <FtFlexBox
-        v-if="shownResults.length === 0"
-      >
-        <p class="message">
-          {{ t("Search Filters.No results found") }}
-        </p>
-      </FtFlexBox>
-      <FtAutoLoadNextPageWrapper
-        v-if="!isNextPageLoading && nextPagePossible"
-        :enabled="lastSearchHasSomeValidResults"
-        @load-next-page="nextPage"
-      >
-        <div
-          class="getNextPage"
-          role="button"
-          tabindex="0"
-          @click="nextPage"
-          @keydown.enter.space.prevent="nextPage"
+      <FtLoader
+        v-if="isLoading"
+      />
+      <template v-else>
+        <FtElementList
+          :data="shownResults"
+        />
+        <FtFlexBox
+          v-if="shownResults.length === 0"
         >
-          <FontAwesomeIcon :icon="['fas', 'search']" /> {{ t("Search Filters.Fetch more results") }}
-        </div>
-      </FtAutoLoadNextPageWrapper>
+          <p class="message">
+            {{ t("Search Filters.No results found") }}
+          </p>
+        </FtFlexBox>
+        <FtAutoLoadNextPageWrapper
+          v-if="!isNextPageLoading && nextPagePossible"
+          :enabled="lastSearchHasSomeValidResults"
+          @load-next-page="nextPage"
+        >
+          <div
+            class="getNextPage"
+            role="button"
+            tabindex="0"
+            @click="nextPage"
+            @keydown.enter.space.prevent="nextPage"
+          >
+            <FontAwesomeIcon :icon="['fas', 'search']" /> {{ t("Search Filters.Fetch more results") }}
+          </div>
+        </FtAutoLoadNextPageWrapper>
+      </template>
     </FtCard>
   </div>
 </template>
@@ -52,7 +75,7 @@
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
@@ -60,6 +83,7 @@ import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import SkuiMusicSearch from '../../components/SkuiMusicSearch/SkuiMusicSearch.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
+import SkuiFilterHead from '../../components/SkuiFilterHead/SkuiFilterHead.vue'
 
 import store from '../../store'
 
@@ -75,9 +99,17 @@ import {
 } from '../../helpers/api/local'
 import { getInvidiousSearchResults } from '../../helpers/api/invidious'
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
+import {
+  applySearchFilter,
+  SEARCH_DEFAULT_PINS,
+  searchFilterGroups,
+  searchFiltersChanged,
+  searchSettingsFromRoute
+} from '../../helpers/skuiSearchFilters'
 
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
 
 const isLoading = ref(false)
 const isNextPageLoading = ref(false)
@@ -118,6 +150,67 @@ const nextPagePossible = computed(() => {
 
   return lastSearchHasSomeRawResults.value
 })
+
+// ---- the filter head: the query in a field of its own, the filters as a fold-under ----
+
+/** the text in the page's own field — searched on Enter, the shown results stay until then */
+const fieldQuery = ref(route.params.query ?? '')
+
+watch(() => route.params.query, (value) => {
+  if (value != null) {
+    fieldQuery.value = value
+  }
+})
+
+const routeSearchSettings = computed(() => searchSettingsFromRoute(route.query))
+
+const filterHeadProps = computed(() => ({
+  query: fieldQuery.value,
+  placeholder: t('Search Bar.Search'),
+  groups: searchFilterGroups(t, routeSearchSettings.value),
+  defaultPins: SEARCH_DEFAULT_PINS,
+}))
+
+/** @param {ReturnType<typeof searchSettingsFromRoute>} settings */
+function searchQueryOf(settings) {
+  return {
+    prioritize: settings.prioritize,
+    time: settings.time,
+    type: settings.type,
+    duration: settings.duration,
+    features: settings.features,
+  }
+}
+
+/**
+ * Filtering is live: a chip changes the filters of the next searches too, as upstream's dialog
+ * did, and runs this search again with them.
+ * @param {string} group
+ * @param {string | string[]} value
+ */
+function setSearchFilter(group, value) {
+  const next = applySearchFilter(routeSearchSettings.value, group, value)
+
+  store.commit('setSearchPrioritize', next.prioritize)
+  store.commit('setSearchTime', next.time)
+  store.commit('setSearchType', next.type)
+  store.commit('setSearchDuration', next.duration)
+  store.commit('setSearchFeatures', [...next.features])
+  store.commit('setSearchFilterValueChanged', searchFiltersChanged(next))
+
+  router.replace({ path: route.path, query: searchQueryOf(next) })
+}
+
+/** @param {string} text */
+function submitSearch(text) {
+  const trimmed = text.trim()
+  if (trimmed === '') return
+
+  router.push({
+    path: `/search/${encodeURIComponent(trimmed)}`,
+    query: searchQueryOf(routeSearchSettings.value),
+  })
+}
 
 watch(route, () => {
   const query_ = route.params.query.trim()
