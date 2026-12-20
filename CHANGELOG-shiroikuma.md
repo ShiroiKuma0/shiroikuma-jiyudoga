@@ -13,6 +13,20 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## 0.26.1.1+2026-12-20.13-51.gb46e26f1+2026-11-15.13-31.gdb559aa7+000 — 2026-12-20
+
+Built on FreeTube `b46e26f1` (2026-12-20) + FreeTubeAndroid `db559aa7` (2026-11-15). `FORK_VERSION` stays `0.26.1.1`; the FreeTube pin moved, so the counter restarts at `+000` (Android version code 26001037). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
+
+### 白い熊 自由動画
+
+- No changes of ours in this release: it is a sync onto FreeTube’s newest development tip.
+
+### Upstream FreeTube `5159c1ff..b46e26f1` (development, 2 commits; version still 0.26.1)
+
+- **Translations** (Weblate): French and Slovak gain a name for the “Valyrian” base theme.
+
+---
+
 ## 0.26.1.1+2026-12-20.04-51.g5159c1ff+2026-11-15.13-31.gdb559aa7+000 — 2026-12-20
 
 Built on FreeTube `5159c1ff` (2026-12-20) + FreeTubeAndroid `db559aa7` (2026-11-15). `FORK_VERSION` rises `0.26.1` → `0.26.1.1`, FreeTubeAndroid’s new release, and the FreeTube pin moved, so the counter restarts at `+000` (Android version code 26001036). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
