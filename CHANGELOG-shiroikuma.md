@@ -13,6 +13,40 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## 0.26.1.1+2026-12-20.04-51.g5159c1ff+2026-11-15.13-31.gdb559aa7+000 — 2026-12-20
+
+Built on FreeTube `5159c1ff` (2026-12-20) + FreeTubeAndroid `db559aa7` (2026-11-15). `FORK_VERSION` rises `0.26.1` → `0.26.1.1`, FreeTubeAndroid’s new release, and the FreeTube pin moved, so the counter restarts at `+000` (Android version code 26001036). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
+
+### 白い熊 自由動画
+
+- **Filter heads: one look for every list that is narrowed** (the black-yellow-theme rule “Filters”). `SkuiFilterHead` is the shared head:
+  - the search field is always visible, with the count inside (found bold, total dim) and a clear-all ✕ while a filter is on;
+  - the filter row shows what is on as tokens, else the pinned chips, and a fold button with a badge;
+  - the fold-under opens in place under the row, one line per group, “Sort By” fixed last, with “All” / “Less” sizes, a help line and Clear;
+  - chips are held and carried within their group — up into the row to pin, out of it to unpin, headings move whole lines; held and released, a chip explains itself, with a way to the UI page;
+  - order, pins and fold state are kept per screen in two transferable settings (`skuiFilterLayout`, `skuiFilterFold`); Maintenance gains “Reset filter order”.
+- It replaces the search field and sort dropdown on **History**, **Your playlists** and a **user playlist** (whose video search leaves the info bar), gives **Channels** its count in the field, and turns the **search results**’ filter dialog into a fold-under of five groups with upstream’s rules (a chip re-runs the search). The top bar’s funnel is gone.
+- The UI settings page gains a green **Filters** section: 7 colour roles and 5 measures.
+- Left out where they mean nothing here: the share bar, 族, ⋮, and a count on search results. Every new string is in Japanese.
+- The phone gives no haptic tick while dragging a chip yet (the manifest lacks the VIBRATE permission).
+
+### Upstream FreeTube `9e6b3267..5159c1ff` (development, 46 commits; version still 0.26.1)
+
+- **The side bar remembers whether it is expanded** (#10301): expanding or compacting it is kept across restarts. The setting “Expand Side Bar by Default” is gone, since the last state is now the default.
+- **Movie trailers play again, and movies appear in Up Next** (#10271).
+- **The YouTube Movies & TV channel loads again** (#10275).
+- **Descriptions show @mentions** instead of channel URLs (#10182).
+- **The player overlay shows again when a video is paused** (#10272).
+- **New base theme “Valyrian”** (#10219), a dark one. Our black-yellow roles still colour the app.
+- The Channel About tab has a tidier layout (#10274).
+- SABR playback can print debug messages to the console, only when asked through `sessionStorage` (#10160).
+- Dependencies: Electron 45.6.1 → 45.7.0, shaka-player 5.3.7 → 5.3.8, vue-router 5.6.1 → 5.7.1, vue-i18n 11.4.27 → 11.5.1, marked 18.4.2, js-yaml 5.6.0, the webpack, eslint and stylelint groups, lefthook 2.3.3.
+- Translations (Weblate): Azerbaijani, Awadhi, Basque, Chinese (Simplified), Czech, Esperanto, Estonian, French, Hungarian, Italian, Japanese, Portuguese (Brazil), Romanian, Swedish and Toki Pona.
+
+### Upstream FreeTubeAndroid
+
+- `development` has not moved (`db559aa7`). Their release **0.26.1.1** (2026-12-18) brings their app up to FreeTube 0.26.1, which this build already contains, so it is adopted as `FORK_VERSION` only.
+
 ## 0.26.1+2026-12-14.10-51.g9e6b3267+2026-11-15.13-31.gdb559aa7+000 — 2026-12-14
 
 Built on FreeTube `9e6b3267` (2026-12-14) + FreeTubeAndroid `db559aa7` (2026-11-15). `FORK_VERSION` stays `0.26.1`; the FreeTube pin moved, so the counter restarts at `+000` (Android version code 26001033). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
