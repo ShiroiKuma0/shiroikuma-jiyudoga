@@ -206,7 +206,7 @@ const enableSearchSuggestions = computed(() => store.getters.getEnableSearchSugg
 const barColor = computed(() => store.getters.getBarColor)
 
 const expandCollapseSideBarLabel = computed(() => {
-  return store.getters.getIsSideNavOpen ? t('Compact side navigation') : t('Expand side navigation')
+  return store.getters.getExpandSideBar ? t('Compact side navigation') : t('Expand side navigation')
 })
 
 const landingPage = computed(() => '/' + store.getters.getLandingPage)
@@ -450,7 +450,8 @@ function toggleSideNav() {
     return
   }
 
-  store.commit('toggleSideNav')
+  const isExpanded = store.getters.getExpandSideBar
+  store.dispatch('updateExpandSideBar', !isExpanded)
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -782,13 +783,6 @@ onMounted(() => {
   if (collapseSearchBar || window.innerWidth <= MOBILE_WIDTH_THRESHOLD) {
     showSearchContainer.value = false
   }
-
-  // Store is not up-to-date when the component mounts, so we use timeout.
-  setTimeout(() => {
-    if (store.getters.getExpandSideBar) {
-      toggleSideNav()
-    }
-  }, 0)
 
   window.addEventListener('resize', handleWindowResize)
 

@@ -102,6 +102,49 @@ const MAX_SABR_REDIRECTS = 5
  * @property {() => void | undefined} cleanup
  */
 
+/** @typedef {'SABR_ERROR' | 'SABR_REDIRECT' | 'RELOAD_PLAYER_RESPONSE' | 'STREAM_PROTECTION_STATUS' | 'RELOAD_DUE_TO_BACKOFF' | 'RELOAD_DUE_TO_BACKOFF' | 'BACKOFF_DETECTED'} SabrDebugMsgType */
+
+/**
+ * @param {SabrDebugMsgType} messageType
+ */
+// Use `sessionStorage.setItem('sabrDebugMessageTypes', 'ALL')` to get all debug messages
+// or only some of them via values like 'BACKOFF_DETECTED,RELOAD_DUE_TO_BACKOFF' (comma separated
+function debugMessageEnabled(messageType) {
+  const sabrDebugMessageTypesStr = sessionStorage.getItem('sabrDebugMessageTypes')
+  if (typeof sabrDebugMessageTypesStr !== 'string') { return false }
+  if (sabrDebugMessageTypesStr === 'ALL') { return true }
+
+  const sabrDebugMessageTypes = sabrDebugMessageTypesStr.split(',')
+  return sabrDebugMessageTypes.includes(messageType)
+}
+
+/**
+ * @param {SabrDebugMsgType} messageType
+ * @param {...any} args
+ */
+function logDebugMessage(messageType, ...args) {
+  if (!debugMessageEnabled(messageType)) { return }
+
+  switch (messageType) {
+    case 'SABR_ERROR':
+    case 'SABR_REDIRECT':
+    case 'RELOAD_PLAYER_RESPONSE':
+    case 'STREAM_PROTECTION_STATUS':
+    case 'RELOAD_DUE_TO_BACKOFF': {
+      console.warn(...args)
+      break
+    }
+    case 'BACKOFF_DETECTED': {
+      // eslint-disable-next-line no-console
+      console.info(...args)
+      break
+    }
+    default: {
+      console.error(`logDebugMessage received with messageType: <${messageType}>`, ...args)
+    }
+  }
+}
+
 /**
  * @param {string} str
  */
@@ -543,7 +586,9 @@ async function doRequest(
   try {
     let shouldReloadDueToBackoffLoop = false
     if ((currentState.sabrStreamState.nextRequestPolicy?.backoffTimeMs || 0) > 0) {
+      logDebugMessage('BACKOFF_DETECTED', 'currentState.sabrStreamState.nextRequestPolicy?.backoffTimeMs > 0')
       const currentBackoffTimeMs = currentState.sabrStreamState.nextRequestPolicy.backoffTimeMs
+      logDebugMessage('BACKOFF_DETECTED', 'currentBackoffTimeMs: ', currentBackoffTimeMs)
       currentState.eventEmitter.emit('backoff-requested', { backoffMs: currentBackoffTimeMs })
       // Wait but can be aborted
       await new Promise((resolve, reject) => {
@@ -555,11 +600,20 @@ async function doRequest(
       // i.e. backoff time parts received will not reset timeout - counted as video loading issue
       currentState.timeoutController?.resetTimeoutOnce()
 
-      currentState.cumulativeBackOffTimeMs += currentState.sabrStreamState.nextRequestPolicy.backoffTimeMs
+      currentState.cumulativeBackOffTimeMs += currentBackoffTimeMs
       currentState.cumulativeBackOffRequested += 1
       const timeoutMs = operationInputs.request.retryParameters.timeout
       // Detect infinite backoff loop by no. of times requested and cumulative time approaching timeout
-      if (currentState.cumulativeBackOffRequested >= 3 || (timeoutMs > 0 && timeoutMs <= (currentState.cumulativeBackOffTimeMs + currentBackoffTimeMs))) {
+      if (currentState.cumulativeBackOffRequested >= 3) {
+        logDebugMessage('RELOAD_DUE_TO_BACKOFF', 'shouldReloadDueToBackoffLoop, cumulativeBackOffRequested >= 3')
+        logDebugMessage('RELOAD_DUE_TO_BACKOFF', 'cumulativeBackOffRequested: ', currentState.cumulativeBackOffRequested)
+        shouldReloadDueToBackoffLoop = true
+      } else if (timeoutMs > 0 && timeoutMs <= (currentState.cumulativeBackOffTimeMs + currentBackoffTimeMs)) {
+        logDebugMessage('RELOAD_DUE_TO_BACKOFF', 'shouldReloadDueToBackoffLoop, operationInputs.request.retryParameters.timeout exceeded')
+        logDebugMessage('RELOAD_DUE_TO_BACKOFF', 'operationInputs.request.retryParameters.timeout: ', timeoutMs)
+        logDebugMessage('RELOAD_DUE_TO_BACKOFF', 'currentState.cumulativeBackOffTimeMs: ', currentState.cumulativeBackOffTimeMs)
+        logDebugMessage('RELOAD_DUE_TO_BACKOFF', 'currentBackoffTimeMs: ', currentBackoffTimeMs)
+        logDebugMessage('RELOAD_DUE_TO_BACKOFF', 'currentState.cumulativeBackOffTimeMs + currentBackoffTimeMs: ', currentState.cumulativeBackOffTimeMs + currentBackoffTimeMs)
         shouldReloadDueToBackoffLoop = true
       }
     }
@@ -614,11 +668,16 @@ async function doRequest(
 
             currentState.sabrStreamState.protectionStatus = streamProtectionStatus.status
 
+            if (streamProtectionStatus.status === 2) {
+              logDebugMessage('STREAM_PROTECTION_STATUS', `STREAM_PROTECTION_STATUS, status: ATTESTATION_PENDING, maxRetries: ${streamProtectionStatus.maxRetries}`)
+            }
+
             if (streamProtectionStatus.status === 2 || streamProtectionStatus.status === 3) {
               refreshPoTokenFor(currentState)
             }
 
             if (streamProtectionStatus.status === 3) {
+              logDebugMessage('STREAM_PROTECTION_STATUS', `STREAM_PROTECTION_STATUS, status: ATTESTATION_REQUIRED, maxRetries: ${streamProtectionStatus.maxRetries}`)
               invalidPoToken = true
             }
             break
@@ -628,6 +687,7 @@ async function doRequest(
             if (!sabrError) break
 
             error = `SABR Error: type: ${sabrError.type}, code: ${sabrError.code}`
+            logDebugMessage('SABR_ERROR', 'SABR_ERROR, sabrError: ', sabrError)
             break
           }
           case UMPPartId.SABR_REDIRECT: {
@@ -641,6 +701,7 @@ async function doRequest(
             // seen enough of it, which is the refusal 白い熊 met on 2026-08-16, -20 and -22:
             // request numbers 241, 102 and 103 on sessions a second and a half old (renderer.log).
             currentState.sabrStreamState.sabrUrl = sabrRedirect.url
+            logDebugMessage('SABR_REDIRECT', 'SABR_REDIRECT, url: ', sabrRedirect.url)
             shouldRetry = true
             shouldRetryDueToRedirect = true
 
@@ -754,6 +815,7 @@ async function doRequest(
             const reloadPlaybackContext = decodePart(data, ReloadPlaybackContext)
             if (!reloadPlaybackContext) break
 
+            logDebugMessage('RELOAD_PLAYER_RESPONSE', 'RELOAD_PLAYER_RESPONSE')
             // Whole video cannot be played
             // The token is what YouTube's own client hands back in its next /player request; we
             // never send it, so whether one arrives is worth knowing (its value is not).
@@ -1021,7 +1083,12 @@ export function setupSabrScheme(sabrData, getPlayer, getManifest, playerWidth, p
       if (activeVariant) {
         audioFormatId = formatIdFromString(activeVariant.originalAudioId)
       } else {
-        const candidates = variantTracks.filter((track) => track.audioRoles.includes('main'))
+        let candidates = variantTracks.filter((track) => track.audioRoles.includes('main'))
+
+        // YouTube Movie trailers can occasionally only have one single audio stream that can be marked as dubbed
+        if (candidates.length === 0) {
+          candidates = variantTracks
+        }
 
         const probableAudioFormat = candidates.reduce((previous, current) => {
           return current.audioBandwidth >= previous.audioBandwidth ? current : previous

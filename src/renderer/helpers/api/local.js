@@ -555,8 +555,9 @@ async function getHTMLPage(url, kind) {
 /**
  * @param {string} videoId
  * @param {(input, init) => Promise<Response>} fetchFunc
+ * @param {boolean} forceHomepage
  */
-async function getWatchHTMLWatchPage(videoId, fetchFunc) {
+async function getWatchHTMLWatchPage(videoId, fetchFunc, forceHomepage) {
   let htmlPage, ytConfig, initialAttestationData
 
   // eslint-disable-next-line no-unassigned-vars
@@ -565,7 +566,7 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
   /** @type {string | undefined} */
   let playerId
 
-  if (sessionStorage.getItem('playerHtmlHomepageFallback') === '1') {
+  if (forceHomepage || sessionStorage.getItem('playerHtmlHomepageFallback') === '1') {
     ({ ytConfig, initialAttestationData, playerId } = await getHTMLPage('https://www.youtube.com', 'home'))
   } else {
     try {
@@ -772,7 +773,7 @@ export async function getLocalVideoInfo(id) {
     })
   }
 
-  const htmlExtracts = await getWatchHTMLWatchPage(id, fetchFunc)
+  const htmlExtracts = await getWatchHTMLWatchPage(id, fetchFunc, false)
   responseTime = Date.now()
 
   const player = await Player.create(
@@ -983,6 +984,24 @@ export async function getLocalVideoInfo(id) {
   if (hasTrailer && info.playability_status.status !== 'OK') {
     const trailerInfo = info.getTrailerInfo()
 
+    const htmlExtracts = await getWatchHTMLWatchPage(trailerInfo.basic_info.id, fetchFunc, true)
+
+    if (process.env.IS_ELECTRON) {
+      try {
+        contentPoToken = await window.ftElectron.generatePoToken(
+          trailerInfo.basic_info.id,
+          JSON.stringify(htmlExtracts.session.context),
+          JSON.stringify(htmlExtracts.initialAttestationData),
+          JSON.stringify(htmlExtracts.ytConfig)
+        )
+
+        player.po_token = contentPoToken
+      } catch (error) {
+        console.error('Local API, poToken generation failed', error)
+        throw error
+      }
+    }
+
     // don't override the timestamp of when the video will premiere for upcoming videos
     if (info.playability_status.status !== 'LIVE_STREAM_OFFLINE') {
       info.basic_info.start_timestamp = trailerInfo.basic_info.start_timestamp
@@ -993,6 +1012,7 @@ export async function getLocalVideoInfo(id) {
     info.basic_info.duration = trailerInfo.basic_info.duration
     info.captions = trailerInfo.captions
     info.storyboards = trailerInfo.storyboards
+    info.player_config = trailerInfo.player_config
   }
 
   if (info.streaming_data) {
@@ -2200,8 +2220,8 @@ export function parseLocalListVideo(item, channelId, channelName) {
       type: 'video',
       videoId: movie.id,
       title: movie.title.text,
-      author: movie.author.name !== 'N/A' ? movie.author.name : channelName,
-      authorId: movie.author.id !== 'N/A' ? movie.author.id : channelId,
+      author: movie.author && movie.author.name !== 'N/A' ? movie.author.name : channelName,
+      authorId: movie.author && movie.author.id !== 'N/A' ? movie.author.id : channelId,
       lengthSeconds: isNaN(movie.duration.seconds) ? '' : movie.duration.seconds,
       isUpcoming: movie.is_upcoming,
       premiereDate: movie.upcoming
@@ -2465,6 +2485,49 @@ function parseLockupView(lockupView, channelId = undefined, channelName = undefi
         premiereDate
       }
     }
+    case 'MOVIE': {
+      let lengthSeconds = ''
+      let authorId
+      let author
+
+      /** @type {YTNodes.ThumbnailBottomOverlayView | undefined } */
+      const thumbnailBottomOverlayView = lockupView.content_image?.overlays?.firstOfType(YTNodes.ThumbnailBottomOverlayView) ??
+        lockupView.content_image?.primary_thumbnail?.overlays?.firstOfType(YTNodes.ThumbnailBottomOverlayView)
+
+      if (thumbnailBottomOverlayView) {
+        const durationBadge = thumbnailBottomOverlayView.badges.find(badge => /^[\d:,]+$/.test(badge.text))
+
+        if (durationBadge) {
+          lengthSeconds = Utils.timeToSeconds(durationBadge.text)
+        }
+      }
+
+      if (lockupView.metadata.image.is(YTNodes.DecoratedAvatarView)) {
+        const decoratedAvatarView = lockupView.metadata.image
+
+        const potentialAuthor = decoratedAvatarView.a11y_label.replace(/go to channel/i, '').trim()
+
+        // If the replace call above didn't work, YouTube probably changed the format so we shouldn't use the text
+        if (potentialAuthor !== decoratedAvatarView.a11y_label) {
+          author = potentialAuthor
+        }
+
+        if (author && decoratedAvatarView.renderer_context.command_context?.on_tap?.metadata.page_type === 'WEB_PAGE_TYPE_CHANNEL') {
+          authorId = decoratedAvatarView.renderer_context.command_context.on_tap.payload.browseId
+        }
+      }
+
+      return {
+        type: 'video',
+        videoId: lockupView.content_id,
+        title: lockupView.metadata.title.text?.trim(),
+        lengthSeconds,
+        author,
+        authorId,
+        isLive: false,
+        isUpcoming: false
+      }
+    }
     default:
       console.warn(`Unknown lockup content type: ${lockupView.content_type}`, lockupView)
       return null
@@ -2716,13 +2779,16 @@ export function parseLocalTextRuns(runs, emojiSize = 16, options = { looseChanne
             }
             break
           case 'WEB_PAGE_TYPE_CHANNEL': {
-            const trimmedText = text.trim()
+            // Descriptions show channel mentions as a chip whose text is "/ @handle"
+            // drop the leading slash so that only the @handle is displayed
+            const linkText = text.trim().replace(/^\/\s*/, '')
+
             // In comments, mention can be `@Channel Name` (not handle, but name)
-            if (CHANNEL_HANDLE_REGEX.test(trimmedText) || options.looseChannelNameDetection) {
+            if (CHANNEL_HANDLE_REGEX.test(linkText) || options.looseChannelNameDetection) {
               // Note that in regex `\s` must be used since the text contain non-default space (the half-width space char when we press spacebar)
               const spacesBefore = (spacesBeforeRegex.exec(text) || [''])[0]
               const spacesAfter = (spacesAfterRegex.exec(text) || [''])[0]
-              parsedRuns.push(`${spacesBefore}<a href="https://www.youtube.com/channel/${endpoint.payload.browseId}">${trimmedText}</a>${spacesAfter}`)
+              parsedRuns.push(`${spacesBefore}<a href="https://www.youtube.com/channel/${endpoint.payload.browseId}">${linkText}</a>${spacesAfter}`)
             } else {
               parsedRuns.push(`https://www.youtube.com${endpoint.metadata.url}`)
             }
