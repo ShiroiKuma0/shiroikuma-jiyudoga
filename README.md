@@ -33,7 +33,7 @@ Every release builds **all three** artifacts, always at the same version:
 - **Android arm64-v8a APK** (native Kotlin WebView wrapper; installs side-by-side with any
   other client as package `shiroikuma.jiyudoga`)
 
-**📥 Latest release: [`0.26.1+2026-12-14.10-51.g9e6b3267+2026-11-15.13-31.gdb559aa7+000`](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases) · [changelog »](CHANGELOG-shiroikuma.md)
+**📥 Latest release: [`0.26.1.1+2026-12-20.04-51.g5159c1ff+2026-11-15.13-31.gdb559aa7+000`](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases) · [changelog »](CHANGELOG-shiroikuma.md)
 
 </div>
 
@@ -255,6 +255,20 @@ to the feed alone: subscribing, starring and Similar tuning always land in the a
 never in whatever you happen to be looking at.
 
 The "All Channels" bubble also stops reading `A`: it's whatever you set — `全` out of the box.
+
+## 🔎 One filter head for every list you narrow
+
+History, Your playlists, a single playlist, Channels and the search results all share one head.
+The **search field is always there**, with the count inside it — how many match, bold, against
+how many there are, dim — and a ✕ that clears every filter at once. Below it, one row shows
+**what is on** as tokens, or else the chips you pinned; its fold button opens every group in
+place, one line each, “Sort By” always last.
+
+**Hold a chip and carry it**: up into the row to pin it, out of it to unpin, a heading to move a
+whole line. Hold and let go, and the chip explains what it does. Each screen keeps its own order,
+pins and fold state, and they travel with a settings backup. The search results lose their
+separate filter dialog: its five groups unfold right under the field, and a chip re-runs the
+search.
 
 ## ⭐ Star videos, per profile
 
