@@ -13,6 +13,20 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## 0.26.1.1+2026-12-20.13-51.gb46e26f1+2026-11-15.13-31.gdb559aa7+007 — 2026-12-27
+
+Built on FreeTube `b46e26f1` (2026-12-20) + FreeTubeAndroid `db559aa7` (2026-11-15), the same base as `+004`; builds `+005` and `+006` were not released (Android version code 26001044). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
+
+### 白い熊 自由動画
+
+- **The bar under the video goes all the way down.** The video area takes whatever height it is dragged to; where its column is too narrow for a picture that tall, the picture is letterboxed in black. Before, the bar stopped where the picture filled the column’s width.
+- **Dragged up, the bar pushes the top bar off the screen.** The top bar and the gap above the video leave the screen first, until the video touches the top; only past that point does the video get smaller. Dragged down, the top bar comes back first. On release it is either there or gone; a double-click on the bar restores the top bar and the video’s original size. Every other page keeps its top bar.
+- **The video spans the full width of the window.** The watch page has no margins left and right any more; the title, description, transcript and Up Next keep 10 px from the edges themselves, and where the whole page scrolls under the video it does so without a scroll bar, which used to take a strip off the video’s right edge.
+- **The handle between the video and the side column** has the thick grip of the other bars.
+- **The transcript’s notes, buttons and footer** keep normal line spacing; the line-spacing setting applies to the article alone (at 90 % the two-line notes overlapped).
+
+---
+
 ## 0.26.1.1+2026-12-20.13-51.gb46e26f1+2026-11-15.13-31.gdb559aa7+004 — 2026-12-27
 
 Built on FreeTube `b46e26f1` (2026-12-20) + FreeTubeAndroid `db559aa7` (2026-11-15), the same base as `+000`; builds `+001` – `+003` were not released (Android version code 26001041). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
