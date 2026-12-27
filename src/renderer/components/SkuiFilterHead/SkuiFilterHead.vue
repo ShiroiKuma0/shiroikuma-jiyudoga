@@ -256,7 +256,6 @@
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
 
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 
@@ -268,6 +267,7 @@ import {
   saveFilterFold,
   saveFilterLayout
 } from '../../helpers/skuiFilters'
+import { openUiSettingsTab } from '../../helpers/skuiTabs'
 
 /**
  * @typedef {object} FilterOption
@@ -340,7 +340,6 @@ const props = defineProps({
 const emit = defineEmits(['update:query', 'submit', 'set'])
 
 const { t, locale } = useI18n()
-const router = useRouter()
 
 const input = useTemplateRef('input')
 const row = useTemplateRef('row')
@@ -935,8 +934,8 @@ function onExplainAnswer(answer) {
     if (Array.isArray(open) && !open.includes('theme-Filters')) {
       store.dispatch('updateSkuiUiSectionsOpen', JSON.stringify([...open, 'theme-Filters']))
     }
-    // `#shiroikuma-ui` is the Settings view's own way to open one section (onPopState)
-    router.push({ path: '/settings', hash: '#shiroikuma-ui' })
+    // in a new tab, so the list being read stays where it was
+    openUiSettingsTab()
   }
 }
 </script>

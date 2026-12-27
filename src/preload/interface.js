@@ -496,6 +496,14 @@ export default {
   },
 
   /**
+   * @param {number} action
+   * @param {any} [data]
+   */
+  dbTranscripts: (action, data) => {
+    return ipcRenderer.invoke(IpcChannels.DB_TRANSCRIPTS, data ? { action, data } : { action })
+  },
+
+  /**
    * @param {(route: string) => void} handler
    */
   handleChangeView: (handler) => {

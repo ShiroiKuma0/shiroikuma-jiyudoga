@@ -1,4 +1,4 @@
-import { DBHistoryHandlers, DBProfileHandlers } from '../../../datastores/handlers/index'
+import { DBHistoryHandlers, DBProfileHandlers, DBTranscriptHandlers } from '../../../datastores/handlers/index'
 
 /**
  * 白い熊 自由動画 — the device-to-device sync snapshot.
@@ -76,19 +76,20 @@ function stampsById(entries, idKey, stampKey) {
  * Reads what this device currently holds, straight from the datastores rather than
  * from the store's caches — the caches deliberately hide the deletion tombstones, and
  * those are exactly what a snapshot has to carry.
- * @returns {Promise<{ history: any[], profiles: any[] }>}
+ * @returns {Promise<{ history: any[], profiles: any[], transcripts: any[] }>}
  */
 export async function readLocalState() {
-  const [history, profiles] = await Promise.all([
+  const [history, profiles, transcripts] = await Promise.all([
     DBHistoryHandlers.findForSync(),
-    DBProfileHandlers.find()
+    DBProfileHandlers.find(),
+    DBTranscriptHandlers.find()
   ])
 
-  return { history, profiles }
+  return { history, profiles, transcripts }
 }
 
 /**
- * @param {{ history: any[], profiles: any[] }} state
+ * @param {{ history: any[], profiles: any[], transcripts?: any[] }} state
  */
 export function buildSnapshot(state) {
   const cutoff = Date.now() - TOMBSTONE_TTL
@@ -124,7 +125,11 @@ export function buildSnapshot(state) {
           stampsById(starredVideos, 'videoId', 'timeStarred')
         )
       }
-    })
+    }),
+
+    // the transcripts Claude made (2026-12-27): whole documents, the newer `updatedAt`
+    // wins. Added to format 1 — an older build simply ignores the field
+    transcripts: (state.transcripts ?? []).filter((doc) => doc?._id != null)
   }
 }
 

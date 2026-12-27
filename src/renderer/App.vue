@@ -371,16 +371,41 @@ function setGridScale(scale) {
   persistGridScale(clamped)
 }
 
+// over a transcript the same gestures set the transcript's text size instead (白い熊,
+// 2026-12-27), the value of 白い熊 UI › Transcripts › Text size
+const transcriptFontSize = computed(() => store.getters.getTranscriptFontSize || 20)
+const persistTranscriptFontSize = debounce((value) => store.dispatch('updateTranscriptFontSize', value), 500)
+
+function setTranscriptFontSize(size) {
+  const clamped = Math.round(Math.min(40, Math.max(12, size)) * 2) / 2
+  if (clamped === transcriptFontSize.value) { return }
+  store.commit('setTranscriptFontSize', clamped)
+  persistTranscriptFontSize(clamped)
+}
+
+/**
+ * @param {EventTarget | null} target
+ */
+function isOverTranscript(target) {
+  return target instanceof Element && target.closest('.skuiTranscript') !== null
+}
+
 function handleGridScaleWheel(event) {
   if (!event.ctrlKey) { return }
   // the player claims Ctrl+wheel for its playback-rate control
   if (event.target instanceof Element && event.target.closest('.ftVideoPlayer')) { return }
   event.preventDefault()
-  setGridScale(skuiGridScale.value * (event.deltaY < 0 ? 1.05 : 1 / 1.05))
+  const factor = event.deltaY < 0 ? 1.05 : 1 / 1.05
+  if (isOverTranscript(event.target)) {
+    setTranscriptFontSize(transcriptFontSize.value * factor)
+    return
+  }
+  setGridScale(skuiGridScale.value * factor)
 }
 
 let pinchStartDistance = 0
 let pinchStartScale = 1
+let pinchTranscript = false
 
 /**
  * @param {TouchList} touches
@@ -392,14 +417,20 @@ function touchDistance(touches) {
 function handleGridScaleTouchStart(event) {
   if (event.touches.length === 2) {
     pinchStartDistance = touchDistance(event.touches)
-    pinchStartScale = skuiGridScale.value
+    pinchTranscript = isOverTranscript(event.touches[0].target) || isOverTranscript(event.touches[1].target)
+    pinchStartScale = pinchTranscript ? transcriptFontSize.value : skuiGridScale.value
   }
 }
 
 function handleGridScaleTouchMove(event) {
   if (event.touches.length === 2 && pinchStartDistance > 0) {
     event.preventDefault()
-    setGridScale(pinchStartScale * (touchDistance(event.touches) / pinchStartDistance))
+    const scale = pinchStartScale * (touchDistance(event.touches) / pinchStartDistance)
+    if (pinchTranscript) {
+      setTranscriptFontSize(scale)
+    } else {
+      setGridScale(scale)
+    }
   }
 }
 

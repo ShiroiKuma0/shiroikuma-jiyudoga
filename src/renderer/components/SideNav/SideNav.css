@@ -293,3 +293,60 @@
   }
 }
 
+
+/* ── 白い熊 自由動画: the divider (Jami's), 2026-12-27 ─────────────────────────────────── */
+
+.skuiNavHidden {
+  display: none !important;
+}
+
+.sideNav.skuiNavSized,
+.sideNav.skuiNavSized .inner {
+  inline-size: var(--skui-sidenav-width);
+}
+
+.sideNav.skuiNavDragging {
+  transition: none;
+}
+
+.skuiNavDivider {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 2;
+}
+
+/* the thicker middle: a click on it hides the nav */
+.skuiNavGrip {
+  position: absolute;
+  inset-block-start: calc(50% - 36px);
+  inset-inline-end: 1px;
+  inline-size: 6px;
+  block-size: 72px;
+  border-radius: 3px;
+  background-color: var(--primary-color);
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.skuiNavDivider:hover .skuiNavGrip {
+  opacity: 1;
+}
+
+@media only screen and (width <= 680px) {
+  .skuiNavDivider {
+    display: none;
+  }
+
+  /* the nav is the bottom bar here: it is never hidden, and spans the width */
+  .skuiNavHidden {
+    display: flex !important;
+  }
+
+  .sideNav.skuiNavSized {
+    inline-size: 100%;
+  }
+}

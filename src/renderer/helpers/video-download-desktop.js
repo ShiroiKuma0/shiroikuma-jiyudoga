@@ -68,5 +68,23 @@ export async function downloadVideoDesktop({ title, channel, published, videoId,
     }
   })
 
-  return { fileName, filePath: location, resolution, failedSubtitles, source, subtitlesViaInvidious }
+  return {
+    fileName,
+    filePath: location,
+    resolution,
+    failedSubtitles,
+    source,
+    subtitlesViaInvidious,
+    // a text file beside the video (the transcript's Markdown), through the same channel
+    writeBeside: async (name, text) => {
+      const sink = await openDesktopSink(name)
+      try {
+        await sink.write(0, new TextEncoder().encode(text))
+        await sink.finish()
+      } catch (error) {
+        await sink.abort()
+        throw error
+      }
+    }
+  }
 }

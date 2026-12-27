@@ -2536,6 +2536,40 @@ function runApp() {
   })
 
   // *********** //
+  // 白い熊 自由動画: transcripts and summaries — no other-window sync: a window reads the
+  // datastore each time it opens a video
+  ipcMain.handle(IpcChannels.DB_TRANSCRIPTS, async (event, { action, data }) => {
+    if (!isFreeTubeUrl(event.senderFrame.url)) {
+      return
+    }
+
+    try {
+      switch (action) {
+        case DBActions.GENERAL.FIND:
+          return await baseHandlers.transcripts.find()
+
+        case DBActions.TRANSCRIPTS.FIND_ONE:
+          return await baseHandlers.transcripts.findOne(data)
+
+        case DBActions.GENERAL.UPSERT:
+          await baseHandlers.transcripts.upsert(data)
+          return null
+
+        case DBActions.GENERAL.DELETE:
+          await baseHandlers.transcripts.delete(data)
+          return null
+
+        default:
+          // eslint-disable-next-line no-throw-literal
+          throw 'invalid transcripts db action'
+      }
+    } catch (err) {
+      if (typeof err === 'string') throw err
+      else throw err.toString()
+    }
+  })
+
+  // *********** //
   // Profiles
   ipcMain.handle(IpcChannels.DB_SUBSCRIPTION_CACHE, async (event, { action, data }) => {
     if (!isFreeTubeUrl(event.senderFrame.url)) {

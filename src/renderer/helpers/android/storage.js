@@ -6,7 +6,7 @@ export const DATA_DIRECTORY = 'data://'
 
 const DATA_LOCATION = `${DATA_DIRECTORY}data-location.json`
 
-const EXPECTED_FILES = ['profiles.db', 'settings.db', 'history.db', 'playlists.db', 'search-history.db', 'subscription-cache.db']
+const EXPECTED_FILES = ['profiles.db', 'settings.db', 'history.db', 'playlists.db', 'search-history.db', 'subscription-cache.db', 'transcripts.db']
 
 const EXPECTED_FILES_MAP = Object.fromEntries(EXPECTED_FILES.map((file) => { return [file, `${DATA_DIRECTORY}${file}`] }))
 

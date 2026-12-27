@@ -1,0 +1,25 @@
+Keep Alive Notification:
+  Running In Background Message: 白い熊 自由動画 běží na pozadí
+General Settings:
+  Show Tap Highlight: Zvýraznit místo klepnutí
+Player Settings:
+  Use Old Layout For Info: Zobrazit informace o videu ve starém rozvržení
+Distraction Free Settings:
+  Hide Thumbnail In Media Controls: Skrýt náhled v oznámení ovládání médií
+Data Settings:
+  Data Directory: Adresář dat
+  Select Data Directory: Vybrat adresář dat
+  Reset Data Directory: Obnovit výchozí adresář dat
+  Your data directory has been moved successfully: Adresář dat byl úspěšně přesunut
+  Error moving data directory: Při přesouvání adresáře dat došlo k chybě
+  Nothing to change: Není co měnit
+  Copy Data Files When Moving: Při přesunu adresáře zkopírovat datové soubory
+  Copy Data Files When Moving Tooltip: Tato volba přepíše databázové soubory ve vybraném adresáři aktuálními databázovými soubory. Pokud ji vypnete, aplikace se ihned po přesunutí adresáře restartuje.
+  Data Is Currently Stored In: Data jsou nyní uložena v
+Theme Settings:
+  Enable Ui Scale: Povolit měřítko rozhraní
+Log Viewer:
+  Console Log: Protokol konzole
+About FTA:
+  Donate Upstream: Přispět původnímu projektu
+Decipher Script Timed Out: Vypršel časový limit dešifrovacího skriptu

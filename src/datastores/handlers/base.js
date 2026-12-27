@@ -482,6 +482,29 @@ class SubscriptionCache {
   }
 }
 
+/**
+ * 白い熊 自由動画: one document per video — `_id` is the video id — holding the transcript
+ * as an article, its summary and any translations. Written whole: the newer `updatedAt`
+ * wins in device sync (helpers/sync/merge.js).
+ */
+class Transcripts {
+  static find() {
+    return db.transcripts.findAsync({})
+  }
+
+  static findOne(videoId) {
+    return db.transcripts.findOneAsync({ _id: videoId })
+  }
+
+  static upsert(transcript) {
+    return db.transcripts.updateAsync({ _id: transcript._id }, transcript, { upsert: true })
+  }
+
+  static delete(videoId) {
+    return db.transcripts.removeAsync({ _id: videoId })
+  }
+}
+
 function loadDatastores() {
   return Promise.allSettled([
     db.settings.loadDatabaseAsync(),
@@ -490,6 +513,7 @@ function loadDatastores() {
     db.playlists.loadDatabaseAsync(),
     db.searchHistory.loadDatabaseAsync(),
     db.subscriptionCache.loadDatabaseAsync(),
+    db.transcripts.loadDatabaseAsync(),
   ])
 }
 
@@ -501,6 +525,7 @@ function compactAllDatastores() {
     db.playlists.compactDatafileAsync(),
     db.searchHistory.compactDatafileAsync(),
     db.subscriptionCache.compactDatafileAsync(),
+    db.transcripts.compactDatafileAsync(),
   ])
 }
 
@@ -511,6 +536,7 @@ export {
   Playlists as playlists,
   SearchHistory as searchHistory,
   SubscriptionCache as subscriptionCache,
+  Transcripts as transcripts,
 
   loadDatastores,
   compactAllDatastores,

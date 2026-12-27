@@ -150,6 +150,9 @@ const body = computed(() => {
       return t('SKUI.Download.Muxing')
     case 'writing':
       return t('SKUI.Download.Writing')
+    case 'transcript':
+      // the video is saved; Claude is writing the transcript that goes beside it
+      return t('SKUI.Transcript.Download Making', { percent: Math.round((props.fraction ?? 0) * 100) })
     default: {
       // nothing received yet: say what is being waited for instead of a bare dash
       if (!(props.received > 0)) {

@@ -200,6 +200,7 @@ function newProfileFrom(remoteProfile) {
  *   historyDeletions: string[],
  *   profileUpdates: any[],
  *   profileCreations: any[],
+ *   transcriptUpserts: any[],
  *   changeCount: number
  * }}
  */
@@ -270,11 +271,28 @@ export function planMerge(local, remote) {
     }
   }
 
+  // transcripts: a whole document per video, the newer one wins. Nothing is ever deleted
+  // (a transcript made again simply replaces the old one), so no tombstones
+  const transcriptUpserts = []
+  const localTranscripts = new Map((local.transcripts ?? []).map((doc) => [doc._id, doc]))
+
+  for (const remoteDoc of remote.transcripts ?? []) {
+    if (remoteDoc?._id == null) { continue }
+
+    const localDoc = localTranscripts.get(remoteDoc._id)
+
+    if (localDoc !== undefined && (remoteDoc.updatedAt ?? 0) <= (localDoc.updatedAt ?? 0)) { continue }
+
+    transcriptUpserts.push(remoteDoc)
+  }
+
   return {
     historyUpserts,
     historyDeletions,
     profileUpdates,
     profileCreations,
-    changeCount: historyUpserts.length + historyDeletions.length + profileUpdates.length + profileCreations.length
+    transcriptUpserts,
+    changeCount: historyUpserts.length + historyDeletions.length + profileUpdates.length + profileCreations.length +
+      transcriptUpserts.length
   }
 }

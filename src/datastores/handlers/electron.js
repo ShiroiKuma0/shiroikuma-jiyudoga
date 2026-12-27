@@ -213,6 +213,24 @@ class SubscriptionCache {
   }
 }
 
+class Transcripts {
+  static find() {
+    return window.ftElectron.dbTranscripts(DBActions.GENERAL.FIND)
+  }
+
+  static findOne(videoId) {
+    return window.ftElectron.dbTranscripts(DBActions.TRANSCRIPTS.FIND_ONE, videoId)
+  }
+
+  static upsert(transcript) {
+    return window.ftElectron.dbTranscripts(DBActions.GENERAL.UPSERT, transcript)
+  }
+
+  static delete(videoId) {
+    return window.ftElectron.dbTranscripts(DBActions.GENERAL.DELETE, videoId)
+  }
+}
+
 export {
   Settings as settings,
   History as history,
@@ -220,4 +238,5 @@ export {
   Playlists as playlists,
   SearchHistory as searchHistory,
   SubscriptionCache as subscriptionCache,
+  Transcripts as transcripts,
 }

@@ -412,3 +412,24 @@
   color: var(--tertiary-text-color);
   font-size: 0.85em;
 }
+
+/* the transcript's text size and line spacing at work: set like the transcript, a book page */
+.skuiTranscriptSample {
+  border: 1px solid var(--skui-divider, var(--primary-color));
+  border-radius: 6px;
+  color: var(--primary-text-color);
+  margin-block: 4px 8px;
+  margin-inline-end: 8px;
+  padding-block: 0.3em;
+  padding-inline: 0.6em;
+
+  /* the prefixed property is the one Blink implements (see TopNav.scss) */
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
+.skuiTranscriptSample p {
+  margin-block: 0.3em 0;
+  text-indent: 2em;
+}

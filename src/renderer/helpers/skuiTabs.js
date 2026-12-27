@@ -904,3 +904,44 @@ export function registerTabRouting() {
     }
   })
 }
+
+/**
+ * Open the 白い熊 UI settings page in a new tab, in front (白い熊, 2026-12-27: the page being
+ * read stays where it was). A tab holds no hash, so the section is named once the tab's
+ * navigation has landed and the Settings view is on screen: it opens sections from
+ * `#shiroikuma-ui` on popstate.
+ */
+export async function openUiSettingsTab() {
+  const landed = new Promise((resolve) => {
+    const timer = setTimeout(() => { stop(); resolve() }, 3000)
+    const stop = router.afterEach((to) => {
+      if (to.path === '/settings') {
+        clearTimeout(timer)
+        stop()
+        resolve()
+      }
+    })
+  })
+
+  openTab({ path: '/settings' }, { activate: true })
+  await landed
+
+  if (router.currentRoute.value.path !== '/settings') { return }
+
+  // the page is swapped in after the fade between pages; it listens only once it is there
+  for (let waited = 0; waited < 3000 && document.querySelector('[data-section="shiroikuma-ui"]') === null; waited += 50) {
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  }
+
+  if (window.location.hash !== '#/settings#shiroikuma-ui') {
+    window.history.replaceState(window.history.state, '', '#/settings#shiroikuma-ui')
+  }
+  window.dispatchEvent(new PopStateEvent('popstate'))
+
+  // a freshly opened tab has its own scroll position put back once it settles, which can land
+  // after the first jump; the second one stays
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  if (window.location.hash === '#/settings#shiroikuma-ui') {
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  }
+}

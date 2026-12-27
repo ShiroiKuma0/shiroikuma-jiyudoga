@@ -62,7 +62,8 @@ object StateCategories {
     BackupCategory("profiles", "Profiles, subscriptions, starred videos & Similar tuning", null, "profiles"),
     BackupCategory("playlists", "Playlists", null, "playlists"),
     BackupCategory("history", "Watch history", null, "history"),
-    BackupCategory("search-history", "Search history", null, "search-history")
+    BackupCategory("search-history", "Search history", null, "search-history"),
+    BackupCategory("transcripts", "Transcripts & summaries", null, "transcripts")
   )
 
   /** Categories that actually carry documents (a parent contributes only through its children). */

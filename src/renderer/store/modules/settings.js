@@ -388,6 +388,32 @@ const state = {
   // which size — see helpers/skuiFilters.js. Transferable like the section order above
   skuiFilterLayout: '{}',
   skuiFilterFold: '{}',
+  // transcripts (白い熊, 2026-12-27): the Anthropic API key and the model that write the
+  // readable transcript and summary. The key is in the backup on purpose (白い熊's choice)
+  // and never in device sync, which carries no settings
+  transcriptApiKey: '',
+  transcriptModel: 'claude-opus-5-5',
+  // the article reads like a book (白い熊, 2026-12-27): its text size in px, and the ▶ time
+  // pills before each paragraph — off unless asked for
+  transcriptFontSize: 20,
+  // the transcript's line spacing, in per cent of the text size (白い熊, 2026-12-27)
+  transcriptLineSpacing: 90,
+  transcriptShowTimes: false,
+  // the watch page's side column: the Transcript fold open, the Up Next fold closed
+  skuiWatchTranscriptOpen: true,
+  skuiWatchUpNextOpen: false,
+  // the side column's width in px when dragged by its handle; 0 = upstream's third
+  skuiWatchSideWidth: 0,
+  // the watch page keeps the video in place (白い熊, 2026-12-27): its height in px when dragged
+  // by the bar under it (0 = upstream's size), the description-and-comments fold, and the
+  // height of Up Next's view below the transcript (0 = a third of the column)
+  skuiWatchVideoHeight: 0,
+  skuiWatchDetailsOpen: true,
+  skuiWatchUpNextHeight: 0,
+  // the side nav's divider (Jami's): its width in px when dragged (0 = upstream's), and
+  // whether it is hidden altogether — the ☰ button brings it back, minimized
+  skuiSideNavWidth: 0,
+  skuiSideNavHidden: false,
   // SAF tree uri of the jisho study-export directory (Android; '' = not chosen yet)
   studyDirectoryTree: '',
   // study-export directory on desktop (set only via the main-process directory picker)

@@ -4070,6 +4070,8 @@ defineExpose({
 
   isPaused: () => video.value.paused,
   pause: () => video.value.pause(),
+  // 白い熊 自由動画: a sentence of the transcript plays from where it is spoken
+  play: () => video.value.play(),
   getCurrentTime: () => video.value.currentTime,
   /**
    * @param {number} time

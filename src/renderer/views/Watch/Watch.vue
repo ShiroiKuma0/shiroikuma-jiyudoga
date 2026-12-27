@@ -1,11 +1,15 @@
 <template>
   <div
+    ref="videoLayout"
     class="videoLayout"
     :class="{
       isLoading,
       useTheatreMode: useTheatreMode && !isLoading,
-      noSidebar: !theatrePossible
+      noSidebar: !theatrePossible,
+      skuiSideSized: sideWidth > 0,
+      skuiVideoSized: videoHeight > 0
     }"
+    :style="layoutStyle"
   >
     <ft-loader
       v-if="isLoading"
@@ -122,6 +126,21 @@
           </div>
         </div>
       </div>
+      <!--
+        白い熊 自由動画: the video stays where it is while the rest scrolls below it; this bar
+        under it sets its size — drag up for a smaller video, double-click for the original
+      -->
+      <div
+        v-if="!isLoading"
+        class="skuiVideoSplitter"
+        role="separator"
+        aria-orientation="horizontal"
+        :title="t('SKUI.Watch.Video handle')"
+        @pointerdown="startVideoResize"
+        @dblclick="resetVideoHeight"
+      >
+        <span class="skuiSplitterGrip" />
+      </div>
     </div>
     <ft-age-restricted
       v-if="(!isLoading && !isFamilyFriendly && showFamilyFriendlyOnly)"
@@ -180,6 +199,7 @@
         :legacy-formats="legacyFormats"
         :audio-only="isMusicTrack"
         :spoken-language="captions.find((track) => track.id?.startsWith('a.'))?.language ?? ''"
+        :transcript-state="downloadTranscriptState"
         @start="startVideoDownloadWithOptions"
         @cancel="downloadOptionsPicker = false"
       />
@@ -206,31 +226,56 @@
         :class="{ theatreWatchVideo: useTheatreMode }"
         @timestamp-event="changeTimestamp"
       />
-      <watch-video-description
-        v-if="!isLoading && !hideVideoDescription"
-        :description="videoDescription"
-        :description-html="videoDescriptionHtml"
-        :license="license"
-        :content-disclosures="contentDisclosures"
-        class="watchVideo"
+      <!-- 白い熊 自由動画: description and comments fold away, so the transcript can come up -->
+      <SkuiWatchFold
+        v-if="!isLoading"
+        :title="t('SKUI.Watch.Description and comments')"
+        icon="comment"
+        :open="detailsOpen"
+        class="watchVideo skuiDetailsFold"
         :class="{ theatreWatchVideo: useTheatreMode }"
-        @timestamp-event="changeTimestamp"
-      />
-      <CommentSection
-        v-if="!isLoading && !isLive && !hideComments"
-        :id="videoId"
-        class="watchVideo"
-        :class="{ theatreWatchVideo: useTheatreMode }"
-        :channel-thumbnail="channelThumbnail"
-        :channel-name="channelName"
-        :video-player-ready="videoPlayerLoaded"
-        @timestamp-event="changeTimestamp"
-      />
+        @toggle="updateSkuiWatchDetailsOpen(!detailsOpen)"
+      >
+        <watch-video-description
+          v-if="!isLoading && !hideVideoDescription"
+          :description="videoDescription"
+          :description-html="videoDescriptionHtml"
+          :license="license"
+          :content-disclosures="contentDisclosures"
+          class="watchVideo"
+          :class="{ theatreWatchVideo: useTheatreMode }"
+          @timestamp-event="changeTimestamp"
+        />
+        <CommentSection
+          v-if="!isLoading && !isLive && !hideComments"
+          :id="videoId"
+          class="watchVideo"
+          :class="{ theatreWatchVideo: useTheatreMode }"
+          :channel-thumbnail="channelThumbnail"
+          :channel-name="channelName"
+          :video-player-ready="videoPlayerLoaded"
+          @timestamp-event="changeTimestamp"
+        />
+      </SkuiWatchFold>
     </div>
     <div
       v-if="(isFamilyFriendly || !showFamilyFriendlyOnly)"
+      ref="sidebarArea"
       class="sidebarArea"
     >
+      <!--
+        白い熊 自由動画: drag to widen the side column (and narrow the video), or the other
+        way; a double click goes back to upstream's third. Only in the two-column layout
+      -->
+      <div
+        v-if="!isLoading"
+        class="skuiSideHandle"
+        role="separator"
+        aria-orientation="vertical"
+        :title="t('SKUI.Transcript.Resize handle')"
+        @pointerdown="startSideResize"
+        @dblclick="resetSideWidth"
+      />
       <watch-video-live-chat
         v-if="!isLoading && !thumbnailOnly && !hideLiveChat && (isLive || isUpcoming)"
         :live-chat="liveChat"
@@ -252,17 +297,61 @@
         :class="{ theatrePlaylist: useTheatreMode }"
         @pause-player="pausePlayer"
       />
-      <watch-video-recommendations
+      <!--
+        白い熊 自由動画: the readable transcript takes Up Next's place, open; Up Next folds below
+        it (白い熊, 2026-12-27)
+      -->
+      <SkuiWatchFold
+        v-if="!isLoading && !isLive && !isUpcoming"
+        :title="t('SKUI.Transcript.Section')"
+        icon="file-lines"
+        :open="transcriptOpen"
+        class="watchVideoSideBar skuiWatchSideFold skuiTranscriptSideFold"
+        :class="{ theatreRecommendations: useTheatreMode }"
+        @toggle="updateSkuiWatchTranscriptOpen(!transcriptOpen)"
+      >
+        <SkuiTranscript
+          :video-id="videoId"
+          :title="videoTitle"
+          :captions="captions"
+          :chapters="videoChapters"
+          :current-time="transcriptTime"
+          @seek="playFromTranscript"
+        />
+      </SkuiWatchFold>
+      <!--
+        between the transcript and Up Next, where the two share the column: drag up to show
+        more of Up Next, down to give the transcript the room
+      -->
+      <div
+        v-if="!isLoading && !isLive && !isUpcoming && !thumbnailOnly && !hideRecommendedVideos"
+        class="skuiUpNextSplitter"
+        role="separator"
+        aria-orientation="horizontal"
+        :title="t('SKUI.Watch.Up Next handle')"
+        @pointerdown="startUpNextResize"
+      >
+        <span class="skuiSplitterGrip" />
+      </div>
+      <SkuiWatchFold
         v-if="!isLoading && !thumbnailOnly && !hideRecommendedVideos"
-        :data="recommendedVideos"
-        class="watchVideoSideBar watchVideoRecommendations"
-        :class="{
-          theatreRecommendations: useTheatreMode,
-          watchVideoRecommendationsLowerCard: watchingPlaylist || isLive,
-          watchVideoRecommendationsNoCard: !watchingPlaylist || !isLive
-        }"
-        @pause-player="pausePlayer"
-      />
+        :title="t('Up Next')"
+        icon="list"
+        :open="upNextOpen || upNextHeightDrag !== null"
+        class="watchVideoSideBar skuiWatchSideFold skuiUpNextFold"
+        :class="{ theatreRecommendations: useTheatreMode }"
+        @toggle="updateSkuiWatchUpNextOpen(!upNextOpen)"
+      >
+        <watch-video-recommendations
+          :data="recommendedVideos"
+          class="watchVideoRecommendations"
+          :class="{
+            watchVideoRecommendationsLowerCard: watchingPlaylist || isLive,
+            watchVideoRecommendationsNoCard: !watchingPlaylist || !isLive
+          }"
+          @pause-player="pausePlayer"
+        />
+      </SkuiWatchFold>
     </div>
   </div>
 </template>

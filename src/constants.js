@@ -24,6 +24,8 @@ const IpcChannels = {
   DB_PLAYLISTS: 'db-playlists',
   DB_SEARCH_HISTORY: 'db-search-history',
   DB_SUBSCRIPTION_CACHE: 'db-subscription-cache',
+  // 白い熊 自由動画: transcripts and summaries
+  DB_TRANSCRIPTS: 'db-transcripts',
 
   SYNC_SETTINGS: 'sync-settings',
   SYNC_HISTORY: 'sync-history',
@@ -146,6 +148,11 @@ const DBActions = {
     UPDATE_SHORTS_BY_CHANNEL: 22,
     UPDATE_SHORTS_WITH_CHANNEL_PAGE_SHORTS_BY_CHANNEL: 23,
     UPDATE_COMMUNITY_POSTS_BY_CHANNEL: 24,
+  },
+
+  // 白い熊 自由動画
+  TRANSCRIPTS: {
+    FIND_ONE: 20,
   },
 }
 

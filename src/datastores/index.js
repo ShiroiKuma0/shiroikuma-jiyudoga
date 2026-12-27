@@ -53,3 +53,5 @@ export const playlists = createDatastore('playlists')
 export const history = createDatastore('history')
 export const searchHistory = createDatastore('search-history')
 export const subscriptionCache = createDatastore('subscription-cache')
+// 白い熊 自由動画: the readable transcripts and summaries Claude made, one document per video
+export const transcripts = createDatastore('transcripts')

@@ -88,6 +88,31 @@
               <span>{{ track.label }}</span>
             </label>
           </section>
+
+          <!-- the transcript and summary as a Markdown file beside the video — off by default -->
+          <section
+            v-if="!audioOnly && transcriptState !== 'none'"
+            class="skuiOptionsGroup"
+          >
+            <h4 class="skuiOptionsHeading">
+              {{ t('SKUI.Transcript.Download Heading') }}
+            </h4>
+            <label class="skuiCheck">
+              <input
+                v-model="withTranscript"
+                type="checkbox"
+                :disabled="transcriptState === 'no-key'"
+              >
+              <span>{{ t('SKUI.Transcript.Download Tick') }}</span>
+            </label>
+            <p class="skuiDownloadBody">
+              {{ transcriptState === 'saved'
+                ? t('SKUI.Transcript.Download Saved')
+                : transcriptState === 'no-key'
+                  ? t('SKUI.Transcript.Download No Key')
+                  : t('SKUI.Transcript.Download Will Make') }}
+            </p>
+          </section>
         </div>
 
         <div class="skuiDirectoryRow">
@@ -142,6 +167,14 @@ const props = defineProps({
   tracks: {
     type: Array,
     default: () => []
+  },
+  /**
+   * the transcript tick: 'saved' (a transcript exists), 'make' (one can be made),
+   * 'no-key' (captions, but no API key set), 'none' (no captions — no tick at all)
+   */
+  transcriptState: {
+    type: String,
+    default: 'none'
   },
   /** the SABR formats, the adaptive ones and the progressive ones the page holds */
   sabrFormats: {
@@ -330,6 +363,9 @@ async function chooseDirectory() {
 
 const chosen = computed(() => qualityEntries.value.find((entry) => entry.key === maxHeight.value))
 
+// not remembered: every download starts with the tick off (白い熊, 2026-12-27)
+const withTranscript = ref(false)
+
 function start() {
   if (rows.value.length > 0) {
     store.dispatch('updateDownloadSubtitleChoice', [...selected.value].join(','))
@@ -344,7 +380,8 @@ function start() {
       ? {}
       : { maxHeight: chosen.value.height, videoChoice: chosen.value.family === '' ? undefined : { height: chosen.value.height, family: chosen.value.family } }),
     // only a deliberate change of language: the default stays "whatever the download picks"
-    audioTrackId: audioTracks.value.length > 1 ? audioTrackId.value ?? undefined : undefined
+    audioTrackId: audioTracks.value.length > 1 ? audioTrackId.value ?? undefined : undefined,
+    withTranscript: withTranscript.value && props.transcriptState !== 'no-key' && props.transcriptState !== 'none'
   })
 }
 </script>

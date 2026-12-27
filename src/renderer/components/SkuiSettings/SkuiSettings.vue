@@ -456,6 +456,118 @@
       </SkuiFoldSection>
 
       <!--
+        Transcripts (白い熊, 2026-12-27): the Anthropic API key and the model that turn a
+        video's captions into an article with a summary. The key travels in the backup
+        (白い熊's choice) and never in device sync.
+      -->
+      <SkuiFoldSection
+        section-key="transcript"
+        :title="$t('SKUI.Transcript.Settings Section')"
+      >
+        <p class="skuiEntrySummary skuiIndent1">
+          {{ $t('SKUI.Transcript.Settings Description') }}
+        </p>
+
+        <div class="skuiEntryRow skuiIndent1">
+          <FontAwesomeIcon
+            :icon="['fas', 'key']"
+            class="skuiRowIcon skuiRole-connect"
+          />
+          <span class="skuiEntryText">
+            <span class="skuiEntryTitle">{{ $t('SKUI.Transcript.API key') }}</span>
+            <span
+              class="skuiEntrySummary"
+              :class="{ skuiWarn: transcriptApiKey === '' }"
+            >{{ transcriptApiKey === '' ? $t('SKUI.Transcript.API key missing') : $t('SKUI.Transcript.API key description') }}</span>
+          </span>
+        </div>
+        <input
+          class="skuiEntryInput skuiIndent2"
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+          :value="transcriptApiKey"
+          :placeholder="'sk-ant-…'"
+          :aria-label="$t('SKUI.Transcript.API key')"
+          @change="updateTranscriptApiKey($event.target.value)"
+        >
+
+        <label class="skuiEntryRow skuiIndent1">
+          <FontAwesomeIcon
+            :icon="['fas', 'robot']"
+            class="skuiRowIcon skuiRole-view"
+          />
+          <span class="skuiEntryText">
+            <span class="skuiEntryTitle">{{ $t('SKUI.Transcript.Model') }}</span>
+            <span class="skuiEntrySummary">{{ $t('SKUI.Transcript.Model description') }}</span>
+          </span>
+          <select
+            class="skuiEntrySelect"
+            :value="transcriptModel"
+            @change="updateTranscriptModel($event.target.value)"
+          >
+            <option
+              v-for="model in TRANSCRIPT_MODELS"
+              :key="model"
+              :value="model"
+            >{{ $t(`SKUI.Transcript.Models.${model}`) }}</option>
+          </select>
+        </label>
+
+        <SkuiSliderRow
+          class="skuiIndent1"
+          icon="font"
+          :label="$t('SKUI.Transcript.Text size')"
+          :model-value="transcriptFontSize"
+          :min="12"
+          :max="40"
+          :step="1"
+          unit="px"
+          @preview="value => (transcriptFontSizePreview = value)"
+          @commit="updateTranscriptFontSize"
+        />
+
+        <SkuiSliderRow
+          class="skuiIndent1"
+          icon="bars"
+          :label="$t('SKUI.Transcript.Line spacing')"
+          :model-value="transcriptLineSpacing"
+          :min="60"
+          :max="180"
+          :step="5"
+          unit="%"
+          @preview="value => (transcriptLineSpacingPreview = value)"
+          @commit="updateTranscriptLineSpacing"
+        />
+
+        <!-- both sliders shown at work on two paragraphs, set as the transcript sets them -->
+        <div
+          class="skuiTranscriptSample skuiIndent1"
+          :style="{ fontSize: `${transcriptFontSize}px`, lineHeight: transcriptLineSpacing / 100 }"
+        >
+          <p>{{ $t('SKUI.Transcript.Sample 1') }}</p>
+          <p>{{ $t('SKUI.Transcript.Sample 2') }}</p>
+        </div>
+
+        <label class="skuiEntryRow skuiIndent1">
+          <FontAwesomeIcon
+            :icon="['fas', 'clock']"
+            class="skuiRowIcon skuiRole-view"
+          />
+          <span class="skuiEntryText">
+            <span class="skuiEntryTitle">{{ $t('SKUI.Transcript.Show times') }}</span>
+            <span class="skuiEntrySummary">{{ $t('SKUI.Transcript.Show times description') }}</span>
+          </span>
+          <input
+            class="skuiEntrySwitch"
+            type="checkbox"
+            :checked="transcriptShowTimes"
+            @change="store.dispatch('updateTranscriptShowTimes', $event.target.checked)"
+          >
+        </label>
+      </SkuiFoldSection>
+
+      <!--
         YouTube account: a browser's exported cookies, used only to play age-restricted
         videos. The cookies themselves stay in the main process / Kotlin, so all this
         section can see is whether there are any and whether YouTube still honours them.
@@ -979,6 +1091,7 @@ import SkuiFontRow from './SkuiFontRow.vue'
 import SkuiSliderRow from './SkuiSliderRow.vue'
 
 import { showToast } from '../../helpers/utils'
+import { DEFAULT_TRANSCRIPT_MODEL, TRANSCRIPT_MODELS } from '../../helpers/transcript'
 import {
   DEFAULT_FILENAME_TEMPLATE,
   DEFAULT_MAX_FILENAME_BYTES,
@@ -1021,6 +1134,7 @@ const OWN_SECTIONS = {
   backup: { titleKey: 'SKUI.Backup.Export / Import', icon: 'file-export', color: 'reach' },
   sync: { titleKey: 'SKUI.Sync.Section', icon: 'exchange-alt', color: 'reach' },
   download: { titleKey: 'SKUI.Download.Section', icon: 'download', color: 'base' },
+  transcript: { titleKey: 'SKUI.Transcript.Settings Section', icon: 'file-lines', color: 'words' },
   account: { titleKey: 'SKUI.Account.Section', icon: 'cookie-bite', color: 'base' },
   subscriptions: { titleKey: 'SKUI.Subscriptions.Section', icon: 'rss', color: 'base' },
   tabs: { titleKey: 'SKUI.Tabs.Section', icon: 'table-columns', color: 'frame' },
@@ -1035,6 +1149,7 @@ const DEFAULT_SECTION_ORDER = [
   'account', // base
   'sync', // reach
   'download', // base
+  'transcript', // words
   'tabs', // frame
   'subscriptions', // base
   'theme-Buttons', // controls
@@ -1433,6 +1548,37 @@ function updateAllChannelsLabel(value) {
 
 const tabsAlwaysShow = computed(() => store.getters.getSkuiTabsAlwaysShow)
 const tabsNewTabPosition = computed(() => store.getters.getSkuiTabsNewTabPosition)
+
+const transcriptApiKey = computed(() => store.getters.getTranscriptApiKey ?? '')
+const transcriptModel = computed(() => store.getters.getTranscriptModel || DEFAULT_TRANSCRIPT_MODEL)
+
+/** @param {string} value */
+function updateTranscriptApiKey(value) {
+  store.dispatch('updateTranscriptApiKey', value.trim())
+}
+
+const transcriptFontSizePreview = ref(null)
+const transcriptFontSize = computed(() => transcriptFontSizePreview.value ?? (store.getters.getTranscriptFontSize || 20))
+const transcriptShowTimes = computed(() => store.getters.getTranscriptShowTimes === true)
+const transcriptLineSpacingPreview = ref(null)
+const transcriptLineSpacing = computed(() => transcriptLineSpacingPreview.value ?? (store.getters.getTranscriptLineSpacing || 90))
+
+/** @param {number} value */
+function updateTranscriptLineSpacing(value) {
+  transcriptLineSpacingPreview.value = null
+  store.dispatch('updateTranscriptLineSpacing', value)
+}
+
+/** @param {number} value */
+function updateTranscriptFontSize(value) {
+  transcriptFontSizePreview.value = null
+  store.dispatch('updateTranscriptFontSize', value)
+}
+
+/** @param {string} value */
+function updateTranscriptModel(value) {
+  store.dispatch('updateTranscriptModel', value)
+}
 
 /**
  * @param {string} value 'end' at the far right of the strip, 'next' after the current tab

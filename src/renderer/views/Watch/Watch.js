@@ -16,6 +16,8 @@ import FtAgeRestricted from '../../components/FtAgeRestricted/FtAgeRestricted.vu
 import SkuiDownloadProgress from '../../components/SkuiDownloadProgress.vue'
 import SkuiAccountCookies from '../../components/SkuiAccountCookies.vue'
 import SkuiDownloadOptions from '../../components/SkuiDownloadOptions.vue'
+import SkuiTranscript from '../../components/SkuiTranscript/SkuiTranscript.vue'
+import SkuiWatchFold from '../../components/SkuiTranscript/SkuiWatchFold.vue'
 import { calculateColorLuminance } from '../../helpers/colors'
 import {
   buildChaptersVttFile,
@@ -53,6 +55,7 @@ import { createUnplayableFormatFilter, isPlayableMimeType } from '../../helpers/
 import { useI18n } from 'vue-i18n'
 import { isMusicTrack, parseMusicTags } from '../../helpers/download-music'
 import { diagError } from '../../helpers/diag'
+import { TranscriptError, loadTranscript, makeTranscript, transcriptToMarkdown } from '../../helpers/transcript'
 
 /**
  * @typedef {{
@@ -95,7 +98,9 @@ export default defineComponent({
     'ft-age-restricted': FtAgeRestricted,
     SkuiAccountCookies,
     SkuiDownloadProgress,
-    SkuiDownloadOptions
+    SkuiDownloadOptions,
+    SkuiTranscript,
+    SkuiWatchFold
   },
   beforeRouteLeave: async function (to, from, next) {
     this.handleRouteChange()
@@ -165,6 +170,18 @@ export default defineComponent({
       // `videoDetails.musicVideoType` (local API only): MUSIC_VIDEO_TYPE_ATV is a YouTube Music track
       musicVideoType: null,
       studyExportRunning: false,
+      // the player's position, for the sentence the transcript marks
+      transcriptTime: 0,
+      // the side column's width while its handle is being dragged
+      sideWidthDrag: null,
+      videoHeightDrag: null,
+      upNextHeightDrag: null,
+      // where the page starts below the top bar and the tab strip: it fills the rest of the
+      // window and scrolls inside itself, so the video can stay in place
+      watchTop: 96,
+      watchBottom: 36,
+      // the download dialog's transcript tick: 'saved' | 'make' | 'no-key' | 'none'
+      downloadTranscriptState: 'none',
       /** @type {{ stage: string, fraction: number, received: number, total: number, fileName: string, message: string } | null} */
       downloadState: null,
       // the dialog shown before every download: quality, languages, subtitles, save directory
@@ -249,6 +266,42 @@ export default defineComponent({
     }
   },
   computed: {
+    transcriptOpen: function () {
+      return this.$store.getters.getSkuiWatchTranscriptOpen
+    },
+
+    videoHeight: function () {
+      return this.videoHeightDrag ?? (this.$store.getters.getSkuiWatchVideoHeight || 0)
+    },
+
+    detailsOpen: function () {
+      return this.$store.getters.getSkuiWatchDetailsOpen !== false
+    },
+
+    upNextHeight: function () {
+      return this.upNextHeightDrag ?? (this.$store.getters.getSkuiWatchUpNextHeight || 0)
+    },
+
+    /** the page's own measures, as CSS variables on the layout */
+    layoutStyle: function () {
+      const style = {
+        '--skui-watch-top': `${this.watchTop}px`,
+        '--skui-watch-bottom': `${this.watchBottom}px`
+      }
+      if (this.sideWidth > 0) { style['--skui-side-width'] = `${this.sideWidth}px` }
+      if (this.videoHeight > 0) { style['--skui-video-height'] = `${this.videoHeight}px` }
+      if (this.upNextHeight > 0) { style['--skui-upnext-height'] = `${this.upNextHeight}px` }
+      return style
+    },
+
+    sideWidth: function () {
+      return this.sideWidthDrag ?? (this.$store.getters.getSkuiWatchSideWidth || 0)
+    },
+
+    upNextOpen: function () {
+      return this.$store.getters.getSkuiWatchUpNextOpen
+    },
+
     // a YouTube Music track: the download saves the song alone, as Ogg Opus (.opus)
     isMusicTrack: function () {
       return isMusicTrack({ musicVideoType: this.musicVideoType, channel: this.channelName, description: this.plainVideoDescription })
@@ -403,7 +456,16 @@ export default defineComponent({
   },
   watch: {
     async $route() {
+      // a new video starts at the top of the page's own scroll view
+      if (this.$refs.videoLayout) {
+        this.$refs.videoLayout.scrollTop = 0
+      }
       await this.reloadView()
+      this.$nextTick(this.measureWatchTop)
+    },
+
+    isLoading() {
+      this.$nextTick(this.measureWatchTop)
     },
     userPlaylistsReady() {
       this.onMountedDependOnLocalStateLoading()
@@ -425,12 +487,15 @@ export default defineComponent({
     this.currentPlaybackRate = this.$store.getters.getDefaultPlayback
   },
   mounted: function () {
+    this.$nextTick(this.measureWatchTop)
+    window.addEventListener('resize', this.measureWatchTop)
     window.addEventListener('media-next', this.mediaNext)
     window.addEventListener('media-previous', this.mediaPrevious)
     window.addEventListener('media-seek', this.mediaSeek)
     this.onMountedDependOnLocalStateLoading()
   },
   beforeUnmount() {
+    window.removeEventListener('resize', this.measureWatchTop)
     if (process.env.IS_ANDROID) {
       window.removeEventListener('media-next', this.mediaNext)
       window.removeEventListener('media-previous', this.mediaPrevious)
@@ -623,6 +688,148 @@ export default defineComponent({
         case 'fullwindow_always_on':
           this.startNextVideoInFullwindow = true
           break
+      }
+    },
+
+    /**
+     * The side column's handle: dragging left widens the column, right narrows it. The
+     * width is shown live and stored when the pointer lets go.
+     * @param {PointerEvent} event
+     */
+    startSideResize: function (event) {
+      const sidebar = this.$refs.sidebarArea
+      const layout = this.$refs.videoLayout
+      if (!sidebar || !layout) { return }
+
+      event.preventDefault()
+      const startX = event.clientX
+      const startWidth = sidebar.getBoundingClientRect().width
+      const layoutWidth = layout.getBoundingClientRect().width
+      const rtl = getComputedStyle(layout).direction === 'rtl'
+
+      const move = (moveEvent) => {
+        const delta = (moveEvent.clientX - startX) * (rtl ? 1 : -1)
+        this.sideWidthDrag = Math.round(Math.min(layoutWidth - 320, Math.max(300, startWidth + delta)))
+      }
+      const up = () => {
+        window.removeEventListener('pointermove', move)
+        window.removeEventListener('pointerup', up)
+        window.removeEventListener('pointercancel', up)
+        document.body.classList.remove('skuiSideResizing')
+        if (this.sideWidthDrag !== null) {
+          this.updateSkuiWatchSideWidth(this.sideWidthDrag)
+          this.sideWidthDrag = null
+        }
+      }
+
+      document.body.classList.add('skuiSideResizing')
+      window.addEventListener('pointermove', move)
+      window.addEventListener('pointerup', up)
+      window.addEventListener('pointercancel', up)
+    },
+
+    /** where the page begins in the window — everything below it is the page's own view */
+    measureWatchTop: function () {
+      const layout = this.$refs.videoLayout
+      if (!layout) { return }
+      const rect = layout.getBoundingClientRect()
+      const top = Math.round(rect.top + window.scrollY)
+      // what the page's margins leave below it, so that the window itself never scrolls
+      const bottom = Math.max(0, Math.round(document.documentElement.scrollHeight - (rect.bottom + window.scrollY)))
+      if (top > 0 && top !== this.watchTop) {
+        this.watchTop = top
+      }
+      if (bottom !== this.watchBottom) {
+        this.watchBottom = bottom
+      }
+    },
+
+    /**
+     * A vertical drag on one of the page's bars, reported as the distance moved.
+     * @param {PointerEvent} event
+     * @param {(dy: number) => void} onMove
+     * @param {() => void} onEnd
+     */
+    trackVerticalDrag: function (event, onMove, onEnd) {
+      event.preventDefault()
+      const startY = event.clientY
+      const move = (moveEvent) => onMove(moveEvent.clientY - startY)
+      const up = () => {
+        window.removeEventListener('pointermove', move)
+        window.removeEventListener('pointerup', up)
+        window.removeEventListener('pointercancel', up)
+        document.body.classList.remove('skuiRowResizing')
+        onEnd()
+      }
+      document.body.classList.add('skuiRowResizing')
+      window.addEventListener('pointermove', move)
+      window.addEventListener('pointerup', up)
+      window.addEventListener('pointercancel', up)
+    },
+
+    /** the bar under the video: up for a smaller video, down for a larger one */
+    startVideoResize: function (event) {
+      const player = this.$refs.videoLayout?.querySelector('.videoPlayer')
+      if (!player) { return }
+      const startHeight = player.getBoundingClientRect().height
+      const maxHeight = Math.round(window.innerHeight * 0.9)
+
+      this.trackVerticalDrag(event, (dy) => {
+        this.videoHeightDrag = Math.round(Math.min(maxHeight, Math.max(90, startHeight + dy)))
+      }, () => {
+        if (this.videoHeightDrag !== null) {
+          this.updateSkuiWatchVideoHeight(this.videoHeightDrag)
+          this.videoHeightDrag = null
+        }
+      })
+    },
+
+    resetVideoHeight: function () {
+      this.videoHeightDrag = null
+      this.updateSkuiWatchVideoHeight(0)
+    },
+
+    /** the bar between the transcript and Up Next: up shows more of Up Next */
+    startUpNextResize: function (event) {
+      const fold = this.$refs.videoLayout?.querySelector('.skuiUpNextFold')
+      const sidebar = this.$refs.sidebarArea
+      if (!fold || !sidebar) { return }
+      const startHeight = fold.getBoundingClientRect().height
+      const maxHeight = sidebar.getBoundingClientRect().height - 120
+
+      this.trackVerticalDrag(event, (dy) => {
+        const height = Math.round(Math.min(maxHeight, startHeight - dy))
+        this.upNextHeightDrag = Math.max(0, height)
+      }, () => {
+        if (this.upNextHeightDrag === null) { return }
+        const height = this.upNextHeightDrag
+        this.upNextHeightDrag = null
+        // dragged down to its heading: Up Next folds away; dragged up: it opens at that height
+        if (height < 90) {
+          this.updateSkuiWatchUpNextOpen(false)
+        } else {
+          this.updateSkuiWatchUpNextHeight(height)
+          if (!this.upNextOpen) {
+            this.updateSkuiWatchUpNextOpen(true)
+          }
+        }
+      })
+    },
+
+    resetSideWidth: function () {
+      this.sideWidthDrag = null
+      this.updateSkuiWatchSideWidth(0)
+    },
+
+    // a sentence or paragraph of the transcript: play from there, also when paused
+    playFromTranscript: function (seconds) {
+      const player = this.$refs.player
+
+      if (!this.isLoading && player?.hasLoaded) {
+        player.setCurrentTime(seconds)
+        if (player.isPaused()) {
+          player.play()?.catch?.(() => {})
+        }
       }
     },
 
@@ -1445,6 +1652,8 @@ export default defineComponent({
       if (currentSeconds > 0) {
         this.lastKnownPlaybackPosition = currentSeconds
       }
+
+      this.transcriptTime = currentSeconds
 
       this.updateCurrentChapter(currentSeconds)
     },
@@ -2316,7 +2525,19 @@ export default defineComponent({
       // always asked first (白い熊, 2026-12-13): it shows what the video offers — qualities,
       // audio languages, subtitles — and where the file will go. A music track is saved as
       // audio alone, so only the directory is left in it.
+      this.downloadTranscriptState = 'none'
       this.downloadOptionsPicker = true
+
+      // the transcript tick says whether a saved transcript goes along or one is made first
+      if (!this.isMusicTrack && this.captions.some((track) => !track.isAutotranslated)) {
+        const videoId = this.videoId
+        loadTranscript(videoId).then((doc) => {
+          if (this.videoId !== videoId) { return }
+          this.downloadTranscriptState = doc !== null
+            ? 'saved'
+            : (this.$store.getters.getTranscriptApiKey ? 'make' : 'no-key')
+        })
+      }
     },
 
     onAccountCookiesImported: function () {
@@ -2324,9 +2545,9 @@ export default defineComponent({
       this.reloadView()
     },
 
-    startVideoDownloadWithOptions: function ({ subtitleTracks, maxHeight, audioTrackId, videoChoice }) {
+    startVideoDownloadWithOptions: function ({ subtitleTracks, maxHeight, audioTrackId, videoChoice, withTranscript }) {
       this.downloadOptionsPicker = false
-      this.handleVideoDownload(subtitleTracks, false, { maxHeight, audioTrackId, videoChoice })
+      this.handleVideoDownload(subtitleTracks, false, { maxHeight, audioTrackId, videoChoice, withTranscript })
     },
 
     // the pill of the "Invidious is off" failure: the same download once more, with
@@ -2338,7 +2559,7 @@ export default defineComponent({
       this.handleVideoDownload(subtitleTracks, true, choices)
     },
 
-    handleVideoDownload: async function (subtitleTracks = [], allowInvidious = false, { maxHeight, audioTrackId, videoChoice } = {}) {
+    handleVideoDownload: async function (subtitleTracks = [], allowInvidious = false, { maxHeight, audioTrackId, videoChoice, withTranscript = false } = {}) {
       if ((!process.env.IS_ANDROID && !process.env.IS_ELECTRON) || this.downloadState !== null) { return }
 
       const controller = new AbortController()
@@ -2362,7 +2583,7 @@ export default defineComponent({
           ? parseMusicTags({ title: this.videoTitle, channel: this.channelName, description: this.plainVideoDescription })
           : null
 
-        const { fileName, failedSubtitles, source, subtitlesViaInvidious = [] } = await downloadVideo({
+        const { fileName, failedSubtitles, source, subtitlesViaInvidious = [], writeBeside } = await downloadVideo({
           adaptiveFormats: this.adaptiveFormats,
           legacyFormats: this.legacyFormats,
           videoId: this.videoId,
@@ -2400,6 +2621,13 @@ export default defineComponent({
           }
         })
 
+        // the transcript and summary beside the video, as Markdown — made first if there is
+        // none yet. A failure here does not undo the download; it is said below the name
+        let transcriptNote = ''
+        if (withTranscript) {
+          transcriptNote = await this.writeTranscriptBeside(fileName, writeBeside, controller.signal)
+        }
+
         this.downloadState = {
           stage: 'done',
           fraction: 1,
@@ -2411,7 +2639,8 @@ export default defineComponent({
           message: [
             failedSubtitles.length > 0 ? this.t('SKUI.Download.Subtitles Missing', { tracks: failedSubtitles.join(', ') }) : '',
             (source ?? '').startsWith('Invidious') ? this.t('SKUI.Download.Video Via Invidious') : '',
-            subtitlesViaInvidious.length > 0 ? this.t('SKUI.Download.Subtitles Via Invidious', { tracks: subtitlesViaInvidious.join(', ') }) : ''
+            subtitlesViaInvidious.length > 0 ? this.t('SKUI.Download.Subtitles Via Invidious', { tracks: subtitlesViaInvidious.join(', ') }) : '',
+            transcriptNote
           ].filter((line) => line !== '').join('\n\n')
         }
       } catch (error) {
@@ -2440,11 +2669,59 @@ export default defineComponent({
               (error?.code === 'write-failed' && error.message.includes(': ') ? `\n\n${error.message.slice(error.message.indexOf(': ') + 2)}` : ''),
             canRetryThroughInvidious: error?.code === 'invidious-off',
             retryTracks: subtitleTracks,
-            retryChoices: { maxHeight, audioTrackId, videoChoice }
+            retryChoices: { maxHeight, audioTrackId, videoChoice, withTranscript }
           }
         }
       } finally {
         this.downloadAbort = null
+      }
+    },
+
+    /**
+     * Writes `<video name>.md` beside the download: the saved transcript, or one made now.
+     * @param {string} fileName the video's file name
+     * @param {(name: string, text: string) => Promise<void>} writeBeside
+     * @param {AbortSignal} signal
+     * @returns {Promise<string>} a line for the done dialog: '' or what went wrong
+     */
+    writeTranscriptBeside: async function (fileName, writeBeside, signal) {
+      const videoId = this.videoId
+      try {
+        let doc = await loadTranscript(videoId)
+
+        if (doc === null) {
+          this.downloadState = { ...this.downloadState, stage: 'transcript', fraction: 0 }
+          doc = await makeTranscript({
+            videoId,
+            title: this.videoTitle,
+            captions: this.captions,
+            chapters: this.videoChapters,
+            signal,
+            onProgress: (stage, fraction) => {
+              if (this.downloadState !== null) {
+                this.downloadState = { ...this.downloadState, stage: 'transcript', fraction }
+              }
+            }
+          })
+        }
+
+        const languageNames = new Intl.DisplayNames([this.currentLocale], { type: 'language' })
+        const markdown = transcriptToMarkdown(doc, {
+          summary: this.t('SKUI.Transcript.Summary'),
+          translation: (language) => this.t('SKUI.Transcript.Translation heading', { language: languageNames.of(language) ?? language })
+        })
+
+        const dot = fileName.lastIndexOf('.')
+        await writeBeside(`${dot > 0 ? fileName.slice(0, dot) : fileName}.md`, markdown)
+        return this.t('SKUI.Transcript.Download Written')
+      } catch (error) {
+        if (error?.code === 'canceled') { throw error }
+        diagError('download', 'transcript beside the download failed', error)
+        const reason = error instanceof TranscriptError && error.code !== 'api'
+          // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+          ? this.t(`SKUI.Transcript.Errors.${error.code}`)
+          : (error?.message ?? String(error))
+        return this.t('SKUI.Transcript.Download Failed', { reason })
       }
     },
 
@@ -2601,6 +2878,12 @@ export default defineComponent({
       'updateLastViewedPlaylist',
       'updatePlaylistLastPlayedAt',
       'updateSubscriptionDetails',
+      'updateSkuiWatchTranscriptOpen',
+      'updateSkuiWatchUpNextOpen',
+      'updateSkuiWatchSideWidth',
+      'updateSkuiWatchVideoHeight',
+      'updateSkuiWatchDetailsOpen',
+      'updateSkuiWatchUpNextHeight',
     ]),
 
     ...mapMutations([

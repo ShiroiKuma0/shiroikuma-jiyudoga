@@ -1,0 +1,19 @@
+<resources>
+    <!-- Foreground service (Settings › General › Keep running in the background, default off) -->
+    <string name="keep_alive_channel">Běh na pozadí</string>
+    <string name="keep_alive_notification">%1$s běží na pozadí</string>
+    <!-- 白い熊 UI settings › Diagnostics: the recording notification (diag/Diag.kt) -->
+    <string name="diag_channel">Záznam diagnostiky</string>
+    <string name="diag_recording">Zaznamenává se diagnostika</string>
+    <string name="diag_mark">Označit</string>
+    <string name="diag_all_off">Vypnout vše</string>
+    <string name="diag_marked">Značka č. %1$d</string>
+    <string name="diag_kind_playback">Přehrávání</string>
+    <string name="diag_kind_download">Stahování</string>
+    <string name="diag_kind_sync">Synchronizace</string>
+    <string name="diag_kind_console">Konzole</string>
+    <!-- Automation export / import (automation/AutomationDataService.kt): the foreground notification -->
+    <string name="automation_channel">Data automatizace</string>
+    <string name="automation_importing">Obnovují se data</string>
+    <string name="automation_exporting">Exportují se data</string>
+</resources>

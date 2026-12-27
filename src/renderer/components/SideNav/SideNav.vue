@@ -1,7 +1,13 @@
 <template>
   <FtFlexBox
     class="sideNav"
-    :class="[{opened: isOpen}, applyHiddenLabels]"
+    :class="[{
+      opened: isOpen,
+      skuiNavHidden: navHidden,
+      skuiNavSized: navWidth > 0 && (!isOpen || navDragWidth !== null),
+      skuiNavDragging: navDragWidth !== null
+    }, applyHiddenLabels]"
+    :style="navWidth > 0 && (!isOpen || navDragWidth !== null) ? { '--skui-sidenav-width': `${navWidth}px` } : null"
     role="navigation"
   >
     <div
@@ -255,14 +261,27 @@
         </component>
       </div>
     </div>
+    <!--
+      白い熊 自由動画: the divider (Jami's) — drag it to make the nav narrower or wider; a click
+      on its thicker middle, or a drag all the way left, hides the nav entirely, and the ☰
+      button in the top bar brings it back, minimized
+    -->
+    <div
+      class="skuiNavDivider"
+      role="separator"
+      aria-orientation="vertical"
+      :title="t('SKUI.Watch.Nav handle')"
+      @pointerdown="startNavDrag"
+    >
+      <span class="skuiNavGrip" />
+    </div>
   </FtFlexBox>
 </template>
 
 <script setup>
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
 
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import SideNavMoreOptions from '../SideNavMoreOptions/SideNavMoreOptions.vue'
@@ -271,6 +290,7 @@ import store from '../../store/index'
 
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
 import { deepCopy, localizeAndAddKeyboardShortcutToActionTitle } from '../../helpers/utils'
+import { openUiSettingsTab } from '../../helpers/skuiTabs'
 import { KeyboardShortcuts } from '../../../constants'
 
 const { locale, t } = useI18n()
@@ -278,6 +298,65 @@ const { locale, t } = useI18n()
 const SUPPORTS_LOCAL_API = process.env.SUPPORTS_LOCAL_API
 
 /** @type {import('vue').ComputedRef<boolean>} */
+// ---- the divider (白い熊, 2026-12-27) ----
+const navDragWidth = ref(null)
+const navHidden = computed(() => store.getters.getSkuiSideNavHidden === true)
+const navWidth = computed(() => navDragWidth.value ?? (store.getters.getSkuiSideNavWidth || 0))
+
+/**
+ * A drag on the divider sets the nav's width; a click on the grip, or a drag below 48 px,
+ * hides the nav.
+ * @param {PointerEvent} event
+ */
+function startNavDrag(event) {
+  const nav = event.currentTarget.parentElement
+  if (!nav) { return }
+  event.preventDefault()
+
+  const onGrip = event.target.classList.contains('skuiNavGrip')
+  const startX = event.clientX
+  const startWidth = nav.getBoundingClientRect().width
+  const rtl = getComputedStyle(nav).direction === 'rtl'
+  let moved = false
+
+  const move = (moveEvent) => {
+    const delta = (moveEvent.clientX - startX) * (rtl ? -1 : 1)
+    if (!moved && Math.abs(delta) < 4) { return }
+    moved = true
+    navDragWidth.value = Math.round(Math.min(320, Math.max(0, startWidth + delta)))
+  }
+  const up = () => {
+    window.removeEventListener('pointermove', move)
+    window.removeEventListener('pointerup', up)
+    window.removeEventListener('pointercancel', up)
+    document.body.classList.remove('skuiSideResizing')
+
+    const width = navDragWidth.value
+    navDragWidth.value = null
+
+    if (!moved) {
+      if (onGrip) {
+        store.dispatch('updateSkuiSideNavHidden', true)
+      }
+      return
+    }
+    if (width < 48) {
+      store.dispatch('updateSkuiSideNavHidden', true)
+      return
+    }
+    // a dragged width is the minimized nav's width
+    if (store.getters.getExpandSideBar) {
+      store.dispatch('updateExpandSideBar', false)
+    }
+    store.dispatch('updateSkuiSideNavWidth', width)
+  }
+
+  document.body.classList.add('skuiSideResizing')
+  window.addEventListener('pointermove', move)
+  window.addEventListener('pointerup', up)
+  window.addEventListener('pointercancel', up)
+}
+
 const isOpen = computed(() => {
   return store.getters.getExpandSideBar
 })
@@ -387,8 +466,6 @@ const enableChannelLinks = computed(() => !store.getters.getDisableChannelLinks)
 
 // Long-press on the Settings entry opens the 白い熊 自由動画 UI section
 // directly (sister-repo convention: an instant path to the UI theming page).
-const router = useRouter()
-const SKUI_DEEP_LINK = '#/settings#shiroikuma-ui'
 const SETTINGS_LONG_PRESS_MS = 550
 
 let settingsPressTimer = null
@@ -398,16 +475,10 @@ function settingsPressStart(event) {
   if (event.button !== undefined && event.button !== 0) { return }
   settingsLongPressed = false
   clearTimeout(settingsPressTimer)
-  settingsPressTimer = setTimeout(async () => {
+  settingsPressTimer = setTimeout(() => {
     settingsLongPressed = true
-    if (router.currentRoute.value.path !== '/settings') {
-      await router.push('/settings')
-    }
-    if (window.location.hash !== SKUI_DEEP_LINK) {
-      history.pushState({}, null, SKUI_DEEP_LINK)
-    }
-    // Settings.vue listens for popstate and scrolls to the section
-    window.dispatchEvent(new PopStateEvent('popstate'))
+    // in a new tab, so the page being read stays where it was (白い熊, 2026-12-27)
+    openUiSettingsTab()
   }, SETTINGS_LONG_PRESS_MS)
 }
 

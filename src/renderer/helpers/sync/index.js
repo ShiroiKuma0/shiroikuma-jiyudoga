@@ -1,5 +1,6 @@
 import store from '../../store/index'
 import { planMerge } from './merge'
+import { DBTranscriptHandlers } from '../../../datastores/handlers/index'
 import { diag, diagError } from '../diag'
 import {
   OWN_ROLE,
@@ -120,6 +121,11 @@ async function applyPlan(plan) {
     await store.dispatch('updateProfile', profile)
   }
 
+  // transcripts have no store cache: the watch page reads the datastore when it opens a video
+  for (const transcript of plan.transcriptUpserts ?? []) {
+    await DBTranscriptHandlers.upsert(transcript)
+  }
+
   // Re-read the history rather than trust the cache the upserts just left behind.
   // `upsertToHistoryCache` unshifts every record to the FRONT — right for a video you
   // have just watched, wrong for a merge, which would otherwise leave the list in the
@@ -202,7 +208,8 @@ async function performSync(reason) {
 
     diag('sync', () =>
       `merge: ${plan.historyUpserts.length} history upserts, ${plan.historyDeletions.length} history deletions, ` +
-      `${plan.profileUpdates.length} profile updates, ${plan.profileCreations.length} profile creations` +
+      `${plan.profileUpdates.length} profile updates, ${plan.profileCreations.length} profile creations, ` +
+      `${plan.transcriptUpserts.length} transcripts` +
       (plan.historyUpserts.length > 0
         ? `\nvideos: ${plan.historyUpserts.slice(0, 20).map(record => record.videoId).join(' ')}` +
           (plan.historyUpserts.length > 20 ? ' …' : '')

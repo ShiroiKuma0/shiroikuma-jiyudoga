@@ -30,6 +30,8 @@ Global:
   Shorts: Shorts
   Live: Živě
   Posts: Příspěvky
+  Similar: Podobné
+  Starred: S hvězdičkou
   Sort By: Seřadit podle
 
   Counts:
@@ -40,6 +42,12 @@ Global:
     Watching Count: 1 sledující | {count} sledujících
     Like Count: 1 líbí se mi | {count} líbí se mi
     Comment Count: 1 komentář | {count} komentářů
+Skui Grid:
+  Adjust Grid: Upravit mřížku
+  Thumbnail Width: Šířka náhledu
+  Title Font Size: Velikost písma názvu
+  Title Max Lines: Nejvýše řádků názvu
+  Profile Row Padding: Odsazení v seznamu profilů
 Version {versionNumber} is now available!  Click for more details: 'Je k dispozici verze {versionNumber}! Klikněte pro více informací'
 Download From Site: 'Stáhnout ze stránky'
 
@@ -104,6 +112,16 @@ Subscriptions:
   All Subscription Tabs Hidden: Všechny karty předplatného jsou skryté. Chcete-li zde zobrazit obsah, zrušte prosím skrytí některých záložek v sekci „{subsection}“ v „{settingsSection}“.
   Load More Posts: Načíst další příspěvky
   Empty Posts: Vaše odebírané kanály momentálně nemají žádné příspěvky.
+  Empty Starred: V tomto profilu zatím nemáte žádná videa s hvězdičkou. Označte videa hvězdičkou tlačítkem na stránce videa a shromáždí se zde.
+  Similar Needs Videos: Podobná videa se hledají podle nedávných videí z vašich odběrů. Nejprve obnovte kartu Videa a pak se sem vraťte.
+  Similar Block Channel: Nikdy zde nezobrazovat {channel}
+  Similar Reject Video: Méně videí, jako je toto
+  Similar Stop Seeding: Přestat odvozovat návrhy z {channel}
+  Similar Because Of: Kvůli {channel}
+  Similar Because Of More: Kvůli {channel} a dalším ({count})
+  Similar Channel Blocked: '{channel} se zde již nebude zobrazovat — klepnutím vrátíte zpět'
+  Similar Video Rejected: Rozumím, méně videí, jako je toto — klepnutím vrátíte zpět
+  Similar Seed Blocked: Návrhy se již neodvozují z {channel} — klepnutím vrátíte zpět
   Posts:
     RSS Message: YouTube neposkytuje RSS kanály příspěvků. Zakažte nastavení „{rssSetting}“ pro zobrazení příspěvků nebo povolte nastavení „{hideSetting}“ pro skrytí této karty.
 Trending:
@@ -256,6 +274,8 @@ Settings:
       Tooltip: Automaticky načítat další stránky a komentáře.
     Open Deep Links In New Window: Otevírat adresy předané aplikaci 白い熊 自由動画 v novém okně
     Minimize to system tray: Minimalizovat do systémové lišty
+    Show Tap Highlight: Zvýraznit místo klepnutí
+    Keep Running In The Background: Nechat běžet na pozadí
   Theme Settings:
     Theme Settings: 'Motiv'
     Match Top Bar with Main Color: 'Přizpůsobit horní lištu hlavní barvě'
@@ -856,6 +876,24 @@ Video:
   Unhide Channel: Zobrazit kanál
   Hide Channel: Skrýt kanál
   More Options: Další možnosti
+  Star Video: Označit hvězdičkou
+  Unstar Video: Odebrat hvězdičku
+  Study in jisho: Studovat v jisho
+  Study in yosuga: Studovat v yosuga
+  Download Video: Stáhnout video
+  Study Export:
+    Preparing: Připravují se studijní titulky…
+    Done Aligned: Odesláno do jisho — titulky zarovnané podle přepisu v popisu
+    Done ASR: Odesláno do jisho — automaticky vytvořené titulky
+    Failed: Export ke studiu se nezdařil
+    Jisho Missing: shiroikuma-jisho není nainstalováno
+    Bad Directory: Adresář pro studium musí být v úložišti zařízení — vyberte ho prosím znovu
+    No Captions: Toto video nemá titulky, ze kterých by šlo vytvořit studijní titulky
+    Captions Failed: Titulky se nepodařilo stáhnout — zkuste to později
+    No Format: Pro toto video není k dispozici žádný formát ke stažení
+    Download Failed: Stažení videa se nezdařilo — zkuste to později
+    Too Large: Toto video je pro export ke studiu příliš velké
+    Yosuga Missing: shiroikuma-yosuga se nepodařilo spustit
   Player:
     Stats:
       Player Dimensions: Rozměry přehrávače {width}x{height}
@@ -997,6 +1035,7 @@ Tooltips:
     Region for Trending: 'Oblast pro trendy vám umožní vybrat si zemi, ze které si přejete zobrazovat videa v trendech.'
     External Link Handling: "Zvolte výchozí chování při kliknutí na odkaz, který nelze otevřít ve 白い熊 自由動画.\nVe výchozím nastavení otevře 白い熊 自由動画 odkaz ve vašem výchozím prohlížeči.\n"
     Open Deep Links In New Window: Adresy předané aplikaci 白い熊 自由動画, například rozšířením pro prohlížeč nebo argumenty v příkazovém řádku, budou otevřeny v novém okně.
+    Keep Running In The Background: Udržuje 白い熊 自由動画 v chodu i poté, co ho opustíte, aby se přehrávání nepřerušilo — za cenu trvalého oznámení a toho, že Android aplikaci nikdy neuspí. Ve výchozím stavu vypnuto.
   Player Settings:
     Proxy Videos Through Invidious: 'Připojí se k Invidious, aby poskytoval videa namísto přímého připojení k YouTube.'
     Default Media Format: 'Nastavte formáty použité při přehrávání videa. Formáty DASH umožní přehrávat vyšší kvality. Starší formáty jsou omezeny na maximálně 360p, ale používají menší šířku pásma. Zvukové formáty jsou streamy obsahující pouze audio.'
@@ -1155,6 +1194,10 @@ KeyboardShortcutPrompt:
   Zoom Out: Oddálit
   Focus Search: Zaměřit na lištu vyhledávání
   Search in New Window: Hledat v novém okně
+  New Tab: Nová karta
+  Close Tab: Zavřít kartu
+  Next Tab: Další karta
+  Previous Tab: Předchozí karta
   Last Frame: Předchozí snímek (při pozastavení)
   Next Frame: Další snímek (při pozastavení)
   Volume Up: Zvýšit hlasitost
@@ -1174,6 +1217,560 @@ KeyboardShortcutPrompt:
   Home: Posunout na začátek videa
   Skip to Next Video: Přeskočit na další video v playlistu nebo další doporučené video
   Skip to Previous Video: Přeskočit na předchozí video v playlistu
+Log Viewer:
+  Console Log: Protokol konzole
+  Save all: Uložit vše
+  Share all: Sdílet vše
+  Log is empty: V protokolu zatím nic není
+  Log saved: Protokol konzole byl uložen
+  Log save failed: Protokol se nepodařilo uložit
+  Log share failed: Protokol se nepodařilo sdílet
+SKUI:
+  Title: 白い熊 自由動画 UI
+  Watch:
+    Description and comments: 'Popis a komentáře'
+    Video handle: 'Tažením video zmenšíte nebo zvětšíte; dvojklik vrátí původní velikost.'
+    Up Next handle: 'Tažením nahoru zobrazíte víc z nabídky Další, dolů dáte místo přepisu.'
+    Nav handle: 'Tažením změníte šířku; klepnutí na silnější střed lištu skryje – ☰ ji vrátí.'
+  Transcript:
+    Section: 'Přepis'
+    Settings Section: 'Přepisy'
+    Settings Description: 'Claude převede titulky videa na text ke čtení – s interpunkcí, v odstavcích a oddílech, s krátkým shrnutím nahoře – v jazyce videa. Každá věta se přehraje od místa, kde zazní. Přepis vznikne jen na vaši žádost a zůstane uložen.'
+    API key: 'API klíč Anthropic'
+    API key description: 'Z vašeho účtu v Claude Console, na který se účtuje každý požadavek. Klíč je součástí zálohy, nikdy však synchronizace mezi zařízeními.'
+    API key missing: 'Není nastaven – bez něj nelze přepis vytvořit.'
+    Model: 'Model'
+    Model description: 'Opus píše nejpečlivější text; Haiku stojí zlomek ceny, ale interpunkci klade méně pečlivě.'
+    Models:
+      claude-opus-5-5: 'Claude Opus 5.5'
+      claude-sonnet-5-5: 'Claude Sonnet 5.5'
+      claude-haiku-5-5: 'Claude Haiku 5.5'
+    Text size: 'Velikost písma'
+    Line spacing: 'Řádkování'
+    Sample 1: 'Pořád se na to chytáte? Na otravný komentář anonymního cizince, který může klidně být bot, nebo na krátké video hádky bez souvislostí, co jí předcházelo.'
+    Sample 2: 'Staří stoikové měli pro zacházení s rozhořčením užitečné rady, které se k dnešnímu světu hodí překvapivě dobře.'
+    Show times: 'Čas před každým odstavcem'
+    Show times description: 'Každý odstavec začne tlačítkem ▶ s časem. Věty se přehrají od místa, kde zazní, i bez něj.'
+    Resize handle: 'Tažením změníte šířku sloupce; dvojklik vrátí původní šířku.'
+    Make: 'Vytvořit přepis'
+    Make description: 'Claude převede titulky na text se shrnutím, v jazyce videa. Požadavek se účtuje na váš účet Anthropic; výsledek zůstane uložen.'
+    No captions: 'Toto video nemá titulky, přepis proto nelze vytvořit.'
+    No key: 'Nejprve nastavte API klíč Anthropic v 白い熊 自由動画 UI › Přepisy.'
+    Open settings: 'Otevřít nastavení'
+    Fetching captions: 'Načítají se titulky…'
+    Writing: 'Claude píše přepis… {percent} %'
+    Translating: 'Claude překládá… {percent} %'
+    Cancel: 'Zrušit'
+    Summary: 'Shrnutí'
+    Translate: 'Přeložit ({language})'
+    Play from: 'Přehrát od {time}'
+    Made by: 'Vytvořil {model}, {date}.'
+    Make again: 'Vytvořit znovu'
+    Translation heading: 'Překlad ({language})'
+    Download Heading: 'Přepis'
+    Download Tick: 'Přepis a shrnutí (soubor Markdown vedle videa)'
+    Download Saved: 'Uložený přepis se zapíše vedle videa.'
+    Download Will Make: 'Přepis zatím neexistuje: Claude ho nejprve vytvoří, na účet Anthropic.'
+    Download No Key: 'Chcete-li ho vytvořit, nastavte API klíč Anthropic v 白い熊 自由動画 UI › Přepisy.'
+    Download Making: 'Video je uloženo. Claude píše přepis… {percent} %'
+    Download Written: 'Přepis a shrnutí jsou uloženy vedle videa.'
+    Download Failed: 'Přepis se nepodařilo uložit: {reason}'
+    Errors:
+      no-key: 'Není nastaven API klíč Anthropic.'
+      no-captions: 'Toto video nemá titulky.'
+      captions-fetch-failed: 'Titulky se nepodařilo načíst.'
+      bad-key: 'API klíč Anthropic byl odmítnut.'
+      no-credit: 'Na vašem účtu Anthropic už není žádný kredit.'
+      rate-limited: 'Právě je příliš mnoho požadavků – zkuste to za minutu znovu.'
+      network: 'Anthropic není dostupný.'
+      refused: 'Claude odmítl tento přepis vytvořit.'
+      too-long: 'Video je na jednu odpověď příliš dlouhé.'
+      bad-answer: 'Odpověď Clauda se nepodařilo přečíst. Zkuste to znovu.'
+      api: 'Požadavek na Clauda selhal.'
+  Language:
+    Section: Jazyk aplikace
+    Row: 'Jazyk: {language}'
+    Description: Jazyk pouze této aplikace. „Výchozí podle systému“ se řídí jazykem zařízení.
+    System default: Výchozí podle systému
+  Sections:
+    Filters: Filtry
+    Foundation: Základ
+    Typography: Písmo
+    Top bar: Horní lišta
+    Side nav: Postranní panel
+    Cards & links: Karty a odkazy
+    Shape & lines: Tvary a čáry
+    Roles: Tato stránka nastavení
+    Text: Text
+    Buttons: Tlačítka
+    Dialogs: Dialogy
+    Switches: Přepínače
+    Marks: Zaškrtávací pole a přepínací tlačítka
+    Fields: Textová pole a výběry
+    Menus: Nabídky
+    Lists: Seznamy a dlaždice
+    Toasts: Oznámení a nápovědy
+    Player: Přehrávač
+  Groups:
+    Filter measures: Rozměry
+    Settings page: Vysvětlivky a čáry
+    Row icons: Ikony řádků podle toho, co řádek dělá
+    Section icons: Ikony sekcí této stránky podle toho, o jakou sekci jde
+    Icon buttons: Tlačítka s ikonou
+    Pickers: Výběry
+    Sliders: Posuvníky
+    Tab strip: Lišta karet
+    Tooltips: Nápovědy
+    Bar: Lišta
+    Search bar: Vyhledávací pole
+  Slots:
+    filterText: Text štítků
+    filterCountFound: Počet, nalezeno
+    filterCountTotal: Počet, celkem
+    filterBadgeGround: Odznak
+    filterBadgeText: Číslo v odznaku
+    filterPanelFrame: Tlačítko sbalení a rámeček panelu
+    filterHelp: Řádek nápovědy
+    filterFrameOff: Rámeček vypnutého štítku
+    filterFrameOn: Rámeček zapnutého štítku
+    filterGlow: Záře zapnutého štítku
+    filterPanelRadius: Roh panelu
+    filterBadgeSize: Velikost odznaku
+    note: Vysvětlivky a jejich linka
+    switchOn: Přepínač, zapnuto
+    switchOff: Přepínač, vypnuto
+    switchLabel: Popisek přepínače
+    divider: Čáry mezi sekcemi
+    warning: Varování
+    titleText: Nadpisy
+    tertiaryText: Drobné písmo
+    selectionBg: Vybraný text, pozadí
+    selectionText: Vybraný text
+    focusRing: Rámeček fokusu klávesnice
+    buttonText: Popisek tlačítka
+    buttonFrame: Rámeček tlačítka
+    buttonGround: Pozadí tlačítka
+    buttonMainText: Popisek hlavního tlačítka
+    buttonMainFrame: Rámeček hlavního tlačítka
+    buttonDanger: Mazací tlačítko
+    buttonRipple: Stisk tlačítka
+    iconButtonGlyph: Tlačítko s ikonou
+    iconButtonHover: Tlačítko s ikonou, pod kurzorem
+    iconButtonDanger: Mazací tlačítko s ikonou
+    dialogGround: Pozadí dialogu
+    dialogFrame: Rámeček dialogu
+    dialogTitle: Nadpis dialogu
+    dialogText: Text dialogu
+    dialogScrim: Stín za dialogem
+    dialogButtonText: Popisek tlačítka dialogu
+    dialogButtonFrame: Rámeček tlačítka dialogu
+    checkOn: Zaškrtávací pole, zaškrtnuté
+    checkOff: Zaškrtávací pole, prázdné
+    checkLabel: Popisek zaškrtávacího pole nebo přepínacího tlačítka
+    radioOn: Přepínací tlačítko, vybrané
+    radioOff: Přepínací tlačítko, prázdné
+    fieldText: Text pole
+    fieldGround: Pozadí pole
+    fieldFrame: Rámeček pole
+    fieldPlaceholder: Nápověda v poli
+    selectText: Text výběru
+    selectGround: Pozadí výběru
+    selectFrame: Rámeček výběru
+    sliderTrack: Dráha posuvníku
+    sliderThumb: Jezdec posuvníku
+    menuGround: Pozadí nabídky
+    menuFrame: Rámeček nabídky
+    menuLabel: Popisek nabídky
+    menuRowFrame: Rámeček řádku nabídky
+    menuHover: Řádek nabídky, pod kurzorem
+    menuDivider: Oddělovač nabídky
+    menuHeader: Řádek záhlaví nabídky
+    tileTitle: Název videa
+    tileInfo: Kanál, zhlédnutí a datum
+    tileBadgeGround: Štítek délky, pozadí
+    tileBadgeText: Štítek délky, text
+    tileProgress: Ukazatel zhlédnuté části
+    tileStar: Hvězdička videa s hvězdičkou
+    listDivider: Čáry mezi částmi seznamu
+    tabActiveGround: Otevřená karta, pozadí
+    tabActiveText: Otevřená karta, text
+    tabIdleText: Ostatní karty, text
+    tabFrame: Rámeček karty
+    scrollbar: Posuvník okna
+    scrollbarHover: Posuvník okna, pod kurzorem
+    linkVisited: Navštívený odkaz
+    toastGround: Pozadí oznámení
+    toastText: Text oznámení
+    toastFrame: Rámeček oznámení
+    tooltipGround: Pozadí nápovědy
+    tooltipText: Text nápovědy
+    tooltipFrame: Rámeček nápovědy
+    playerMenuGround: Pozadí nabídky přehrávače
+    playerMenuText: Text nabídky přehrávače
+    playerMenuFrame: Rámeček nabídky přehrávače
+    playerSeek: Lišta pozice přehrávání
+    playerOverlayGround: Údaje přes přehrávač, pozadí
+    playerOverlayText: Údaje přes přehrávač, text
+    sectionBase: Aplikace a její nastavení
+    sectionControls: Ovládací prvky
+    sectionWords: Slova
+    sectionFrame: Rámec a jeho oddíly
+    sectionReach: Ptá se, nabízí, předává
+    sectionWarning: Varování, diagnostika
+    sectionFlash: Krátké upozornění
+    roleConnect: Připojuje, synchronizuje
+    roleMessage: Píše, označuje
+    roleContact: Lidé, účty
+    roleShare: Kopíruje, sdílí, exportuje
+    roleView: Zobrazení, nastavení
+    roleBlock: Blokuje, zastavuje
+    roleDelete: Maže, obnovuje výchozí
+    background: Pozadí
+    text: Text
+    secondaryText: Vedlejší text
+    accent: Hlavní / zvýrazňující barva
+    border: Ohraničení
+    topBarBg: Pozadí horní lišty
+    topBarText: Ikony a text horní lišty
+    searchFill: Výplň vyhledávacího pole
+    searchText: Text vyhledávacího pole
+    searchBorder: Ohraničení vyhledávacího pole
+    sideNavBg: Pozadí postranního panelu
+    sideNavText: Text postranního panelu
+    sideNavHover: Zvýraznění pod kurzorem
+    sideNavActive: Zvýraznění aktivní položky
+    cardBg: Pozadí karty
+    secondaryCardBg: Pozadí vedlejší karty
+    linkColor: Barva odkazu
+    borderWidth: Tloušťka ohraničení
+    roundness: Zaoblení rohů
+    dividerWidth: Tloušťka oddělovače
+  Recent color: Nedávná barva
+  Old: Stará
+  New: Nová
+  Reset to default: Obnovit výchozí
+  Font family: Písmo
+  Default: Výchozí
+  Monospace: Neproporcionální
+  Import font file: Importovat soubor písma…
+  Font weight: Tloušťka písma
+  Font & UI size: Velikost písma a rozhraní
+  Font file: Soubor písma
+  Only ttf and otf fonts are supported: Podporována jsou pouze písma ttf a otf
+  Account:
+    Section: Účet YouTube
+    Description: 'Videa s věkovým omezením se přehrají jen přihlášenému účtu YouTube s ověřeným věkem. Importujte cookies takového účtu, exportované z prohlížeče jako cookies.txt (ve formátu, který čte yt-dlp), a stránka videa je použije právě jen pro tato videa: vše ostatní zůstává anonymní. Cookies jsou vaše přihlášení, proto zůstávají jen v tomto zařízení — nejsou součástí exportu / importu ani synchronizace zařízení.'
+    Cookies: Cookies
+    None: Nic neimportováno
+    Imported: Importováno {when}
+    Signed out status: Importováno {when} — YouTube tuto relaci odhlásil; exportujte je znovu
+    Import: Importovat cookies.txt…
+    Import done: Cookies YouTube byly importovány
+    No login cookies: Tento soubor neobsahuje žádnou přihlášenou relaci YouTube
+    Import failed: 'Import cookies se nezdařil: {message}'
+    Forget: Zapomenout
+    Forget description: Smaže importované cookies z tohoto zařízení
+    Dialog:
+      Title: Importovat cookies YouTube
+      Expired title: Cookies YouTube přestaly fungovat
+      Expired: YouTube už importované cookies nepřijímá, takže videa s věkovým omezením nelze přehrát. Exportujte nové a importujte je.
+      Age restricted title: Toto video má věkové omezení
+      Age restricted: YouTube ho přehraje jen přihlášenému účtu s ověřeným věkem. Importujte cookies takového účtu a video se zde přehraje — použijí se jen pro videa s věkovým omezením.
+      Private: Cookies MUSÍ pocházet ze SOUKROMÉHO okna. V běžném okně Firefox relaci YouTube neustále obnovuje a exportovaná kopie během několika minut přestane fungovat.
+      Step allow: 'Jednou: ve Firefoxu otevřete about:addons → YT-DLP Cookie Exporter a nastavte „Spouštět v anonymních oknech“ na Povolit — jinak doplněk exportuje cookies běžného okna.'
+      Step window: Otevřete nové soukromé okno (Ctrl+Shift+P), přihlaste se v něm na YouTube účtem s ověřeným věkem a otevřete libovolné video.
+      Step export: Klepněte na tlačítko YT-DLP Cookie Exporter a uložte cookies.txt.
+      Step close: Zavřete soukromé okno, ANIŽ byste se odhlásili — odhlášení zneplatní i exportovanou relaci.
+      Step import: Importujte tento cookies.txt zde.
+      Step import phone: Zkopírujte tento cookies.txt do telefonu a importujte ho zde.
+      Later: Později
+    Hint: Chcete-li ho sledovat zde, importujte v nastavení 白い熊 UI cookies účtu s ověřeným věkem.
+    Signed out: Toto video má věkové omezení a YouTube relaci ve vašich importovaných cookies odhlásil. Exportujte je znovu (ze soukromého okna) a importujte je v nastavení 白い熊 UI.
+    Refused: Toto video má věkové omezení a YouTube ho odmítl i účtu z vašich importovaných cookies — účet nejspíš nemá ověřený věk.
+    Failed: Toto video má věkové omezení a jeho načtení s vašimi importovanými cookies se nezdařilo. Podrobnosti najdete v protokolu.
+  Download:
+    Section: Stahování videí
+    Description: Tlačítko stažení na stránce videa uloží video jako soubor Matroska s vloženými kapitolami a vybranými titulky, takže přehrávače jako mpv mezi nimi umí přeskakovat. Stahuje nejlepší obraz a zvuk stejně jako přehrávač a zapisuje soubor průběžně, jak data přicházejí, takže velikost není omezena; záložní možností je stream se spojeným obrazem a zvukem.
+    Download directory: Adresář pro stahování
+    No download directory set: Adresář pro stahování není nastaven
+    Filename template: Šablona názvu souboru
+    Tokens: 'Zástupné symboly: %(title)s %(upload_date)s %(channel)s %(uploader)s %(id)s %(resolution)s %(ext)s'
+    Date format hint: '%(upload_date)s má tvar YYYY-MM-DD; pro jiný formát použijte %(upload_date>%Y%m%d)s.'
+    Preview: 'Náhled: {name}'
+    Max filename length: Největší délka názvu souboru
+    Bytes: 'Bajtů: {count}'
+    Downloading: Stahuje se…
+    Step subtitles: Načítají se titulky…
+    Step stream: Otevírá se stream…
+    Step stream receiving: Přijímá se stream
+    Step direct: Stream nic nedoručil — video se stahuje přímo…
+    Step direct receiving: Video se stahuje přímo
+    Step invidious: Stream nic nedoručil — video se stahuje přes Invidious…
+    Step invidious receiving: Video se stahuje přes Invidious
+    Invidious Off: YouTube video nedoručil. Přes Invidious se nestahovalo, protože volba „Při chybě přepnout na nepreferovaný backend“ je v Nastavení › Obecné vypnutá. Toto jedno video můžete stáhnout přes Invidious, aniž byste nastavení měnili.
+    Fetch Through Invidious: Stáhnout přes Invidious
+    Video Via Invidious: Video bylo staženo přes Invidious, ne přímo z YouTube.
+    Subtitles Via Invidious: 'Titulky stažené přes Invidious: {tracks}'
+    Muxing: Sestavuje se soubor Matroska…
+    Writing: Ukládá se…
+    Finished: Stahování dokončeno
+    Failed: Stahování se nezdařilo
+    Cancel: Zrušit
+    OK: OK
+    Bad Directory: Adresář pro stahování nelze použít — vyberte ho prosím znovu
+    No Format: Pro toto video není k dispozici žádný formát ke stažení
+    Download Failed: Stahování se nezdařilo — zkuste to později
+    Too Large: Toto video je příliš velké na stažení v jednom kuse
+    Write Failed: Soubor se nepodařilo zapsat do adresáře pro stahování
+    Options Title: Stáhnout video
+    Quality Heading: Kvalita
+    Quality Maximum: Nejvyšší ({height})
+    Audio Heading: Jazyk zvuku
+    Audio Original: '{name} (původní)'
+    Audio Spoken: '{name} (podle automaticky vytvořených titulků)'
+    Audio Unknown: Video neuvádí, jakým jazykem se v něm mluví.
+    Subtitles Heading: Titulky
+    Subtitles Body: Zaškrtněte titulky, které se mají vložit do souboru jako stopy SRT.
+    Subtitles None: Toto video nemá žádné titulky.
+    Directory Heading: Uložit do
+    Directory Change: Změnit…
+    Start: Stáhnout
+    Subtitles Missing: 'Nevloženo — nepodařilo se stáhnout: {tracks}'
+  Similar:
+    Section: Karta Podobné
+    Description: Co se karta Podobné naučila v profilu, který právě používáte. Blokování provedená při aktivním profilu „Všechny kanály“ platí pro všechny profily a spravují se tam.
+    Rank by agreement: Řadit podle shody
+    Rank by agreement description: Dává na první místa videa, ke kterým vedlo několik vašich vlastních videí, místo pouhého řazení od nejnovějších.
+    Minimum agreement: Nejmenší počet shodných videí
+    Minimum agreement description: Skryje návrhy, ke kterým vedlo méně vašich videí, než je tento počet. Při hodnotě 1 se zobrazí vše.
+    Blocked channels: Blokované kanály
+    Rejected videos: Odmítnutá videa
+    Learned words: Naučená slova
+    Suggestion sources: Zdroje návrhů
+    Seed blocked: už se nepoužívá pro návrhy
+    Seed demerits: 'Dosud odmítnuto: {count}'
+    Nothing yet: Zatím nic
+    And more: a další ({count})
+    Term weight: ×{count}
+    Remove: Odebrat
+    Reset: Vymazat vše, co se karta Podobné v tomto profilu naučila
+    Reset done: Karta Podobné zapomněla vše o tomto profilu
+    Reset confirm: Vymazat vše, co se karta Podobné v tomto profilu naučila — blokované kanály, odmítnutá videa, naučená slova a zdroje návrhů? Tuto akci nelze vrátit zpět.
+    Reset action: Ano, vymazat
+  Backup:
+    Categories:
+      settings: Nastavení aplikace
+      settings-general: Obecné (jazyk, oblast, backend, úvodní stránka)
+      settings-appearance: Vzhled a 白い熊 UI (motiv, barvy, písma, mřížka)
+      settings-player: Přehrávač (přehrávání, kvalita, titulky, hlasitost)
+      settings-subscriptions: Odběry a kanály novinek
+      settings-distraction: Rozptylování (skryté prvky)
+      settings-privacy: Soukromí, historie a rodičovská kontrola
+      settings-sponsorblock: SponsorBlock
+      settings-external: Externí přehrávač
+      settings-proxy: Proxy
+      settings-downloads: Snímky obrazovky a export ke studiu
+      profiles: Profily, odběry, videa s hvězdičkou a ladění karty Podobné
+      playlists: Playlisty
+      history: Historie zhlédnutých videí
+      search-history: Historie vyhledávání
+      transcripts: Přepisy a shrnutí
+    Export / Import: Export / import
+    Export / Import…: Export / import…
+    Panel description: Uloží zaškrtnuté části aplikace do jednoho souboru .zip v adresáři záloh, nebo obnoví zaškrtnuté části, které obsahuje vybraný soubor .zip. Části, které archiv neobsahuje, se přeskočí.
+    Backup directory: Adresář záloh
+    No backup directory set: Adresář záloh není nastaven
+    No backup in this directory yet: V tomto adresáři zatím není žádná záloha
+    Last backup: 'Poslední záloha: {when} — {name}'
+    Working: Pracuje se…
+    Select all: Vybrat vše
+    Cancel: Zrušit
+    Import: Importovat
+    Export: Exportovat
+    OK: OK
+    Later: Později
+    Restart now: Restartovat nyní
+    Export finished: Export dokončen
+    Export failed: Export se nezdařil
+    Import finished: Import dokončen
+    Import failed: Import se nezdařil
+    No categories selected: Nejsou vybrány žádné kategorie.
+    N categories: 'Kategorie: {count}'
+    Restart hint: Obnovená data se projeví po restartu aplikace.
+    Automation export: Export automatizací
+    Automation export description: Umožňuje úlohám sesterských aplikací spustit export této aplikace přes záměr (intent) chráněný tokenem.
+    Require token: Používat autorizační token?
+    Require token description: Vypnuto znamená, že automatizaci této aplikace smí ovládat kterákoli sesterská aplikace. Zapnuto znamená, že volající musí navíc předložit token níže. V obou případech datové rozhraní ověřuje identitu a podpis volajícího.
+    Automation token: Token automatizace
+    All files access needed: Automatizace je zapnutá, ale tato aplikace nemůže zapisovat mimo svůj adresář záloh — povolte přístup ke všem souborům, aby spuštění ze sesterské aplikace mohlo uložit zálohu do sdíleného adresáře.
+    Grant access: Povolit přístup
+    Regenerate: Vytvořit nový
+    Token copied: Token automatizace byl zkopírován do schránky
+    Token regenerated: Byl vytvořen nový token automatizace — aktualizujte všechny jeho vložené kopie
+  Filters:
+    Clear text: Vymazat text
+    Clear filters: Vypnout všechny filtry
+    Switch off: Vypnout „{filter}“
+    Nothing is on: Žádný filtr není zapnutý
+    Fold: Sbalit filtry
+    Unfold: Rozbalit filtry
+    All: Vše
+    Less: Méně
+    Help: 'Podržte štítek a přetáhněte ho: přeuspořádáte ho, nebo ho připnete nahoru do řádku.'
+    Clear: Vymazat
+    Open the UI page: Nastavení UI
+    Explain group: „{group}“ je skupina filtrů. Podržením a přetažením jejího nadpisu posunete celý řádek nahoru nebo dolů.
+    Explain all: „{filter}“ zobrazuje vše, bez filtru „{group}“. Zůstává prvním štítkem svého řádku.
+    Explain switch: '„{filter}“ ({group}): klepnutím zobrazíte jen to, co ho má, dalším klepnutím ho vypnete. Podržením a přetažením ho posunete v rámci jeho řádku, nebo ho přenesete nahoru do řádku a připnete ho tam.'
+    Explain choice: '„{filter}“ ({group}): klepnutím ho vyberete, klepnutím na vybraný se vrátíte k prvnímu štítku. Podržením a přetažením ho posunete v rámci jeho řádku, nebo ho přenesete nahoru do řádku a připnete ho tam.'
+  Maintenance:
+    Section: Údržba
+    Reset filter order: Obnovit pořadí filtrů
+    Reset filter order description: Vrátí filtry všech seznamů do původního pořadí a připne původní štítky. Co je zapnuté, zůstane beze změny.
+    Reset filter order confirm: Vrátit filtry všech seznamů do původního pořadí?
+    Reset section order: Obnovit pořadí sekcí
+    Reset section order description: Vrátí sekce této stránky do původního pořadí. Které jsou rozbalené, zůstane beze změny.
+    Reset section order confirm: Vrátit sekce této stránky do původního pořadí?
+    Reset all colours: Obnovit všechny barvy
+    Reset all colours description: Vrátí všechny barvy této stránky na výchozí. Písma, tvary a pořadí sekcí zůstanou beze změny.
+    Reset all colours confirm: Vrátit všechny barvy na výchozí?
+  Diag:
+    Section: Diagnostika
+    Description: Co aplikace zaznamenává sama o sobě, aby se dalo dodatečně zjistit, proč se něco pokazilo. Každý druh je vypnutý, dokud ho nezapnete; když je vypnutý, nic se nezapisuje. Každý druh má jeden soubor na den v adresáři diag tohoto zařízení.
+    Groups:
+      Playback: Přehrávání
+      Download: Stahování
+      Sync: Synchronizace zařízení
+      App: Aplikace
+      Recording: Záznam
+      Recorded: Zaznamenaná data
+    Kinds:
+      playback: Záznam přehrávání
+      playback description: Každý skok pozice přehrávání zpět, s tím, co ho způsobilo, se stavem vyrovnávací paměti a streamu; každý segment, který stream doručí, a každý, jehož čas nesedí; obnovení tokenu streamu, přesměrování a opětovná načtení přehrávače; zaseknutí dekodéru v telefonu.
+      download: Záznam stahování
+      download description: Každé stažení videa — stažené titulky, každý postupně vyzkoušený zdroj (stream přehrávače, pak přímé adresy), co doručil, proč to vzdal a kam se soubor uložil.
+      sync: Synchronizace zařízení
+      sync description: Každá synchronizace — co se načetlo z druhého zařízení, co se sloučilo, co se odeslalo a proč synchronizace selhala.
+      console: Konzole
+      console description: Každé varování a každá chyba, které aplikace vypíše, včetně těch, které za ni hlásí prohlížečový engine (odmítnutý požadavek, zablokovaný zdroj).
+    Mark: Označit
+    Mark description desktop: Zapíše do každého zaznamenávaného souboru číslovaný řádek se „značkou“, aby šlo okamžik, kdy se něco stalo, znovu najít. Totéž udělá Ctrl+Shift+M odkudkoli v aplikaci.
+    Mark description Android: Zapíše do každého zaznamenávaného souboru číslovaný řádek se „značkou“, aby šlo okamžik, kdy se něco stalo, znovu najít. Stejné tlačítko má i oznámení o záznamu.
+    Turn all off: Vypnout vše
+    Recording indicator: Zaznamenává se diagnostika
+    Marked: Značka č. {number}
+    Nothing recording: Nic se nezaznamenává
+    Stored: Uloženo
+    Nothing stored: Nic nezaznamenáno
+    Stored summary: 'Souborů: {files}, {size}, dnů: {days} ({from} – {to})'
+    Keep for days: Uchovávat
+    days unit: ' dní'
+    Keep everything: vše
+    Export: Exportovat
+    Export description: Zkopíruje všechny soubory do nového podadresáře s datem ve vámi vybraném adresáři.
+    Exported: Exportováno do {where}
+    Export failed: 'Export se nezdařil: {message}'
+    Share: Sdílet
+    Open directory: Otevřít adresář diag
+    Purge: Vymazat
+    Purge confirm: Trvale smazat soubory ({files}, {size})?
+    Delete forever: Trvale smazat
+    Purged: 'Smazané soubory: {files}'
+  Sync:
+    Section: Synchronizace zařízení
+    Description: Udržuje historii zhlédnutých videí, odběry všech profilů a videa s hvězdičkou stejné v tomto i druhém zařízení. Každé zařízení zveřejňuje jediný soubor popisující jeho vlastní stav; desktopová aplikace oba soubory přenáší přes ssh, kdykoli běží, takže video rozkoukané v telefonu pokračuje v počítači.
+    Enable: Synchronizovat s druhým zařízením
+    Enable description: Dokud tuto volbu nezapnete, nic se nečte, nezapisuje ani neodesílá.
+    Status: Stav
+    Never: Dosud nesynchronizováno
+    Up to date: Aktuální, {when}
+    Merged: 'Sloučené změny: {count}, {when}'
+    No peer: Není nastaven telefon — nic se neodesílá
+    No storage access: K adresáři synchronizace je potřeba přístup ke všem souborům
+    No directory: Adresář synchronizace není nastaven
+    Failed: 'Poslední synchronizace se nezdařila: {message}'
+    Label: Synchronizovat
+    Sync now: Synchronizovat nyní
+    Syncing: Synchronizuje se…
+    Toast up to date: Již ve shodě s druhým zařízením
+    Toast merged: 'Synchronizováno, sloučené změny: {count}'
+    Toast failed: Synchronizace se nezdařila — příčinu najdete v nastavení 白い熊 UI
+    Grant access: Povolit přístup
+    Sync directory: Adresář synchronizace v tomto telefonu
+    Sync directory description: Skutečná cesta, ne vybraný adresář, protože počítač se k němu musí dostat přes ssh. Stejnou cestu zadejte v počítači do pole „Adresář synchronizace v telefonu“.
+    Phone host: Telefon, jak ho dosáhne ssh
+    Phone host description: Hostitel z vašeho ~/.ssh/config, user{'@'}host nebo prostá adresa. Když pole zůstane prázdné, nic se nikam neodesílá. Klíče, aliasy a agenti jsou věcí ssh, ne této aplikace.
+    Phone port: Port ssh
+    Phone port description: 0 port neurčuje a nechá rozhodnout váš ~/.ssh/config. Nastavte ho, jen pokud ho chcete přepsat — known_hosts se řídí hostitelem a portem zároveň, takže port, který vaše konfigurace nepoužívá, způsobí, že již důvěryhodný telefon bude vypadat jako neznámý.
+    Ssh arguments: Další argumenty ssh
+    Ssh arguments description: 'Připojí se k příkazu tak, jak jsou, například: -i ~/.ssh/id_ed25519'
+    Phone directory: Adresář synchronizace v telefonu
+    Local directory: Adresář synchronizace v tomto počítači
+    Local directory default: Když pole zůstane prázdné, použije se vlastní datový adresář aplikace
+    On start: Synchronizovat při otevření aplikace
+    On start description: A kdykoli se vrátí do popředí.
+    After watch: Synchronizovat po zhlédnutí
+    After watch description: Několik sekund poté, co video opustíte, takže jeho pozice už je v druhém zařízení.
+  Tabs:
+    Section: Karty
+    Description: Klepnutím pravým tlačítkem na video v počítači nebo jeho podržením v telefonu ho otevřete ve vlastní kartě. Lišta karet se objeví, jakmile existuje druhá karta, a otevřené karty se vrátí při dalším otevření aplikace.
+    New tab position: Kde se otevře nová karta
+    New tab position description: Úplně vpravo se nic, co už je otevřené, neposune, takže karta, kterou čtete — i křížek, po kterém sáhnete — zůstanou přesně tam, kde byly.
+    At the far right: Úplně vpravo
+    Beside this one: Vedle aktuální karty
+    New tab: Nová karta
+    Close tab: Zavřít kartu
+    Scroll tabs left: Posunout karty doleva
+    Scroll tabs right: Posunout karty doprava
+    Always show: Vždy zobrazovat lištu karet
+    Always show description: Ponechá lištu viditelnou, i když je otevřená jen jedna karta.
+  Menu:
+    Open in a new tab: Otevřít v nové kartě
+    Open in a new window: Otevřít v novém okně
+    Save thumbnail as: Uložit náhled jako…
+    Copy thumbnail address: Kopírovat adresu náhledu
+    Thumbnail address copied: Adresa náhledu byla zkopírována do schránky
+    Thumbnail save failed: Náhled se nepodařilo uložit
+  Feed filter:
+    New filter: Nový filtr
+    Edit filter: Upravit filtr
+    Legend: 'Klepnutím na profil přepínáte jeho stav: + ho zobrazí, − ho skryje, číslo ponechá jen tolik nejnovějších videí z každého kanálu. Když nikde není +, základem je aktivní profil.'
+    Pill hint: Klepnutím filtr zobrazíte — podržením ho přesunete nebo puštěním smažete, dalším držením (nebo pravým tlačítkem) ho upravíte
+    Hide upcoming: Skrýt nadcházející
+    Upcoming hint: Vynechat videa a přenosy, které ještě neměly premiéru
+    Filter name: Název filtru
+    Create: Vytvořit
+    Save: Uložit
+    Cancel: Zrušit
+    Deleted: „{name}“ smazán — klepnutím vrátíte zpět
+    Cycle state: 'Přepínání: neutrální, zobrazit, skrýt, omezit'
+    Max per channel: Počet nejnovějších videí ponechaných z každého kanálu
+    Channels in view: 'Zobrazené kanály: {count}'
+    Clear: Vymazat
+  Subscriptions:
+    Section: Odběry
+    Description: Samotný filtr odběrů se skrývá pod trychtýřem vedle bubliny profilu; zde se nastavuje, jak se jmenuje profil, který filtruje.
+    All Channels label: Popisek „Všechny kanály“
+    All Channels label description: Jak se v bublině a v seznamech profilů jmenuje profil se všemi odběry. Když pole zůstane prázdné, použije se přeložený název.
+  Player:
+    Decoder recovery: Dekodér tohoto zařízení video nedokázal přehrát — přepnuto na {codec}
+  Music:
+    Type: YouTube Music
+    Heading: YouTube Music
+    All: Vše
+    Top result: Nejlepší výsledek
+    No Results: Na YouTube Music nebylo nic nalezeno
+    Categories:
+      Songs: Skladby
+      Videos: Videa
+      Albums: Alba
+      Artists: Interpreti
+      Profiles: Profily
+      Playlists: Playlisty
+      Community playlists: Komunitní playlisty
+      Featured playlists: Doporučené playlisty
+      Podcasts: Podcasty
+      Episodes: Epizody
 shortcutLabelSeparator: ｜
 Compact side navigation: Kompaktní boční navigace
 Expand side navigation: Rozbalit boční navigaci

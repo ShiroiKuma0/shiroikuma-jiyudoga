@@ -10,6 +10,76 @@
   grid-template: 'video' auto 'info' auto 'sidebar' auto / auto;
 }
 
+// 白い熊 自由動画 (2026-12-27): the page itself does not scroll — the video keeps its place,
+// what is under it scrolls in its own view, and so do the transcript and Up Next beside it
+@mixin skui-own-views {
+  overflow: hidden;
+  grid-template-rows: auto minmax(0, 1fr) 0;
+
+  // the video takes at most three fifths of the height until its bar is dragged, so that
+  // what is under it keeps a view of its own on a short window
+  --skui-video-cap: calc(0.6 * (100dvb - var(--skui-watch-top, 96px) - var(--skui-watch-bottom, 36px)));
+
+  .videoArea .videoPlayer {
+    max-inline-size: calc(var(--skui-video-height, var(--skui-video-cap)) * 1.78);
+  }
+
+  .infoArea,
+  .sidebarArea {
+    align-self: stretch;
+    min-block-size: 0;
+  }
+
+  .infoArea {
+    overflow-block: auto;
+    overscroll-behavior: contain;
+  }
+
+  .sidebarArea {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-inline-start: 6px;
+    box-sizing: border-box;
+  }
+
+  .sidebarArea > * {
+    flex: none;
+  }
+
+  .skuiWatchSideFold {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    margin-block: 0 4px;
+  }
+
+  .skuiWatchSideFold :deep(.skuiWatchFoldBody) {
+    flex: 1 1 0;
+    min-block-size: 0;
+    overflow-block: auto;
+    overscroll-behavior: contain;
+  }
+
+  .skuiTranscriptSideFold.skuiWatchFoldOpen {
+    flex: 1 1 0;
+  }
+
+  .skuiUpNextSplitter {
+    display: block;
+  }
+
+  .skuiUpNextFold.skuiWatchFoldOpen {
+    block-size: var(--skui-upnext-height, 35%);
+  }
+
+  // with the transcript folded (or not offered), Up Next takes the column
+  .sidebarArea:not(:has(.skuiTranscriptSideFold.skuiWatchFoldOpen)) .skuiUpNextFold.skuiWatchFoldOpen {
+    flex: 1 1 0;
+    block-size: auto;
+  }
+}
+
 .ageRestricted {
   @include single-column-template;
 
@@ -71,6 +141,11 @@
 
   .videoArea {
     grid-area: video;
+    // the video stays at the top of the page's own view while the rest scrolls below it
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 4;
+    background-color: var(--bg-color);
 
     .videoAreaMargin {
       margin-block: 0 16px;
@@ -149,6 +224,7 @@
 
   .sidebarArea {
     grid-area: sidebar;
+    position: relative;
 
     @media only screen and (width >= 1051px) {
       min-inline-size: 380px;
@@ -197,6 +273,142 @@
     }
   }
 
+  // 白い熊 自由動画: the side column's two folds — Transcript, then Up Next
+  .skuiWatchSideFold {
+    background-color: var(--card-bg-color);
+    border-radius: 5px;
+    margin-block: 0 16px;
+    margin-inline: 0;
+
+    @media only screen and (width >= 1051px) {
+      margin-inline: 8px;
+    }
+  }
+
+  // the fold's heading already says "Up Next"
+  .skuiUpNextFold :deep(.VideoRecommendationsTopBar) {
+    display: none;
+  }
+
+  .skuiUpNextFold .watchVideoRecommendations {
+    margin: 0;
+  }
+
+  // the side column's drag handle: a thin bar along its inner edge, shown only where
+  // the page has two columns
+  .skuiSideHandle {
+    display: none;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 10px;
+    cursor: col-resize;
+    touch-action: none;
+    z-index: 3;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 1px;
+      inline-size: 2px;
+      background-color: var(--skui-divider, var(--primary-color));
+      opacity: 0.35;
+    }
+
+    &:hover::after {
+      opacity: 1;
+    }
+  }
+
+  // ---- the video stays, the rest scrolls (白い熊, 2026-12-27) ----
+  // The page fills the window below the top bar and scrolls inside itself; the video sticks
+  // at its top, so only what is below it moves.
+  block-size: calc(100dvb - var(--skui-watch-top, 96px) - var(--skui-watch-bottom, 36px));
+  overflow-block: auto;
+  overscroll-behavior: contain;
+
+  &.skuiVideoSized .videoArea .videoPlayer {
+    max-inline-size: calc(var(--skui-video-height) * 1.78);
+  }
+
+  // the bars that resize: a thin line across with a thicker grip in its middle (Jami's)
+  .skuiVideoSplitter,
+  .skuiUpNextSplitter {
+    position: relative;
+    block-size: 14px;
+    cursor: row-resize;
+    touch-action: none;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 6px;
+      block-size: 1.25px;
+      background-color: var(--skui-divider, var(--primary-color));
+      opacity: 0.5;
+    }
+
+    .skuiSplitterGrip {
+      position: absolute;
+      inset-block-start: 4px;
+      inset-inline-start: calc(50% - 36px);
+      inline-size: 72px;
+      block-size: 6px;
+      border-radius: 3px;
+      background-color: var(--primary-color);
+      opacity: 0.6;
+    }
+
+    &:hover .skuiSplitterGrip {
+      opacity: 1;
+    }
+  }
+
+  .skuiVideoSplitter {
+    margin-block: -12px 4px;
+  }
+
+  .skuiUpNextSplitter {
+    display: none;
+  }
+
+  .skuiDetailsFold {
+    background-color: var(--card-bg-color);
+    border-radius: 5px;
+  }
+
+  @media only screen and (width >= 1351px) {
+    &:not(.useTheatreMode, .noSidebar, .isLoading) {
+      @include skui-own-views;
+
+      .skuiSideHandle {
+        display: block;
+      }
+    }
+  }
+
+  // theatre: the video spans the width, and under it the two columns have their own views
+  @media only screen and (width >= 1051px) and (width <= 1350px) {
+    &:not(.noSidebar, .isLoading) {
+      @include skui-own-views;
+    }
+  }
+
+  @media only screen and (width >= 1051px) {
+    &.useTheatreMode:not(.noSidebar, .isLoading) {
+      @include skui-own-views;
+    }
+  }
+
+  @media only screen and (width >= 1351px) {
+    // a dragged width: the video takes whatever the column leaves
+    &.skuiSideSized:not(.useTheatreMode, .noSidebar, .isLoading) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--skui-side-width);
+    }
+  }
+
   @media only screen and (width <= 1350px) {
     @include theatre-mode-template;
   }
@@ -217,4 +429,15 @@
       scroll-margin-block-start: 76px;
     }
   }
+}
+
+// while a handle is dragged, nothing gets selected on the way
+:global(body.skuiSideResizing) {
+  cursor: col-resize;
+  user-select: none;
+}
+
+:global(body.skuiRowResizing) {
+  cursor: row-resize;
+  user-select: none;
 }
