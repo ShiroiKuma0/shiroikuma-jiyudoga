@@ -13,6 +13,25 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## 0.26.1.1+2026-12-20.13-51.gb46e26f1+2026-11-15.13-31.gdb559aa7+004 — 2026-12-27
+
+Built on FreeTube `b46e26f1` (2026-12-20) + FreeTubeAndroid `db559aa7` (2026-11-15), the same base as `+000`; builds `+001` – `+003` were not released (Android version code 26001041). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
+
+### 白い熊 自由動画
+
+- **Transcripts and summaries by Claude.** The watch page’s side column has a “Transcript” fold above “Up Next”. On request (“Make transcript”) the video’s caption track is sent to Claude with your own Anthropic API key, and comes back as an article in the video’s own language: punctuation and capitals, obvious mishearings corrected, filler dropped, paragraphs and section headings (following the chapters where the video has them), and a summary of 3–8 points on top. Every sentence is a link that plays the video from the exact word where it is spoken; the sentence being spoken is underlined as the video plays. Long videos go in parts. Requests in flight survive leaving the video; Cancel and “Make again” are there.
+- **Translate** — a second request translates the article and the summary into English, or into Czech when the app is in Czech; the sentences keep their times. Original and translation switch with two pills.
+- **Saved, synced, backed up.** A transcript is stored once (new datastore `transcripts`) and never requested again; it travels with the device sync between the phone and the PC and is a category of Export/Import (“Transcripts & summaries”).
+- **With a download.** The download options dialog has a tick, off every time, that writes `<video name>.md` beside the video — summary, article with `youtu.be/…?t=` links, translations — making the transcript first if needed; a failure there is a line in the done dialog, never a failed download.
+- **Set like a book.** Single-spaced and indented paragraphs. 白い熊 UI › Transcripts: the API key (in the backup), the model (Claude Opus 5.5 by default; Sonnet 5.5, Haiku 5.5), text size (12–40 px), line spacing (60–180 %, 90 % by default) with a live sample of both, and a switch for a ▶ time pill before every paragraph (off by default). A two-finger pinch on the phone, or Ctrl+wheel on the desktop, over a transcript sets its text size. On the phone the WebView’s font boosting no longer enlarges the text and spreads its lines apart.
+- **The video stays in place.** The watch page fills the window and the window no longer scrolls. Where the page has two columns, and in the theatre layout, the info, description and comments scroll in their own view under the video, and the transcript and Up Next scroll in theirs beside it; the video takes at most three fifths of the height. Narrower, the page scrolls under a video that stays at the top.
+- **Bars to drag.** A bar under the video sets its size (double-click: the original size); a bar between the transcript and Up Next shows more or less of Up Next (dragged down to its heading, Up Next folds away); on the desktop a handle on the side column’s inner edge sets its width. Description and comments are one fold, “Description and comments”.
+- **The side nav’s divider.** Drag it to set the nav’s width; a click on its thicker middle, or a drag almost to the edge, hides the nav entirely — no line left beside the video — and ☰ brings it back, minimized.
+- **The 白い熊 UI page opens in a new tab**, in front, from every way in: the transcript’s settings button, the filters’ help, a long press on ☰ or on Settings.
+- **Full Czech translation** of the whole app: our own strings and upstream’s gaps (`static/locales/cs.yaml`), the Android layer (`static/locales-android/cs.yaml`) and the native strings (`values-cs/strings.xml`).
+
+---
+
 ## 0.26.1.1+2026-12-20.13-51.gb46e26f1+2026-11-15.13-31.gdb559aa7+000 — 2026-12-20
 
 Built on FreeTube `b46e26f1` (2026-12-20) + FreeTubeAndroid `db559aa7` (2026-11-15). `FORK_VERSION` stays `0.26.1.1`; the FreeTube pin moved, so the counter restarts at `+000` (Android version code 26001037). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).

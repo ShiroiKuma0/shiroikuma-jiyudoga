@@ -9,7 +9,7 @@
 白い熊's fork of [FreeTube](https://github.com/FreeTubeApp/FreeTube) (AGPL-3.0) with the
 Android layer of [FreeTubeAndroid](https://github.com/MarmadileManteater/FreeTubeAndroid)
 grafted on and maintained against the current FreeTube development tip, plus **major
-additions**: a one-tap **language-study export** (subtitled mkv into
+additions**: **videos to read** — a transcript turned by Claude into an article with a summary, every sentence playing from where it is spoken — a one-tap **language-study export** (subtitled mkv into
 [shiroikuma-jisho](https://github.com/ShiroiKuma0/shiroikumanojisho) /
 [shiroikuma-yosuga](https://github.com/ShiroiKuma0/shiroikuma-yosuga)), a **video download**
 button that streams chapter-preserving mkv files with your pick of embedded subtitles straight
@@ -28,14 +28,29 @@ trigger unattended.
 Every release builds **all three** artifacts, always at the same version:
 
 - **GNU/Linux amd64 `.deb`** (Electron; installable on Tuxedo OS / Ubuntu / Debian)
-- **Windows x64 `.zip`** (the same Electron app, cross-built; extract the folder and run
+- **Windows x64 `.zip`** (the same Electron app, cross-built; extract the directory and run
   `shiroikuma-jiyudoga.exe` — no installer, and the profile lives in `%APPDATA%`)
 - **Android arm64-v8a APK** (native Kotlin WebView wrapper; installs side-by-side with any
   other client as package `shiroikuma.jiyudoga`)
 
-**📥 Latest release: [`0.26.1.1+2026-12-20.13-51.gb46e26f1+2026-11-15.13-31.gdb559aa7+000`](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases) · [changelog »](CHANGELOG-shiroikuma.md)
+**📥 Latest release: [`0.26.1.1+2026-12-20.13-51.gb46e26f1+2026-11-15.13-31.gdb559aa7+004`](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases) · [changelog »](CHANGELOG-shiroikuma.md)
 
 </div>
+
+---
+
+## 📖 Read the video — transcripts and summaries by Claude
+
+A thirteen-minute video often carries a message you could read in two. “Make transcript” sends
+the captions to Claude, with your own Anthropic API key, and gets back an **article**: proper
+punctuation, paragraphs, section headings, a **summary** on top — in the video’s own language,
+with one tap to translate it into English (or Czech). **Every sentence is a link** that plays the
+video from the word where it is spoken, so you can skim, and watch only what earns it.
+
+The article is set like a book — single-spaced, indented paragraphs, text size and line spacing
+yours to set (pinch it on the phone) — and the video keeps its place beside or above it while
+the text scrolls in its own view. A transcript is made once, kept, synced to your other device,
+part of the backup, and can be saved as Markdown beside a download.
 
 ---
 
