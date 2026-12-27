@@ -1325,7 +1325,7 @@ SKUI:
   Title: 白い熊 自由動画 UI
   Watch:
     Description and comments: 'Description and comments'
-    Video handle: 'Drag to make the video smaller or larger; double-click for its original size.'
+    Video handle: 'Drag up to push the top bar away and then make the video smaller, down to bring the top bar back and make the video larger; double-click for the original size.'
     Up Next handle: 'Drag up to show more of Up Next, down to give the transcript the room.'
     Nav handle: 'Drag to resize; a click on the thick middle hides the bar — ☰ brings it back.'
   Transcript:

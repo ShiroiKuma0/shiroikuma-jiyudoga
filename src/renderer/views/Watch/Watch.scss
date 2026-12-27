@@ -216,15 +216,21 @@
     margin-inline: 0;
   }
 
+  // the page has no inline margins (the video spans the window, 白い熊 2026-12-27); what is
+  // written keeps its distance from the edges itself
   .infoArea {
     grid-area: info;
     position: relative;
     z-index: 2;
+    padding-inline: 10px;
+    box-sizing: border-box;
   }
 
   .sidebarArea {
     grid-area: sidebar;
     position: relative;
+    padding-inline: 10px;
+    box-sizing: border-box;
 
     @media only screen and (width >= 1051px) {
       min-inline-size: 380px;
@@ -319,6 +325,22 @@
     &:hover::after {
       opacity: 1;
     }
+
+    // the thicker middle, as on the other bars
+    .skuiSideGrip {
+      position: absolute;
+      inset-block-start: calc(50% - 36px);
+      inset-inline-start: -1px;
+      inline-size: 6px;
+      block-size: 72px;
+      border-radius: 3px;
+      background-color: var(--primary-color);
+      opacity: 0.6;
+    }
+
+    &:hover .skuiSideGrip {
+      opacity: 1;
+    }
   }
 
   // ---- the video stays, the rest scrolls (白い熊, 2026-12-27) ----
@@ -328,8 +350,27 @@
   overflow-block: auto;
   overscroll-behavior: contain;
 
+  // a dragged size: the player box takes the height asked for, and where the column is too
+  // narrow for a picture that tall it is letterboxed in black — so the bar can go all the way
+  // down, leaving the page under the video to the transcript
   &.skuiVideoSized .videoArea .videoPlayer {
     max-inline-size: calc(var(--skui-video-height) * 1.78);
+    block-size: var(--skui-video-height);
+
+    > .ftVideoPlayer:not(.fullWindow) {
+      block-size: 100%;
+      aspect-ratio: auto;
+    }
+
+    :deep(.ftVideoPlayer:not(.fullWindow) video.player) {
+      block-size: 100%;
+      object-fit: contain;
+    }
+
+    .videoThumbnail {
+      block-size: 100%;
+      object-fit: contain;
+    }
   }
 
   // the bars that resize: a thin line across with a thicker grip in its middle (Jami's)
@@ -428,6 +469,51 @@
     .infoArea {
       scroll-margin-block-start: 76px;
     }
+  }
+}
+
+// the watch page takes the full width of the window: no inline margins around it, nor around
+// the area that holds it, so that the video runs from edge to edge
+.videoLayout.videoLayout {
+  margin-inline: 0;
+}
+
+// where the whole page scrolls under the video, its scroll bar would take a strip off the
+// video's right edge: it scrolls without one
+.videoLayout::-webkit-scrollbar {
+  display: none;
+}
+
+:global(.flexBox.routerView:has(> .videoLayout)) {
+  margin-inline: 0;
+}
+
+// the top bar pushed off the screen by the bar under the video: the whole app moves up, and the
+// side nav grows by as much, so that nothing is left uncovered at the bottom
+:global(body.skuiTopHiding .app) {
+  margin-block-start: calc(-1 * var(--skui-top-hidden, 0px));
+}
+
+:global(body.skuiTopHiding .app .sideNav) {
+  padding-block-end: var(--skui-top-hidden, 0);
+}
+
+// the top bar, the tab strip and the side nav stick to the top of the window, which would hold
+// them in place; while pushed away they move with the page
+@media only screen and (width >= 681px) {
+  :global(body.skuiTopHiding .app .topNav),
+  :global(body.skuiTopHiding .app .skuiTabStrip),
+  :global(body.skuiTopHiding .app .sideNav) {
+    position: relative;
+    inset-block-start: 0;
+  }
+}
+
+// below 681 px the top bar and the tab strip are fixed, so they move by themselves
+@media only screen and (width <= 680px) {
+  :global(body.skuiTopHiding .app .topNav),
+  :global(body.skuiTopHiding .app .skuiTabStrip) {
+    transform: translateY(calc(-1 * var(--skui-top-hidden, 0px)));
   }
 }
 

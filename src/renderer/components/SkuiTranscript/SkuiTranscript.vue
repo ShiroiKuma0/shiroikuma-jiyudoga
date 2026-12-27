@@ -349,6 +349,15 @@ const activeKey = computed(() => {
 
 <style scoped>
 /* set like a book (白い熊, 2026-12-27): single-spaced, paragraphs indented, no gaps */
+
+/* the line spacing is the article's; notes, actions and the footer keep their own */
+.skuiTranscriptNote,
+.skuiTranscriptActions,
+.skuiTranscriptBusy,
+.skuiTranscriptFooter {
+  line-height: 1.3;
+}
+
 .skuiTranscript {
   font-size: var(--skui-transcript-size, 20px);
   line-height: var(--skui-transcript-leading, 0.9);

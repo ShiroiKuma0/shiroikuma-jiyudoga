@@ -1229,7 +1229,7 @@ SKUI:
   Title: 白い熊 自由動画 UI
   Watch:
     Description and comments: 'Popis a komentáře'
-    Video handle: 'Tažením video zmenšíte nebo zvětšíte; dvojklik vrátí původní velikost.'
+    Video handle: 'Tažením nahoru odsunete horní lištu z obrazovky a pak video zmenšíte, tažením dolů lištu vrátíte a video zvětšíte; dvojklik vrátí původní velikost.'
     Up Next handle: 'Tažením nahoru zobrazíte víc z nabídky Další, dolů dáte místo přepisu.'
     Nav handle: 'Tažením změníte šířku; klepnutí na silnější střed lištu skryje – ☰ ji vrátí.'
   Transcript:

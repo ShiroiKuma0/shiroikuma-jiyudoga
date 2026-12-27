@@ -179,6 +179,10 @@ export default defineComponent({
       // where the page starts below the top bar and the tab strip: it fills the rest of the
       // window and scrolls inside itself, so the video can stay in place
       watchTop: 96,
+      watchBaseTop: 96,
+      // how far the top bar is pushed off the screen while the bar under the video is dragged
+      topHiddenDrag: null,
+      appliedTopHidden: 0,
       watchBottom: 36,
       // the download dialog's transcript tick: 'saved' | 'make' | 'no-key' | 'none'
       downloadTranscriptState: 'none',
@@ -268,6 +272,12 @@ export default defineComponent({
   computed: {
     transcriptOpen: function () {
       return this.$store.getters.getSkuiWatchTranscriptOpen
+    },
+
+    /** px the top bar is pushed off the screen */
+    topHidden: function () {
+      if (this.topHiddenDrag !== null) { return this.topHiddenDrag }
+      return this.$store.getters.getSkuiWatchTopHidden === true ? this.watchBaseTop : 0
     },
 
     videoHeight: function () {
@@ -467,6 +477,11 @@ export default defineComponent({
     isLoading() {
       this.$nextTick(this.measureWatchTop)
     },
+
+    topHidden: {
+      handler: 'applyTopHidden',
+      immediate: true
+    },
     userPlaylistsReady() {
       this.onMountedDependOnLocalStateLoading()
     },
@@ -495,6 +510,9 @@ export default defineComponent({
     this.onMountedDependOnLocalStateLoading()
   },
   beforeUnmount() {
+    // the top bar belongs to every other page
+    document.body.classList.remove('skuiTopHiding')
+    document.body.style.removeProperty('--skui-top-hidden')
     window.removeEventListener('resize', this.measureWatchTop)
     if (process.env.IS_ANDROID) {
       window.removeEventListener('media-next', this.mediaNext)
@@ -734,9 +752,19 @@ export default defineComponent({
       if (!layout) { return }
       const rect = layout.getBoundingClientRect()
       const top = Math.round(rect.top + window.scrollY)
-      // what the page's margins leave below it, so that the window itself never scrolls
-      const bottom = Math.max(0, Math.round(document.documentElement.scrollHeight - (rect.bottom + window.scrollY)))
-      if (top > 0 && top !== this.watchTop) {
+      // where the page would begin with the top bar in place: the most it can be pushed away
+      this.watchBaseTop = top + this.appliedTopHidden
+      // what the margins of the page and of what holds it leave below it, so that the window
+      // itself never scrolls — summed from the styles, since the window's own height is no
+      // measure once the top bar is pushed away
+      let bottom = 0
+      for (let element = layout; element && element !== document.body; element = element.parentElement) {
+        const style = getComputedStyle(element)
+        bottom += parseFloat(style.marginBlockEnd) || 0
+        if (element !== layout) { bottom += parseFloat(style.paddingBlockEnd) || 0 }
+      }
+      bottom = Math.max(0, Math.round(bottom))
+      if (top >= 0 && top !== this.watchTop) {
         this.watchTop = top
       }
       if (bottom !== this.watchBottom) {
@@ -768,15 +796,39 @@ export default defineComponent({
     },
 
     /** the bar under the video: up for a smaller video, down for a larger one */
+    /**
+     * The bar under the video. Up, it first pushes the top bar off the screen until the video
+     * touches the top, and only then makes the video smaller; down, it first brings the top bar
+     * back, and then makes the video larger — all the way to the bottom of the page.
+     */
     startVideoResize: function (event) {
       const player = this.$refs.videoLayout?.querySelector('.videoPlayer')
       if (!player) { return }
       const startHeight = player.getBoundingClientRect().height
-      const maxHeight = Math.round(window.innerHeight * 0.9)
+      const startHidden = this.topHidden
+      const maxHidden = this.watchBaseTop
+      // all the way down: the page's own view less the bar and its margins
+      const maxHeight = Math.round(this.$refs.videoLayout.getBoundingClientRect().height + startHidden - 24)
+      let heightMoved = false
 
       this.trackVerticalDrag(event, (dy) => {
-        this.videoHeightDrag = Math.round(Math.min(maxHeight, Math.max(90, startHeight + dy)))
+        const hidden = dy < 0
+          ? Math.min(maxHidden, startHidden - dy)
+          : Math.max(0, startHidden - dy)
+        // what the top bar did not take goes to the video
+        const rest = dy + (hidden - startHidden)
+        this.topHiddenDrag = hidden
+        if (rest !== 0 || heightMoved) {
+          heightMoved = true
+          this.videoHeightDrag = Math.round(Math.min(maxHeight, Math.max(90, startHeight + rest)))
+        }
       }, () => {
+        if (this.topHiddenDrag !== null) {
+          // the top bar is either there or gone: it snaps to the nearer
+          const hide = this.topHiddenDrag > maxHidden / 2
+          this.topHiddenDrag = null
+          this.$store.dispatch('updateSkuiWatchTopHidden', hide)
+        }
         if (this.videoHeightDrag !== null) {
           this.updateSkuiWatchVideoHeight(this.videoHeightDrag)
           this.videoHeightDrag = null
@@ -787,6 +839,22 @@ export default defineComponent({
     resetVideoHeight: function () {
       this.videoHeightDrag = null
       this.updateSkuiWatchVideoHeight(0)
+      this.$store.dispatch('updateSkuiWatchTopHidden', false)
+    },
+
+    /** the top bar pushed off the screen by `topHidden` px — the whole app moves up with it */
+    applyTopHidden: function () {
+      const hidden = Math.max(0, Math.round(this.topHidden))
+      const body = document.body
+      if (hidden > 0) {
+        body.classList.add('skuiTopHiding')
+        body.style.setProperty('--skui-top-hidden', `${hidden}px`)
+      } else {
+        body.classList.remove('skuiTopHiding')
+        body.style.removeProperty('--skui-top-hidden')
+      }
+      this.appliedTopHidden = hidden
+      this.$nextTick(this.measureWatchTop)
     },
 
     /** the bar between the transcript and Up Next: up shows more of Up Next */

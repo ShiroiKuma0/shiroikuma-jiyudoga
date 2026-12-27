@@ -275,7 +275,9 @@
         :title="t('SKUI.Transcript.Resize handle')"
         @pointerdown="startSideResize"
         @dblclick="resetSideWidth"
-      />
+      >
+        <span class="skuiSideGrip" />
+      </div>
       <watch-video-live-chat
         v-if="!isLoading && !thumbnailOnly && !hideLiveChat && (isLive || isUpcoming)"
         :live-chat="liveChat"

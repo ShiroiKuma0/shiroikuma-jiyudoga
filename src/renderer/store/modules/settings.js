@@ -409,6 +409,9 @@ const state = {
   // height of Up Next's view below the transcript (0 = a third of the column)
   skuiWatchVideoHeight: 0,
   skuiWatchDetailsOpen: true,
+  // the bar under the video, dragged up past the top bar, pushes the top bar off the screen so
+  // that the video reaches the top (白い熊, 2026-12-27); dragged down, it comes back first
+  skuiWatchTopHidden: false,
   skuiWatchUpNextHeight: 0,
   // the side nav's divider (Jami's): its width in px when dragged (0 = upstream's), and
   // whether it is hidden altogether — the ☰ button brings it back, minimized
