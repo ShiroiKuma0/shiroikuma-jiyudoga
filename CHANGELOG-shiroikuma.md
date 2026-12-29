@@ -15,6 +15,13 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ## Unreleased
 
+### Upstream FreeTube a4dd4ab9..bf262cad3
+
+The base moves from FreeTube `a4dd4ab9` to `bf262cad3` (2026-12-29): 5 commits, all translations from Weblate. FreeTube’s version is still `0.26.1`. FreeTubeAndroid did not move (`db559aa7`).
+
+- **“Video Moved” message, French, German, Hungarian and Azerbaijani:** the message shown when a video is moved within a playlist now has a translation in each of these languages.
+- **Slovak:** one language name is now translated into Slovak instead of left in English.
+
 ## 0.26.1.1+2026-12-29.14-51.ga4dd4ab9+2026-11-15.13-31.gdb559aa7+003 — 2026-12-29
 
 Built on FreeTube `a4dd4ab9` (2026-12-29) + FreeTubeAndroid `db559aa7` (2026-11-15). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run). Builds `+000` to `+002` of this base were not released.
