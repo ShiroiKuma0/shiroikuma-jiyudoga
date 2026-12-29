@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import io.freetubeapp.freetube.activities.FreeTubeActivity
 import io.freetubeapp.freetube.databinding.ActivityMainBinding
+import io.freetubeapp.freetube.automation.ScreenState
 import io.freetubeapp.freetube.diag.Diag
 import io.freetubeapp.freetube.helpers.isDarkMode
 import io.freetubeapp.freetube.helpers.toYtUrl
@@ -25,6 +26,8 @@ class MainActivity: FreeTubeActivity() {
     // before the WebView, so its console is recorded from the first line when that switch is on
     Diag.init(this)
     webView = FreeTubeWebView(this)
+    // the screenshot hand-off reads what is on the screen from this page, and only from it
+    ScreenState.attach(webView)
     // the notification's Turn all off: let the settings page follow
     Diag.onChange = { runOnUiThread { webView.dispatchEvent("diag-changed") } }
 
@@ -114,6 +117,7 @@ class MainActivity: FreeTubeActivity() {
     // cancel media notification (if there is one)
     webView.jsInterface.cancelMediaNotification()
     // clean up the web view
+    ScreenState.attach(null)
     webView.destroy()
     // call `super`
     super.onDestroy()

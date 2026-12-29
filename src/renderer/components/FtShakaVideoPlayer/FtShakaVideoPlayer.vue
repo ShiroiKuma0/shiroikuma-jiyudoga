@@ -680,8 +680,11 @@ async function setupSponsorBlock() {
   // check if the component is already getting destroyed
   // which is possible because this function runs asynchronously
   if (!ui || !player) {
+    console.warn(`[sponsorblock] ${props.videoId}: ${segments.length} segment(s) fetched, but the player is gone; nothing drawn or skipped`)
     return
   }
+
+  console.warn(`[sponsorblock] ${props.videoId}: ${segments.length} segment(s) fetched, categories ${JSON.stringify(sponsorSkips.value.seekBar)}, autoSkip ${JSON.stringify([...sponsorSkips.value.autoSkip])}`)
 
   if (segments.length > 0) {
     sponsorBlockSegments = segments

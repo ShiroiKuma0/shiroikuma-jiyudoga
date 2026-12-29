@@ -66,6 +66,8 @@ class AutomationProvider : ContentProvider() {
       METHOD_DESCRIBE -> ok(describe(ctx))
       METHOD_EXPORT -> start(ctx, extras, importing = false)
       METHOD_IMPORT -> start(ctx, extras, importing = true)
+      // What is on the screen now, for the screenshot hand-off. Reads only; starts nothing.
+      METHOD_SCREEN_STATE -> ScreenState.ask()
       METHOD_CANCEL -> {
         val id = extras?.getString(KEY_JOB_ID)
         AutomationJobs.cancel(id)
@@ -162,6 +164,7 @@ class AutomationProvider : ContentProvider() {
     const val METHOD_EXPORT = "export"
     const val METHOD_IMPORT = "import"
     const val METHOD_CANCEL = "cancel"
+    const val METHOD_SCREEN_STATE = "screen_state"
 
     const val KEY_RESULT = "result"
     const val KEY_FD = "fd"

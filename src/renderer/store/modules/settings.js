@@ -256,7 +256,7 @@ const state = {
   sponsorBlockShowSkippedToast: true,
   sponsorBlockUrl: 'https://sponsor.ajay.app',
   sponsorBlockSponsor: {
-    color: 'Green',
+    color: 'Red',
     skip: 'autoSkip'
   },
   sponsorBlockSelfPromo: {

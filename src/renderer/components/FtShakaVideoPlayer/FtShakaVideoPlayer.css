@@ -156,19 +156,20 @@
   height: 100%;
 }
 
+/* fork: the sponsor band is solid and a little taller than the idle seek bar, so the whole segment reads at a glance */
 :deep(.sponsorBlockMarker) {
+  position: absolute;
   background-color: var(--primary-color);
-  mix-blend-mode: screen;
+  mix-blend-mode: normal;
+  opacity: 1;
+  top: -3px;
+  height: calc(100% + 6px);
 }
 
-:deep(.chapterMarker) {
-  width: 2px;
-  background-color: #000;
-}
-
-:deep(.sponsorBlockMarker),
 :deep(.chapterMarker) {
   position: absolute;
+  width: 2px;
+  background-color: #000;
   opacity: 0.6;
   height: 100%;
 }
