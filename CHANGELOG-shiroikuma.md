@@ -15,12 +15,31 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ## Unreleased
 
-### Upstream FreeTube a4dd4ab9..bf262cad3
+## 0.26.1.1+2026-12-29.21-52.gbf262cad+2026-11-15.13-31.gdb559aa7+000 — 2026-12-30
 
-The base moves from FreeTube `a4dd4ab9` to `bf262cad3` (2026-12-29): 5 commits, all translations from Weblate. FreeTube’s version is still `0.26.1`. FreeTubeAndroid did not move (`db559aa7`).
+Built on FreeTube `bf262cad3` (2026-12-29) + FreeTubeAndroid `db559aa7` (2026-11-15). This is the first release since `+007` (2026-12-27). The builds `+000` on `d84507cc` and `+003` on `a4dd4ab9` were not released; everything they contain is in this release. Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
 
-- **“Video Moved” message, French, German, Hungarian and Azerbaijani:** the message shown when a video is moved within a playlist now has a translation in each of these languages.
-- **Slovak:** one language name is now translated into Slovak instead of left in English.
+### 白い熊 自由動画
+
+- **Screenshot hand-off (Android):** the automation provider answers `screen_state`. While a video is on the screen it returns `kind` `video`, its title and channel, and a `https://youtu.be/<id>?t=<seconds>` link that opens it at that position. Nothing is started and nothing is changed.
+- **SponsorBlock sponsor segments on the seek bar:** red by default, solid and a little taller than the bar, so the whole segment reads at a glance.
+- **SponsorBlock diagnostics:** the player logs to the console how many segments it fetched for the video, and when it drops them because the player is gone. No change to skipping.
+
+### Upstream FreeTube b46e26f1..bf262cad3
+
+The base moves from FreeTube `b46e26f1` (2026-12-20) to `bf262cad3` (2026-12-29): 35 commits. FreeTubeAndroid did not move (`db559aa7`).
+
+- **Security-relevant libraries updated:** dompurify 3.5.2 (HTML sanitising of descriptions and comments), marked 18.4.4 (Markdown), js-yaml 5.6.1, vue 3.5.48, vue-i18n 11.5.3, vue-router 5.7.6; undici and brace-expansion for development only.
+- **Electron 45.7.0 → 45.8.2:** the desktop runtime takes its upstream fixes.
+- **Drag and drop to reorder videos in playlists** on the watch page, in custom sort order (#10133).
+- **Shorts in search results** show again (#10336).
+- **Long profile names** are cut with an ellipsis in the profile manager (#10183).
+- **Search from a new window** clears the old suggestions and fetches new ones for the text handed over (#10285).
+- **The subscribed mark** on the subscribe button is a check icon, not the ✓ character (#10316).
+- **Translations:** Malayalam added (not in our Settings language list, so it stays hidden there); Breton, Chinese (Simplified), Turkish, German, Basque, Polish, French, Hungarian, Azerbaijani and Slovak updates. New string “Video Moved” for playlist moves, translated into Japanese and Czech.
+- **Lint and CI tooling:** eslint, stylelint 18.3.0, related eslint plugins, globals, the Rust toolchain action. Nothing changes in the app.
+
+---
 
 ## 0.26.1.1+2026-12-29.14-51.ga4dd4ab9+2026-11-15.13-31.gdb559aa7+003 — 2026-12-29
 
