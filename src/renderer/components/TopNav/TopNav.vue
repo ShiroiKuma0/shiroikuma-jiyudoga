@@ -608,6 +608,7 @@ function goToSearch(queryText, { event }) {
     if (doCreateNewWindow) {
       // Query text copied to new window = can be removed from current window
       updateSearchInputText('')
+      clearLastSuggestionQuery()
     }
   })
 }
@@ -802,6 +803,7 @@ onMounted(() => {
     window.ftElectron.handleUpdateSearchInputText((searchQueryText) => {
       if (searchQueryText) {
         updateSearchInputText(searchQueryText)
+        getSearchSuggestionsDebounce(searchQueryText)
       }
     })
   }
