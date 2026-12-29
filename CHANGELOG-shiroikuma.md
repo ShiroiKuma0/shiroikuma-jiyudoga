@@ -15,6 +15,16 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ## Unreleased
 
+## 0.26.1.1+2026-12-29.14-51.ga4dd4ab9+2026-11-15.13-31.gdb559aa7+003 — 2026-12-29
+
+Built on FreeTube `a4dd4ab9` (2026-12-29) + FreeTubeAndroid `db559aa7` (2026-11-15). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run). Builds `+000` to `+002` of this base were not released.
+
+### 白い熊 自由動画
+
+- **Screenshot hand-off (Android):** the automation provider answers `screen_state`. While a video is on the screen it returns `kind` `video`, its title and channel, and a `https://youtu.be/<id>?t=<seconds>` link that opens it at that position. Nothing is started and nothing is changed.
+- **SponsorBlock sponsor segments on the seek bar:** red by default, solid and a little taller than the bar, so the whole segment reads at a glance.
+- **SponsorBlock diagnostics:** the player logs to the console how many segments it fetched for the video, and when it drops them because the player is gone. No change to skipping.
+
 ### Upstream FreeTube d84507cc..a4dd4ab9
 
 The base moves from FreeTube `d84507cc` (2026-12-27) to `a4dd4ab9` (2026-12-29): 7 commits. FreeTubeAndroid did not move (`db559aa7`).
