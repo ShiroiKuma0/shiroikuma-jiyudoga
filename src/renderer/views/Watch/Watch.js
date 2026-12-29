@@ -128,6 +128,7 @@ export default defineComponent({
       startNextVideoInFullwindow: false,
       startNextVideoInPip: false,
       isLoading: true,
+      isPlaylistDragging: false,
       firstLoad: true,
       /*
        * Which load of this page is the live one.

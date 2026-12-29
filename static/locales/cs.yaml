@@ -192,6 +192,7 @@ User Playlists:
   This playlist currently has no videos.: V tomto playlistu momentálně nejsou žádná videa.
   Add to Playlist: Přidat do playlistu
   Move Video Down: Posunout video dolů
+  Video Moved: 'Video {title} přesunuto na pozici {position} z {total}.'
   Playlist Name: Název playlistu
   Remove Watched Videos: Odstranit zhlédnutá videa
   Move Video Up: Posunout video nahoru

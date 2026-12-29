@@ -13,6 +13,36 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## Unreleased
+
+### Upstream FreeTube d84507cc..a4dd4ab9
+
+The base moves from FreeTube `d84507cc` (2026-12-27) to `a4dd4ab9` (2026-12-29): 7 commits. FreeTubeAndroid did not move (`db559aa7`).
+
+- **Drag and drop to reorder videos in playlists** on the watch page, in custom sort order (#10133). Our playlist view is merged onto upstream’s new code; our filter head stays.
+- **Shorts in search results** show again (#10336).
+- **Long profile names** are cut with an ellipsis in the profile manager (#10183).
+- **Translations:** Breton, Chinese (Simplified), Turkish. New string “Video Moved” for playlist moves, translated into Japanese and Czech.
+
+---
+
+## 0.26.1.1+2026-12-27.10-51.gd84507cc+2026-11-15.13-31.gdb559aa7+000 — 2026-12-29
+
+Built on FreeTube `d84507cc` (2026-12-27) + FreeTubeAndroid `db559aa7` (2026-11-15). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
+
+### Upstream FreeTube b46e26f1..d84507cc
+
+The base moves from FreeTube `b46e26f1` (2026-12-20) to `d84507cc` (2026-12-27): 23 commits. FreeTubeAndroid did not move (`db559aa7`).
+
+- **Security-relevant libraries updated:** dompurify 3.5.2 (HTML sanitising of descriptions and comments), marked 18.4.4 (Markdown), js-yaml 5.6.1, vue 3.5.48, vue-i18n 11.5.3, vue-router 5.7.6; undici and brace-expansion for development only.
+- **Electron 45.7.0 → 45.8.2:** the desktop runtime takes its upstream fixes.
+- **Search from a new window** clears the old suggestions and fetches new ones for the text handed over (#10285).
+- **The subscribed mark** on the subscribe button is a check icon, not the ✓ character (#10316).
+- **Translations:** Malayalam added (not in our Settings language list, so it stays hidden there); German wording (a theme name, the subscriptions label); Basque and Polish updates.
+- **Lint and CI tooling:** eslint, stylelint 18.3.0, related eslint plugins, globals, the Rust toolchain action. Nothing changes in the app.
+
+---
+
 ## 0.26.1.1+2026-12-20.13-51.gb46e26f1+2026-11-15.13-31.gdb559aa7+007 — 2026-12-27
 
 Built on FreeTube `b46e26f1` (2026-12-20) + FreeTubeAndroid `db559aa7` (2026-11-15), the same base as `+004`; builds `+005` and `+006` were not released (Android version code 26001044). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).

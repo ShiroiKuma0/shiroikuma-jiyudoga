@@ -3,8 +3,8 @@
     ref="videoLayout"
     class="videoLayout"
     :class="{
-      isLoading,
-      useTheatreMode: useTheatreMode && !isLoading,
+      isLoading: isLoading && !isPlaylistDragging,
+      useTheatreMode: useTheatreMode && (!isLoading || isPlaylistDragging),
       noSidebar: !theatrePossible,
       skuiSideSized: sideWidth > 0,
       skuiVideoSized: videoHeight > 0
@@ -12,7 +12,7 @@
     :style="layoutStyle"
   >
     <ft-loader
-      v-if="isLoading"
+      v-if="isLoading && !isPlaylistDragging"
       :fullscreen="true"
     />
     <div
@@ -20,6 +20,10 @@
       class="videoArea"
     >
       <div class="videoAreaMargin">
+        <ft-loader
+          v-if="isLoading && isPlaylistDragging"
+          :fullscreen="true"
+        />
         <ft-shaka-video-player
           v-if="!isLoading && (!isUpcoming || playabilityStatus === 'OK') && !errorMessage"
           ref="player"
@@ -288,7 +292,7 @@
       />
       <watch-video-playlist
         v-if="watchingPlaylist"
-        v-show="!isLoading"
+        v-show="!isLoading || isPlaylistDragging"
         ref="watchVideoPlaylist"
         :watch-view-loading="isLoading"
         :playlist-id="playlistId"
@@ -298,6 +302,7 @@
         class="watchVideoSideBar watchVideoPlaylist"
         :class="{ theatrePlaylist: useTheatreMode }"
         @pause-player="pausePlayer"
+        @dragging-change="isPlaylistDragging = $event"
       />
       <!--
         白い熊 自由動画: the readable transcript takes Up Next's place, open; Up Next folds below

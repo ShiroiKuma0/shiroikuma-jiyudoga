@@ -142,6 +142,7 @@ User Playlists:
     NameDescending: Z-A
   Remove from Favorites: '{playlistName} から削除'
   Move Video Down: 動画を下へ移動
+  Video Moved: '{title} を {total} 件中 {position} 番目に移動しました。'
   Playlist Name: 再生リストの名前
   Remove from Playlist: 再生リストから削除
   Playlist Description: 再生リストの説明
