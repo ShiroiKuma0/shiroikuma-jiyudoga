@@ -33,7 +33,7 @@ Every release builds **all three** artifacts, always at the same version:
 - **Android arm64-v8a APK** (native Kotlin WebView wrapper; installs side-by-side with any
   other client as package `shiroikuma.jiyudoga`)
 
-**📥 Latest release: [`0.26.1.1+2026-12-29.21-52.gbf262cad+2026-11-15.13-31.gdb559aa7+000`](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases) · [changelog »](CHANGELOG-shiroikuma.md)
+**📥 Latest release: [`0.26.1.1+2026-12-29.21-52.gbf262cad+2026-11-15.13-31.gdb559aa7+001`](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases) · [changelog »](CHANGELOG-shiroikuma.md)
 
 </div>
 
@@ -155,6 +155,11 @@ browser's tab strip behaves; with a finger it is a press that stays still and th
 plain swipe along the strip still has to scroll it. The strip reorders live under the pointer, so
 the tab is always already where it will land, and the order is remembered like everything else
 about a tab.
+
+**Each tab has its own layout.** The width of the transcript column, the heights of the video and
+of Up Next, the unfolded parts and the hidden top bar belong to the tab, so every video is viewed
+in its own arrangement. A new tab starts with the layout set last, and the layouts come back with
+the tabs after a restart.
 
 **A new tab opens at the far right**, so nothing already open moves — or immediately beside the tab
 it came from, if that is what you prefer: the UI settings page offers both, and whichever you pick
