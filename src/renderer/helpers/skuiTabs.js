@@ -30,6 +30,11 @@
  * to every other window through SYNC_SETTINGS; nothing reads that value after boot, and a
  * satellite window (opened by "Open in a New Window") is marked as not owning the list, so it
  * keeps its single tab to itself instead of overwriting the strip it was opened from.
+ *
+ * **A tab carries the watch page's layout** — the sizes its bars were dragged to and which of
+ * its parts are unfolded — so every video is viewed in the arrangement of its own tab
+ * (白い熊, 2026-12-30). The `skuiWatch…` settings hold the layout set last, in any tab: what a
+ * new tab starts with. See "the watch page's layout" below.
  */
 
 import { reactive, watch } from 'vue'
@@ -53,6 +58,18 @@ const SCROLL_DEBOUNCE_MS = 400
  * @property {string} title what the strip shows
  * @property {number} scrollY where the page was left
  * @property {string} visitId which visit to its page the tab is in (see `currentPageVisitId`)
+ * @property {WatchLayout} layout the watch page's arrangement in this tab
+ */
+
+/**
+ * @typedef {object} WatchLayout
+ * @property {number} sideWidth px; 0 = upstream's third
+ * @property {number} videoHeight px; 0 = upstream's size
+ * @property {number} upNextHeight px; 0 = a third of the column
+ * @property {boolean} transcriptOpen
+ * @property {boolean} upNextOpen
+ * @property {boolean} detailsOpen the description and the comments
+ * @property {boolean} topHidden the top bar pushed off the screen
  */
 
 export const tabsState = reactive({
@@ -67,8 +84,81 @@ export const tabsState = reactive({
   /** whether the active tab has anywhere of its own to go back to... */
   canBack: false,
   /** ...or forward to; both drive the top bar's arrows */
-  canForward: false
+  canForward: false,
+  /**
+   * The layout of the tab whose page is ON SCREEN. Not simply the active tab's: a switch marks
+   * the new tab active at once, while the page being left stays up until its player is torn
+   * down, and must not take on the other tab's sizes on its way out.
+   * @type {WatchLayout|null}
+   */
+  shownLayout: null
 })
+
+/*
+ * The watch page's layout.
+ */
+
+/** Each part of the layout and the setting that remembers it as last set, in any tab. */
+const LAYOUT_SETTINGS = {
+  sideWidth: 'SkuiWatchSideWidth',
+  videoHeight: 'SkuiWatchVideoHeight',
+  upNextHeight: 'SkuiWatchUpNextHeight',
+  transcriptOpen: 'SkuiWatchTranscriptOpen',
+  upNextOpen: 'SkuiWatchUpNextOpen',
+  detailsOpen: 'SkuiWatchDetailsOpen',
+  topHidden: 'SkuiWatchTopHidden'
+}
+
+/**
+ * The layout set last, in whichever tab that was.
+ * @returns {WatchLayout}
+ */
+export function lastWatchLayout() {
+  return Object.fromEntries(
+    Object.entries(LAYOUT_SETTINGS).map(([key, setting]) => [key, store.getters[`get${setting}`]])
+  )
+}
+
+/**
+ * A saved layout, with anything missing or malformed taken from the layout set last. A tab
+ * saved before tabs had layouts has none at all, and so keeps the one it was viewed with.
+ * @param {unknown} raw
+ * @returns {WatchLayout}
+ */
+function restoreLayout(raw) {
+  const layout = lastWatchLayout()
+
+  if (raw === null || typeof raw !== 'object') { return layout }
+
+  for (const key of Object.keys(layout)) {
+    const value = raw[key]
+    const valid = typeof layout[key] === 'number' ? Number.isFinite(value) && value >= 0 : typeof value === 'boolean'
+
+    if (valid) { layout[key] = value }
+  }
+
+  return layout
+}
+
+/**
+ * Change a tab's layout, and make the whole of it the one a new tab starts with.
+ * @param {WatchLayout|null} layout the tab's own, or null before the tabs are hydrated
+ * @param {Partial<WatchLayout>} changes
+ */
+export function changeWatchLayout(layout, changes) {
+  if (layout !== null) {
+    Object.assign(layout, changes)
+    persist()
+  }
+
+  for (const [key, value] of Object.entries({ ...layout, ...changes })) {
+    const setting = LAYOUT_SETTINGS[key]
+
+    if (store.getters[`get${setting}`] !== value) {
+      store.dispatch(`update${setting}`, value)
+    }
+  }
+}
 
 /** @returns {SkuiTab|undefined} */
 export function activeTab() {
@@ -85,7 +175,7 @@ function newId() {
  * @returns {SkuiTab}
  */
 function makeTab({ path, query = {}, title = '', scrollY = 0 }) {
-  return { id: newId(), path, query: normaliseQuery(query), title, scrollY, visitId: newId() }
+  return { id: newId(), path, query: normaliseQuery(query), title, scrollY, visitId: newId(), layout: lastWatchLayout() }
 }
 
 /**
@@ -130,7 +220,7 @@ const persist = debounce(() => {
 function restoreTab(raw) {
   if (raw === null || typeof raw !== 'object') { return null }
 
-  const { id, path, query, title, scrollY } = raw
+  const { id, path, query, title, scrollY, layout } = raw
 
   if (typeof path !== 'string' || path.charAt(0) !== '/') { return null }
 
@@ -141,7 +231,8 @@ function restoreTab(raw) {
     title: typeof title === 'string' ? title : '',
     scrollY: Number.isFinite(scrollY) ? scrollY : 0,
     // a tab carried over from a previous session is being OPENED, whatever it was doing then
-    visitId: newId()
+    visitId: newId(),
+    layout: restoreLayout(layout)
   }
 }
 
@@ -199,6 +290,7 @@ export async function hydrateTabs({ currentPath, currentQuery, landingPath }) {
   }
 
   tabsState.ready = true
+  tabsState.shownLayout = activeTab().layout
 
   return activeTab()
 }
@@ -400,6 +492,7 @@ export function activateTab(id) {
     )
 
     if (tab.title.length === 0) { adoptAppTitle(tab) }
+    tabsState.shownLayout = tab.layout
 
     // no navigation happened, so `afterEach` will not fire: hand the entry over here instead
     stampCurrentEntry(tab.title.length > 0 ? tab.title : undefined)
@@ -833,6 +926,8 @@ export function registerTabRouting() {
 
     const tab = activeTab()
     if (!tab) { return }
+
+    tabsState.shownLayout = tab.layout
 
     if (wasTabSwitch) { restoreScroll(tab.scrollY) }
 

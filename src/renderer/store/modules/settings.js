@@ -367,7 +367,7 @@ const state = {
   skuiSyncLastResult: '',
   // set once the datastores have been copied aside, before the first ever merge
   skuiSyncBackedUp: false,
-  // tabs: the open ones as [{ id, path, query, title, scrollY }] and which is active,
+  // tabs: the open ones as [{ id, path, query, title, scrollY, layout }] and which is active,
   // so closing the app and opening it again lands back on the same set of pages.
   // Only the main window writes this -- a window opened by "Open in a New Window" is a
   // satellite with a single tab and must not overwrite the strip it was opened from
@@ -399,7 +399,10 @@ const state = {
   // the transcript's line spacing, in per cent of the text size (白い熊, 2026-12-27)
   transcriptLineSpacing: 90,
   transcriptShowTimes: false,
-  // the watch page's side column: the Transcript fold open, the Up Next fold closed
+  // The watch page's layout, down to skuiWatchUpNextHeight, belongs to the TAB (`layout` in
+  // skuiTabs, 白い熊, 2026-12-30). These hold the one set last in any tab, which a new tab
+  // starts with; change them only through `changeWatchLayout` in helpers/skuiTabs.js.
+  // the side column: the Transcript fold open, the Up Next fold closed
   skuiWatchTranscriptOpen: true,
   skuiWatchUpNextOpen: false,
   // the side column's width in px when dragged by its handle; 0 = upstream's third

@@ -15,6 +15,10 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ## Unreleased
 
+### 白い熊 自由動画
+
+- **Each tab has its own watch page layout:** the width of the side column, the heights of the video and of Up Next, the unfolded parts (transcript, Up Next, description and comments) and the hidden top bar belong to the tab. Changing them in one tab leaves the others as they are. A new tab starts with the layout set last, a tab keeps its layout from video to video, and the layouts survive a restart.
+
 ## 0.26.1.1+2026-12-29.21-52.gbf262cad+2026-11-15.13-31.gdb559aa7+000 — 2026-12-30
 
 Built on FreeTube `bf262cad3` (2026-12-29) + FreeTubeAndroid `db559aa7` (2026-11-15). This is the first release since `+007` (2026-12-27). The builds `+000` on `d84507cc` and `+003` on `a4dd4ab9` were not released; everything they contain is in this release. Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).

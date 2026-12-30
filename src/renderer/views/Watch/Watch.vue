@@ -238,7 +238,7 @@
         :open="detailsOpen"
         class="watchVideo skuiDetailsFold"
         :class="{ theatreWatchVideo: useTheatreMode }"
-        @toggle="updateSkuiWatchDetailsOpen(!detailsOpen)"
+        @toggle="changeLayout({ detailsOpen: !detailsOpen })"
       >
         <watch-video-description
           v-if="!isLoading && !hideVideoDescription"
@@ -315,7 +315,7 @@
         :open="transcriptOpen"
         class="watchVideoSideBar skuiWatchSideFold skuiTranscriptSideFold"
         :class="{ theatreRecommendations: useTheatreMode }"
-        @toggle="updateSkuiWatchTranscriptOpen(!transcriptOpen)"
+        @toggle="changeLayout({ transcriptOpen: !transcriptOpen })"
       >
         <SkuiTranscript
           :video-id="videoId"
@@ -347,7 +347,7 @@
         :open="upNextOpen || upNextHeightDrag !== null"
         class="watchVideoSideBar skuiWatchSideFold skuiUpNextFold"
         :class="{ theatreRecommendations: useTheatreMode }"
-        @toggle="updateSkuiWatchUpNextOpen(!upNextOpen)"
+        @toggle="changeLayout({ upNextOpen: !upNextOpen })"
       >
         <watch-video-recommendations
           :data="recommendedVideos"

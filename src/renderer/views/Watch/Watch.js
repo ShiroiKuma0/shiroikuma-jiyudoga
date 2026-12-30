@@ -49,6 +49,7 @@ import {
 } from '../../helpers/api/invidious'
 import { getOriginalTitle } from '../../helpers/originalTitles'
 import { scheduleSync } from '../../helpers/sync/index'
+import { changeWatchLayout, lastWatchLayout, tabsState } from '../../helpers/skuiTabs'
 import { sortCaptions } from '../../helpers/player/utils'
 import { MANIFEST_TYPE_SABR } from '../../helpers/player/SabrManifestParser'
 import { createUnplayableFormatFilter, isPlayableMimeType } from '../../helpers/player/codecSupport'
@@ -173,6 +174,12 @@ export default defineComponent({
       studyExportRunning: false,
       // the player's position, for the sentence the transcript marks
       transcriptTime: 0,
+      /**
+       * The layout of the tab this page is shown in. Held here, not read from the active tab,
+       * so that a page being left keeps its own sizes until it is gone.
+       * @type {import('../../helpers/skuiTabs').WatchLayout | null}
+       */
+      tabLayout: tabsState.shownLayout,
       // the side column's width while its handle is being dragged
       sideWidthDrag: null,
       videoHeightDrag: null,
@@ -271,26 +278,31 @@ export default defineComponent({
     }
   },
   computed: {
+    /** the tab's own layout; the one set last while there are no tabs yet */
+    layout: function () {
+      return this.tabLayout ?? lastWatchLayout()
+    },
+
     transcriptOpen: function () {
-      return this.$store.getters.getSkuiWatchTranscriptOpen
+      return this.layout.transcriptOpen
     },
 
     /** px the top bar is pushed off the screen */
     topHidden: function () {
       if (this.topHiddenDrag !== null) { return this.topHiddenDrag }
-      return this.$store.getters.getSkuiWatchTopHidden === true ? this.watchBaseTop : 0
+      return this.layout.topHidden ? this.watchBaseTop : 0
     },
 
     videoHeight: function () {
-      return this.videoHeightDrag ?? (this.$store.getters.getSkuiWatchVideoHeight || 0)
+      return this.videoHeightDrag ?? this.layout.videoHeight
     },
 
     detailsOpen: function () {
-      return this.$store.getters.getSkuiWatchDetailsOpen !== false
+      return this.layout.detailsOpen
     },
 
     upNextHeight: function () {
-      return this.upNextHeightDrag ?? (this.$store.getters.getSkuiWatchUpNextHeight || 0)
+      return this.upNextHeightDrag ?? this.layout.upNextHeight
     },
 
     /** the page's own measures, as CSS variables on the layout */
@@ -306,11 +318,11 @@ export default defineComponent({
     },
 
     sideWidth: function () {
-      return this.sideWidthDrag ?? (this.$store.getters.getSkuiWatchSideWidth || 0)
+      return this.sideWidthDrag ?? this.layout.sideWidth
     },
 
     upNextOpen: function () {
-      return this.$store.getters.getSkuiWatchUpNextOpen
+      return this.layout.upNextOpen
     },
 
     // a YouTube Music track: the download saves the song alone, as Ogg Opus (.opus)
@@ -493,6 +505,7 @@ export default defineComponent({
     }
   },
   created: function () {
+    this.$watch(() => tabsState.shownLayout, this.adoptTabLayout)
     this.videoId = this.$route.params.id
     this.activeFormat = this.defaultVideoFormat
     // So that the value for this session remains unchanged even if setting changed
@@ -711,6 +724,21 @@ export default defineComponent({
     },
 
     /**
+     * Sizes and folds belong to the tab (白い熊, 2026-12-30).
+     * @param {Partial<import('../../helpers/skuiTabs').WatchLayout>} changes
+     */
+    changeLayout: function (changes) {
+      changeWatchLayout(this.tabLayout, changes)
+    },
+
+    /** another tab's video is now shown in this page: take on that tab's layout */
+    adoptTabLayout: function () {
+      if (this.$route.path.startsWith('/watch/')) {
+        this.tabLayout = tabsState.shownLayout
+      }
+    },
+
+    /**
      * The side column's handle: dragging left widens the column, right narrows it. The
      * width is shown live and stored when the pointer lets go.
      * @param {PointerEvent} event
@@ -736,7 +764,7 @@ export default defineComponent({
         window.removeEventListener('pointercancel', up)
         document.body.classList.remove('skuiSideResizing')
         if (this.sideWidthDrag !== null) {
-          this.updateSkuiWatchSideWidth(this.sideWidthDrag)
+          this.changeLayout({ sideWidth: this.sideWidthDrag })
           this.sideWidthDrag = null
         }
       }
@@ -828,10 +856,10 @@ export default defineComponent({
           // the top bar is either there or gone: it snaps to the nearer
           const hide = this.topHiddenDrag > maxHidden / 2
           this.topHiddenDrag = null
-          this.$store.dispatch('updateSkuiWatchTopHidden', hide)
+          this.changeLayout({ topHidden: hide })
         }
         if (this.videoHeightDrag !== null) {
-          this.updateSkuiWatchVideoHeight(this.videoHeightDrag)
+          this.changeLayout({ videoHeight: this.videoHeightDrag })
           this.videoHeightDrag = null
         }
       })
@@ -839,8 +867,7 @@ export default defineComponent({
 
     resetVideoHeight: function () {
       this.videoHeightDrag = null
-      this.updateSkuiWatchVideoHeight(0)
-      this.$store.dispatch('updateSkuiWatchTopHidden', false)
+      this.changeLayout({ videoHeight: 0, topHidden: false })
     },
 
     /** the top bar pushed off the screen by `topHidden` px — the whole app moves up with it */
@@ -875,19 +902,16 @@ export default defineComponent({
         this.upNextHeightDrag = null
         // dragged down to its heading: Up Next folds away; dragged up: it opens at that height
         if (height < 90) {
-          this.updateSkuiWatchUpNextOpen(false)
+          this.changeLayout({ upNextOpen: false })
         } else {
-          this.updateSkuiWatchUpNextHeight(height)
-          if (!this.upNextOpen) {
-            this.updateSkuiWatchUpNextOpen(true)
-          }
+          this.changeLayout({ upNextHeight: height, upNextOpen: true })
         }
       })
     },
 
     resetSideWidth: function () {
       this.sideWidthDrag = null
-      this.updateSkuiWatchSideWidth(0)
+      this.changeLayout({ sideWidth: 0 })
     },
 
     // a sentence or paragraph of the transcript: play from there, also when paused
@@ -2947,12 +2971,6 @@ export default defineComponent({
       'updateLastViewedPlaylist',
       'updatePlaylistLastPlayedAt',
       'updateSubscriptionDetails',
-      'updateSkuiWatchTranscriptOpen',
-      'updateSkuiWatchUpNextOpen',
-      'updateSkuiWatchSideWidth',
-      'updateSkuiWatchVideoHeight',
-      'updateSkuiWatchDetailsOpen',
-      'updateSkuiWatchUpNextHeight',
     ]),
 
     ...mapMutations([
