@@ -15,9 +15,17 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ## Unreleased
 
+## 0.26.1.1+2026-12-29.21-52.gbf262cad+2026-11-15.13-31.gdb559aa7+002 — 2026-12-31
+
+Built on FreeTube `bf262cad3` (2026-12-29) + FreeTubeAndroid `db559aa7` (2026-11-15). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
+
 ### 白い熊 自由動画
 
 - **SponsorBlock skips self-promotion and interaction reminders by default:** “Self-Promotion” and “Interaction” (“like and subscribe”) segments used to be only marked in the seek bar unless their action was changed in Settings › SponsorBlock. An action or a colour set there by hand stays as it is.
+
+### Upstream
+
+FreeTube: nothing new since `bf262cad3` (see the `+000` release below); FreeTubeAndroid did not move (`db559aa7`).
 
 ## 0.26.1.1+2026-12-29.21-52.gbf262cad+2026-11-15.13-31.gdb559aa7+001 — 2026-12-30
 
