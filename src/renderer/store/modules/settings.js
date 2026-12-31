@@ -259,13 +259,14 @@ const state = {
     color: 'Red',
     skip: 'autoSkip'
   },
+  // fork: self-promotion and interaction are skipped by default, upstream only shows them in the seek bar
   sponsorBlockSelfPromo: {
     color: 'Yellow',
-    skip: 'showInSeekBar'
+    skip: 'autoSkip'
   },
   sponsorBlockInteraction: {
     color: 'Pink',
-    skip: 'showInSeekBar'
+    skip: 'autoSkip'
   },
   sponsorBlockIntro: {
     color: 'Cyan',
