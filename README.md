@@ -33,7 +33,7 @@ Every release builds **all three** artifacts, always at the same version:
 - **Android arm64-v8a APK** (native Kotlin WebView wrapper; installs side-by-side with any
   other client as package `shiroikuma.jiyudoga`)
 
-**📥 Latest release: [`0.26.1.1+2026-12-29.21-52.gbf262cad+2026-11-15.13-31.gdb559aa7+002`](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases) · [changelog »](CHANGELOG-shiroikuma.md)
+**📥 Latest release: [`0.26.1.1+2026-12-29.21-52.gbf262cad+2026-11-15.13-31.gdb559aa7+005`](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases) · [changelog »](CHANGELOG-shiroikuma.md)
 
 </div>
 
@@ -86,8 +86,8 @@ auto-generated captions removed, so each line shows once. YouTube's **chapter** 
 written as a real Matroska `Chapters` element *ahead of the first cluster*, where mpv, VLC
 and mpvEx look for them, so they list, mark the seekbar and jump.
 
-Files land in a folder you're asked for once (SAF picker on Android, native picker on the
-desktop) under a **`yt-dlp` style filename template** you can edit, previewed live in the UI
+Files land in a directory you're asked for once (the app's own file dialog on Android, the native
+picker on the desktop) under a **`yt-dlp` style filename template** you can edit, previewed live in the UI
 settings page:
 
 ```
@@ -290,6 +290,21 @@ pins and fold state, and they travel with a settings backup. The search results 
 separate filter dialog: its five groups unfold right under the field, and a chip re-runs the
 search.
 
+## 📂 Its own file dialog and share dialog, on Android
+
+Saving a file, opening one and choosing a directory happen in the **app's own file dialog**
+instead of Android's picker: almost the whole screen, five looks from columns to large tiles, four
+orders, the storages and the directories you used last, and a path you can type. It **searches**
+the open directory and everything below it by a part of the name, by tags, codes and years, or by
+a regular expression. It needs the access to all files, which the app asks for at its start;
+without it, Android's picker does the job as before.
+
+Sharing opens a **dialog of pills**, one for every app that takes the file. Hold a pill and carry
+it to change the order; hold it and let go to edit, move or hide it. “Add…” puts a single
+destination *inside* another app — a paired device, a chat — beside them as a pill of its own. The
+editor changes a pill's name, its icon (a glyph, any app's icon, any picture) and its colour, and
+all of it travels in the backup.
+
 ## ⭐ Star videos, per profile
 
 A star button on the watch page (in front of "+") marks any video or short as starred in
@@ -467,8 +482,8 @@ invisible: nothing reaches logcat, and remote debugging is off. Here the **Conso
 entry stays in the sidebar, and the viewer is built for reporting rather than squinting:
 tap entries to select them, then copy those or the whole log to the clipboard, timestamped
 and in the order things happened. **Save all** writes the complete buffer — not merely the
-entries still on screen — to a stamped `.txt`, and **Share all** hands it to the system share
-sheet as a real file, which is how a failure on the phone reaches the desk without the clipboard
+entries still on screen — to a stamped `.txt`, and **Share all** hands it to the app's
+own share dialog as a real file, which is how a failure on the phone reaches the desk without the clipboard
 quietly truncating it. It is what found the codec bug fixed in `+017`, and the decoder stall
 fixed in `+015`.
 
