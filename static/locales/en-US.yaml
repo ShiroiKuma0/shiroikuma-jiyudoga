@@ -1327,6 +1327,8 @@ SKUI:
     Video handle: 'Drag up to push the top bar away and then make the video smaller, down to bring the top bar back and make the video larger; double-click for the original size.'
     Up Next handle: 'Drag up to show more of Up Next, down to give the transcript the room.'
     Nav handle: 'Drag to resize; a click on the thick middle hides the bar — ☰ brings it back.'
+    Show side column: 'Show the column beside the video'
+    Hide side column: 'Hide the column beside the video'
   Transcript:
     Section: 'Transcript'
     Settings Section: 'Transcripts'
@@ -1346,7 +1348,7 @@ SKUI:
     Sample 2: 'The ancient Stoics had some useful advice on dealing with outrage that is surprisingly fitting for the modern world.'
     Show times: 'Time before each paragraph'
     Show times description: 'A ▶ pill with the time starts every paragraph. The sentences play from where they are spoken either way.'
-    Resize handle: 'Drag to resize the column; double-click for the original width.'
+    Resize handle: 'Drag to resize the column; a click on the thick middle hides it — the button at the far right of the top bar brings it back. Double-click the line for the original width.'
     Make: 'Make transcript'
     Make description: 'Claude turns the captions into an article with a summary, in the video’s language. The request is charged to your Anthropic account; the result is kept.'
     No captions: 'This video has no captions, so no transcript can be made.'

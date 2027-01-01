@@ -51,6 +51,15 @@
   }
 }
 
+// the watch page has its column beside the video only from this width on (see Watch.scss)
+.sideColumnButton {
+  display: none;
+
+  @media only screen and (width >= 1351px) {
+    display: block;
+  }
+}
+
 .arrowDisabled :deep(.iconButton) {
   filter: grayscale(1);
   background-color: inherit;

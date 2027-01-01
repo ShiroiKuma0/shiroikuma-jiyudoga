@@ -84,6 +84,12 @@ const UNAVAILABLE_VIDEO_THUMBNAILS = {
   dark: 'https://www.youtube.com/img/desktop/unavailable/unavailable_video_dark_theme.png'
 }
 
+/** px, what always stays of the side column while it is not hidden: its handle */
+const SIDE_HANDLE_WIDTH = 10
+
+/** px, the bar under the video with its margins: what always stays in view below the video */
+const VIDEO_BAR_HEIGHT = 18
+
 export default defineComponent({
   name: 'Watch',
   components: {
@@ -311,14 +317,28 @@ export default defineComponent({
         '--skui-watch-top': `${this.watchTop}px`,
         '--skui-watch-bottom': `${this.watchBottom}px`
       }
-      if (this.sideWidth > 0) { style['--skui-side-width'] = `${this.sideWidth}px` }
-      if (this.videoHeight > 0) { style['--skui-video-height'] = `${this.videoHeight}px` }
+      if (this.sideSized) { style['--skui-side-width'] = `${this.sideWidth}px` }
+      if (this.videoHeight > 0) {
+        // never so tall that the bar under it leaves the window, however low that is
+        style['--skui-video-height'] = `min(${this.videoHeight}px, calc(100dvb - var(--skui-watch-top) - var(--skui-watch-bottom) - ${VIDEO_BAR_HEIGHT}px))`
+      }
       if (this.upNextHeight > 0) { style['--skui-upnext-height'] = `${this.upNextHeight}px` }
       return style
     },
 
     sideWidth: function () {
-      return this.sideWidthDrag ?? this.layout.sideWidth
+      if (this.sideWidthDrag !== null) { return this.sideWidthDrag }
+      return this.layout.sideWidth
+    },
+
+    /** the column has a width of its own, not upstream's third */
+    sideSized: function () {
+      return this.sideWidth > 0
+    },
+
+    /** there is a column beside the video, for the top bar's button */
+    hasSideColumn: function () {
+      return this.theatrePossible && !this.useTheatreMode
     },
 
     upNextOpen: function () {
@@ -506,6 +526,7 @@ export default defineComponent({
   },
   created: function () {
     this.$watch(() => tabsState.shownLayout, this.adoptTabLayout)
+    this.$watch('hasSideColumn', (has) => { tabsState.sideColumn = has }, { immediate: true })
     this.videoId = this.$route.params.id
     this.activeFormat = this.defaultVideoFormat
     // So that the value for this session remains unchanged even if setting changed
@@ -524,6 +545,7 @@ export default defineComponent({
     this.onMountedDependOnLocalStateLoading()
   },
   beforeUnmount() {
+    tabsState.sideColumn = false
     // the top bar belongs to every other page
     document.body.classList.remove('skuiTopHiding')
     document.body.style.removeProperty('--skui-top-hidden')
@@ -740,7 +762,9 @@ export default defineComponent({
 
     /**
      * The side column's handle: dragging left widens the column, right narrows it. The
-     * width is shown live and stored when the pointer lets go.
+     * width is shown live and stored when the pointer lets go. It stays wherever it is let go,
+     * from one edge of the page to the other (白い熊, 2027-01-01): a drag never hides the
+     * column. Only a click on the grip does, and the column keeps the width it had.
      * @param {PointerEvent} event
      */
     startSideResize: function (event) {
@@ -749,23 +773,30 @@ export default defineComponent({
       if (!sidebar || !layout) { return }
 
       event.preventDefault()
+      const onGrip = event.target.classList.contains('skuiSideGrip')
       const startX = event.clientX
+      let moved = false
       const startWidth = sidebar.getBoundingClientRect().width
       const layoutWidth = layout.getBoundingClientRect().width
       const rtl = getComputedStyle(layout).direction === 'rtl'
 
       const move = (moveEvent) => {
         const delta = (moveEvent.clientX - startX) * (rtl ? 1 : -1)
-        this.sideWidthDrag = Math.round(Math.min(layoutWidth - 320, Math.max(300, startWidth + delta)))
+        if (!moved && Math.abs(delta) < 4) { return }
+        moved = true
+        this.sideWidthDrag = Math.round(Math.min(layoutWidth, Math.max(SIDE_HANDLE_WIDTH, startWidth + delta)))
       }
-      const up = () => {
+      const up = (upEvent) => {
         window.removeEventListener('pointermove', move)
         window.removeEventListener('pointerup', up)
         window.removeEventListener('pointercancel', up)
         document.body.classList.remove('skuiSideResizing')
-        if (this.sideWidthDrag !== null) {
-          this.changeLayout({ sideWidth: this.sideWidthDrag })
-          this.sideWidthDrag = null
+        const width = this.sideWidthDrag
+        this.sideWidthDrag = null
+        if (width === null) {
+          if (onGrip && upEvent.type === 'pointerup') { this.changeLayout({ sideHidden: true }) }
+        } else {
+          this.changeLayout({ sideWidth: width })
         }
       }
 
@@ -824,11 +855,11 @@ export default defineComponent({
       window.addEventListener('pointercancel', up)
     },
 
-    /** the bar under the video: up for a smaller video, down for a larger one */
     /**
      * The bar under the video. Up, it first pushes the top bar off the screen until the video
      * touches the top, and only then makes the video smaller; down, it first brings the top bar
-     * back, and then makes the video larger — all the way to the bottom of the page.
+     * back, and then makes the video larger. It stays wherever it is let go, from the top of the
+     * window to the bottom.
      */
     startVideoResize: function (event) {
       const player = this.$refs.videoLayout?.querySelector('.videoPlayer')
@@ -836,8 +867,9 @@ export default defineComponent({
       const startHeight = player.getBoundingClientRect().height
       const startHidden = this.topHidden
       const maxHidden = this.watchBaseTop
-      // all the way down: the page's own view less the bar and its margins
-      const maxHeight = Math.round(this.$refs.videoLayout.getBoundingClientRect().height + startHidden - 24)
+      // all the way down: the page's own view, as tall as the top bar leaves it, less the bar
+      const pageHeight = this.$refs.videoLayout.getBoundingClientRect().height - startHidden
+      const clampHeight = (height, hidden) => Math.round(Math.min(pageHeight + hidden - VIDEO_BAR_HEIGHT, Math.max(1, height)))
       let heightMoved = false
 
       this.trackVerticalDrag(event, (dy) => {
@@ -849,12 +881,17 @@ export default defineComponent({
         this.topHiddenDrag = hidden
         if (rest !== 0 || heightMoved) {
           heightMoved = true
-          this.videoHeightDrag = Math.round(Math.min(maxHeight, Math.max(90, startHeight + rest)))
+          this.videoHeightDrag = clampHeight(startHeight + rest, hidden)
         }
       }, () => {
         if (this.topHiddenDrag !== null) {
-          // the top bar is either there or gone: it snaps to the nearer
+          // the top bar is either there or gone: it snaps to the nearer, and the video takes up
+          // the difference, so that the bar under it stays where it was let go
           const hide = this.topHiddenDrag > maxHidden / 2
+          const snapped = (hide ? maxHidden : 0) - this.topHiddenDrag
+          if (snapped !== 0) {
+            this.videoHeightDrag = clampHeight((this.videoHeightDrag ?? startHeight) + snapped, hide ? maxHidden : 0)
+          }
           this.topHiddenDrag = null
           this.changeLayout({ topHidden: hide })
         }
@@ -885,27 +922,24 @@ export default defineComponent({
       this.$nextTick(this.measureWatchTop)
     },
 
-    /** the bar between the transcript and Up Next: up shows more of Up Next */
+    /**
+     * The bar between the transcript and Up Next: up shows more of Up Next. It stays wherever it
+     * is let go, until either of the two has nothing left.
+     */
     startUpNextResize: function (event) {
       const fold = this.$refs.videoLayout?.querySelector('.skuiUpNextFold')
-      const sidebar = this.$refs.sidebarArea
-      if (!fold || !sidebar) { return }
+      const transcript = this.$refs.videoLayout?.querySelector('.skuiTranscriptSideFold')
+      if (!fold || !transcript) { return }
       const startHeight = fold.getBoundingClientRect().height
-      const maxHeight = sidebar.getBoundingClientRect().height - 120
+      const maxHeight = startHeight + (this.transcriptOpen ? transcript.getBoundingClientRect().height : 0)
 
       this.trackVerticalDrag(event, (dy) => {
-        const height = Math.round(Math.min(maxHeight, startHeight - dy))
-        this.upNextHeightDrag = Math.max(0, height)
+        this.upNextHeightDrag = Math.round(Math.max(1, Math.min(maxHeight, startHeight - dy)))
       }, () => {
         if (this.upNextHeightDrag === null) { return }
         const height = this.upNextHeightDrag
         this.upNextHeightDrag = null
-        // dragged down to its heading: Up Next folds away; dragged up: it opens at that height
-        if (height < 90) {
-          this.changeLayout({ upNextOpen: false })
-        } else {
-          this.changeLayout({ upNextHeight: height, upNextOpen: true })
-        }
+        this.changeLayout({ upNextHeight: height, upNextOpen: true })
       })
     },
 

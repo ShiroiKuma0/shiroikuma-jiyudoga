@@ -50,6 +50,8 @@
   .skuiWatchSideFold {
     display: flex;
     flex-direction: column;
+    // the bar between the two may leave either of them less than its heading
+    overflow: hidden;
     min-block-size: 0;
     margin-block: 0 4px;
   }
@@ -320,14 +322,17 @@
       inline-size: 2px;
       background-color: var(--skui-divider, var(--primary-color));
       opacity: 0.35;
+      // it is drawn over the grip, which must still get the click
+      pointer-events: none;
     }
 
     &:hover::after {
       opacity: 1;
     }
 
-    // the thicker middle, as on the other bars
+    // the thicker middle, as on the other bars: a click on it hides the column
     .skuiSideGrip {
+      cursor: pointer;
       position: absolute;
       inset-block-start: calc(50% - 36px);
       inset-inline-start: -1px;
@@ -357,12 +362,13 @@
     max-inline-size: calc(var(--skui-video-height) * 1.78);
     block-size: var(--skui-video-height);
 
-    > .ftVideoPlayer:not(.fullWindow) {
-      block-size: 100%;
+    // the player is this very element: with its 16:9 kept, the height asked for would make it
+    // wider than the column, over the side column's handle
+    &:not(.fullWindow) {
       aspect-ratio: auto;
     }
 
-    :deep(.ftVideoPlayer:not(.fullWindow) video.player) {
+    &:not(.fullWindow) :deep(video.player) {
       block-size: 100%;
       object-fit: contain;
     }
@@ -446,7 +452,29 @@
   @media only screen and (width >= 1351px) {
     // a dragged width: the video takes whatever the column leaves
     &.skuiSideSized:not(.useTheatreMode, .noSidebar, .isLoading) {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--skui-side-width);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) min(var(--skui-side-width), 100%);
+
+      // any width, down to the handle alone; what is in the column gets narrower with it, and
+      // below a width nothing could be read in it is cut off at the edge instead
+      .sidebarArea {
+        min-inline-size: 0;
+        // the padding would keep a strip narrower than itself from getting any narrower
+        padding-inline-end: clamp(0px, var(--skui-side-width) - 16px, 10px);
+      }
+
+      .sidebarArea > :not(.skuiSideHandle, .skuiUpNextSplitter) {
+        min-inline-size: 200px;
+      }
+    }
+
+    // hidden by its handle: no line and no grip stays, the video and what is under it take
+    // the whole width; the top bar's button brings the column back
+    &.skuiSideHidden:not(.useTheatreMode, .noSidebar, .isLoading) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 0;
+
+      .sidebarArea {
+        display: none;
+      }
     }
   }
 
@@ -486,6 +514,20 @@
 
 :global(.flexBox.routerView:has(> .videoLayout)) {
   margin-inline: 0;
+  // The app is one wrapping row of flex items. With the side column hidden nothing on this page
+  // has a least width, and with the side nav hidden too the page would fit, 0 px wide, at the end
+  // of the tab strip's row (白い熊, 2027-01-01: everything disappeared). A least width puts it on
+  // the row below.
+  min-inline-size: 300px;
+}
+
+// nor margins below it, so that the bar under the video can go down to the window's edge (under
+// 681 px the side nav is a bar at the bottom, which the margins keep free)
+@media only screen and (width >= 681px) {
+  .videoLayout.videoLayout,
+  :global(.flexBox.routerView:has(> .videoLayout)) {
+    margin-block-end: 0;
+  }
 }
 
 // the top bar pushed off the screen by the bar under the video: the whole app moves up, and the

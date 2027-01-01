@@ -1232,6 +1232,8 @@ SKUI:
     Video handle: 'Tažením nahoru odsunete horní lištu z obrazovky a pak video zmenšíte, tažením dolů lištu vrátíte a video zvětšíte; dvojklik vrátí původní velikost.'
     Up Next handle: 'Tažením nahoru zobrazíte víc z nabídky Další, dolů dáte místo přepisu.'
     Nav handle: 'Tažením změníte šířku; klepnutí na silnější střed lištu skryje – ☰ ji vrátí.'
+    Show side column: 'Zobrazit sloupec vedle videa'
+    Hide side column: 'Skrýt sloupec vedle videa'
   Transcript:
     Section: 'Přepis'
     Settings Section: 'Přepisy'
@@ -1251,7 +1253,7 @@ SKUI:
     Sample 2: 'Staří stoikové měli pro zacházení s rozhořčením užitečné rady, které se k dnešnímu světu hodí překvapivě dobře.'
     Show times: 'Čas před každým odstavcem'
     Show times description: 'Každý odstavec začne tlačítkem ▶ s časem. Věty se přehrají od místa, kde zazní, i bez něj.'
-    Resize handle: 'Tažením změníte šířku sloupce; dvojklik vrátí původní šířku.'
+    Resize handle: 'Tažením změníte šířku sloupce; klepnutí na silnější střed sloupec skryje – vrátí ho tlačítko úplně vpravo v horní liště. Dvojklik na čáru vrátí původní šířku.'
     Make: 'Vytvořit přepis'
     Make description: 'Claude převede titulky na text se shrnutím, v jazyce videa. Požadavek se účtuje na váš účet Anthropic; výsledek zůstane uložen.'
     No captions: 'Toto video nemá titulky, přepis proto nelze vytvořit.'

@@ -411,6 +411,9 @@ const state = {
   skuiWatchUpNextOpen: false,
   // the side column's width in px when dragged by its handle; 0 = upstream's third
   skuiWatchSideWidth: 0,
+  // the side column hidden altogether (白い熊, 2027-01-01): a button at the far right of the
+  // top bar brings it back, at the width it had
+  skuiWatchSideHidden: false,
   // the watch page keeps the video in place (白い熊, 2026-12-27): its height in px when dragged
   // by the bar under it (0 = upstream's size), the description-and-comments fold, and the
   // height of Up Next's view below the transcript (0 = a third of the column)

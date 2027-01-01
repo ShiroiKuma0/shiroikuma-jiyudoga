@@ -13,6 +13,14 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## Unreleased
+
+### 白い熊 自由動画
+
+- **The column beside the video can be hidden:** a click on the thick middle of its bar hides the transcript and Up Next entirely, and the video takes the whole width. A button at the far right of the top bar brings the column back at the width it had, and hides it too. Each tab remembers its own state.
+- **A tall video stays in its column:** with a large height set by the bar under it, the video no longer reaches over the column beside it and covers that column's bar.
+- **The bars of the video page stay wherever they are let go:** the one beside the video goes from one edge of the page to the other, the one under the video from the top of the window to the bottom, the one between the transcript and Up Next until either has nothing left. None of them closes anything or jumps when let go. In a lower window the video is made smaller, so that the bar under it stays in view.
+
 ## 0.26.1.1+2026-12-29.21-52.gbf262cad+2026-11-15.13-31.gdb559aa7+006 — 2027-01-01
 
 Built on FreeTube `bf262cad3` (2026-12-29) + FreeTubeAndroid `db559aa7` (2026-11-15), the same base as `+005` (Android version code 26001056). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).

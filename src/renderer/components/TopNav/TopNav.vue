@@ -133,6 +133,20 @@
     <div class="side profiles">
       <SkuiFeedFilter />
       <FtProfileSelector />
+      <!-- 白い熊 自由動画: ☰'s mirror — the column beside the video, hidden or brought back -->
+      <button
+        v-if="tabsState.sideColumn"
+        class="sideColumnButton navButton"
+        :aria-label="sideColumnLabel"
+        :aria-pressed="!sideColumnHidden"
+        :title="sideColumnLabel"
+        @click="toggleSideColumn"
+      >
+        <FontAwesomeIcon
+          class="navIcon"
+          :icon="['fas', 'table-columns']"
+        />
+      </button>
     </div>
   </nav>
 </template>
@@ -153,10 +167,12 @@ import store from '../../store/index'
 import packageDetails from '../../../../package.json'
 
 import {
+  changeWatchLayout,
   goBackInTab,
   goForwardInTab,
   goToTabEntry,
   hasTabHistory,
+  lastWatchLayout,
   openUiSettingsTab,
   tabHistoryOptions,
   tabsState
@@ -209,6 +225,16 @@ const barColor = computed(() => store.getters.getBarColor)
 const expandCollapseSideBarLabel = computed(() => {
   return store.getters.getExpandSideBar ? t('Compact side navigation') : t('Expand side navigation')
 })
+
+const sideColumnHidden = computed(() => (tabsState.shownLayout ?? lastWatchLayout()).sideHidden)
+
+const sideColumnLabel = computed(() => {
+  return sideColumnHidden.value ? t('SKUI.Watch.Show side column') : t('SKUI.Watch.Hide side column')
+})
+
+function toggleSideColumn() {
+  changeWatchLayout(tabsState.shownLayout, { sideHidden: !sideColumnHidden.value })
+}
 
 const landingPage = computed(() => '/' + store.getters.getLandingPage)
 

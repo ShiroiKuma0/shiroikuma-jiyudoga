@@ -6,7 +6,8 @@
       isLoading: isLoading && !isPlaylistDragging,
       useTheatreMode: useTheatreMode && (!isLoading || isPlaylistDragging),
       noSidebar: !theatrePossible,
-      skuiSideSized: sideWidth > 0,
+      skuiSideSized: sideSized,
+      skuiSideHidden: layout.sideHidden,
       skuiVideoSized: videoHeight > 0
     }"
     :style="layoutStyle"
@@ -269,7 +270,9 @@
     >
       <!--
         白い熊 自由動画: drag to widen the side column (and narrow the video), or the other
-        way; a double click goes back to upstream's third. Only in the two-column layout
+        way; a double click goes back to upstream's third. It stays wherever it is
+        let go. A click on the thicker middle hides the column entirely, and the button at the
+        far right of the top bar brings it back. Only in the two-column layout
       -->
       <div
         v-if="!isLoading"

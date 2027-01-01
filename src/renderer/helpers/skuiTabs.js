@@ -64,6 +64,7 @@ const SCROLL_DEBOUNCE_MS = 400
 /**
  * @typedef {object} WatchLayout
  * @property {number} sideWidth px; 0 = upstream's third
+ * @property {boolean} sideHidden the side column hidden altogether; it keeps its width
  * @property {number} videoHeight px; 0 = upstream's size
  * @property {number} upNextHeight px; 0 = a third of the column
  * @property {boolean} transcriptOpen
@@ -91,7 +92,13 @@ export const tabsState = reactive({
    * down, and must not take on the other tab's sizes on its way out.
    * @type {WatchLayout|null}
    */
-  shownLayout: null
+  shownLayout: null,
+  /**
+   * Whether the page on screen is a watch page with a column beside the video, as far as the
+   * page itself decides it (the window's width is left to the stylesheets): the top bar then
+   * offers the button that hides the column and brings it back.
+   */
+  sideColumn: false
 })
 
 /*
@@ -101,6 +108,7 @@ export const tabsState = reactive({
 /** Each part of the layout and the setting that remembers it as last set, in any tab. */
 const LAYOUT_SETTINGS = {
   sideWidth: 'SkuiWatchSideWidth',
+  sideHidden: 'SkuiWatchSideHidden',
   videoHeight: 'SkuiWatchVideoHeight',
   upNextHeight: 'SkuiWatchUpNextHeight',
   transcriptOpen: 'SkuiWatchTranscriptOpen',
