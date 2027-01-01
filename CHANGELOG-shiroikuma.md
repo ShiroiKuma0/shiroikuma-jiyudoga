@@ -13,7 +13,9 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
-## Unreleased
+## 0.26.1.1+2026-12-31.19-52.gf228fa8d+2026-11-15.13-31.gdb559aa7+000 — 2027-01-01
+
+Built on FreeTube `f228fa8d4` (2026-12-31) + FreeTubeAndroid `db559aa7` (2026-11-15); builds `+010` and `+011` of the previous base were not released (Android version code 26001062). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
 
 ### 白い熊 自由動画
 
