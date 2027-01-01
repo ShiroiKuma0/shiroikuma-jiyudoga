@@ -36,3 +36,6 @@ keystore.properties
 
 # Claude Code: track .claude/ except local settings
 .claude/settings.local.json
+
+# Work files of our chats, kept on this machine only
+.scratch/

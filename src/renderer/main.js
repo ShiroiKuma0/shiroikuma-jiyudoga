@@ -100,7 +100,6 @@ import {
   faHouse,
   faImage,
   faImages,
-  faInfoCircle,
   faKey,
   faKeyboard,
   faLanguage,
@@ -196,6 +195,10 @@ import {
   faMatrix,
 } from '@fortawesome/free-brands-svg-icons'
 import { FontAwesomeIcon, FontAwesomeLayers } from '@fortawesome/vue-fontawesome'
+import { skuiInfoSign } from './helpers/skuiInfoSign'
+
+// 白い熊 自由動画: 解 in a box stands in for FontAwesome's "i"
+library.add(skuiInfoSign)
 
 // Please keep the list of constants sorted by name
 // to avoid code conflict and duplicate entries
@@ -286,7 +289,6 @@ library.add(
   faHouse,
   faImage,
   faImages,
-  faInfoCircle,
   faKey,
   faKeyboard,
   faLanguage,
