@@ -100,6 +100,11 @@ WINZIP="build/shiroikuma-jiyudoga_${FORKVER}_win-x64.zip"
 [ -f "$WINZIP" ] || { echo "!!! windows zip not found: $WINZIP" >&2; exit 1; }
 
 # --- Android arm64-v8a .apk ----------------------------------------------
+# The assets directory is generated whole by the two packs of pack:android, but webpack never
+# removes what an earlier build left there (stylesheets carry a content hash in their name), and
+# all of it would go into the APK. So it is emptied first (白い熊, 2027-01-01).
+mkdir -p android/app/src/main/assets
+find android/app/src/main/assets -mindepth 1 -delete
 pnpm run pack:android
 (cd android && ./gradlew assembleRelease --console=plain < /dev/null)
 APK=android/app/build/outputs/apk/release/app-release.apk

@@ -13,6 +13,12 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ---
 
+## Unreleased
+
+### 白い熊 自由動画
+
+- **The Android APK is less than half the size:** 5.5 MB instead of 12.3 MB. Stylesheets and scripts left over from earlier builds were packed into it; the build now empties its directory first. Nothing changes in the app.
+
 ## 0.26.1.1+2026-12-29.21-52.gbf262cad+2026-11-15.13-31.gdb559aa7+005 — 2027-01-01
 
 Built on FreeTube `bf262cad3` (2026-12-29) + FreeTubeAndroid `db559aa7` (2026-11-15), the same base as `+002`; builds `+003` and `+004` were not released (Android version code 26001055). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
