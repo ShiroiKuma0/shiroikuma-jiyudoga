@@ -26,6 +26,7 @@ import io.freetubeapp.freetube.helpers.AppLanguage
 import io.freetubeapp.freetube.helpers.MediaSessionFacade
 import io.freetubeapp.freetube.helpers.Promise
 import io.freetubeapp.freetube.helpers.SafPaths
+import io.freetubeapp.freetube.share.ShareInterface
 import io.freetubeapp.freetube.helpers.WriteMode
 import io.freetubeapp.freetube.helpers.getDataDirectory
 import io.freetubeapp.freetube.helpers.getFileName
@@ -146,6 +147,8 @@ class FreeTubeJavaScriptInterface(
 
   @JavascriptInterface
   fun revokePermissionForTree(treeUri: String) {
+    // a directory from the app's own file dialog was never granted on its own
+    if (treeUri.startsWith("file:")) return
     context.revokeUriPermission(
       treeUri.toUri(),
       Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
@@ -154,7 +157,7 @@ class FreeTubeJavaScriptInterface(
 
   @JavascriptInterface
   fun listFilesInTree(tree: String): String {
-    val directory = DocumentFile.fromTreeUri(context, tree.toUri())
+    val directory = SafPaths.directory(context, tree)
     val files = directory?.listFiles()?.joinToString(",") { file ->
       "{ \"uri\": \"${file.uri}\", \"fileName\": \"${file.name}\", \"isFile\": ${file.isFile}, \"isDirectory\": ${file.isDirectory} }"
     }
@@ -163,7 +166,7 @@ class FreeTubeJavaScriptInterface(
 
   @JavascriptInterface
   fun createFileInTree(tree: String, fileName: String): String? {
-    val directory = DocumentFile.fromTreeUri(context, tree.toUri())
+    val directory = SafPaths.directory(context, tree)
     return directory?.createFile("*/*", fileName)?.uri?.toString()
   }
 
@@ -171,14 +174,14 @@ class FreeTubeJavaScriptInterface(
   // merge (0e23a04d8), which left the study export calling methods that no longer existed.
   @JavascriptInterface
   fun createOrReplaceFileInTree(tree: String, fileName: String): String {
-    val directory = DocumentFile.fromTreeUri(context, tree.toUri())!!
+    val directory = SafPaths.directory(context, tree)!!
     directory.findFile(fileName)?.delete()
     return directory.createFile("*/*", fileName)!!.uri.toString()
   }
 
   @JavascriptInterface
   fun deleteFileInTree(tree: String, fileName: String): Boolean {
-    val directory = DocumentFile.fromTreeUri(context, tree.toUri()) ?: return false
+    val directory = SafPaths.directory(context, tree) ?: return false
     return directory.findFile(fileName)?.delete() ?: false
   }
   // endregion
@@ -213,7 +216,7 @@ class FreeTubeJavaScriptInterface(
   fun openDownloadFile(tree: String, fileName: String): String {
     downloadOpenError = ""
     return try {
-      val directory = DocumentFile.fromTreeUri(context, tree.toUri())
+      val directory = SafPaths.directory(context, tree)
       if (directory == null) {
         downloadOpenError = "the directory address is not a document tree"
         return ""
@@ -327,6 +330,21 @@ class FreeTubeJavaScriptInterface(
         }
       } else {
         reject("File not found from given uri")
+      }
+    }.addJsCommunicator(jsCommunicator)
+  }
+
+  // Lost in the FreeTubeAndroid 0.25.1.1 merge like the study export's two, which left the import
+  // of a font file calling a method that no longer existed.
+  /** Reads a binary file; resolves its bytes as base64. */
+  @OptIn(ExperimentalEncodingApi::class)
+  @JavascriptInterface
+  fun readFileBase64(uri: String): String {
+    return Promise<String, String> { resolve, reject ->
+      try {
+        resolve(Base64.encode(context.contentResolver.readBytes(uri.toUri())!!))
+      } catch (ex: Throwable) {
+        reject(ex.toString())
       }
     }.addJsCommunicator(jsCommunicator)
   }
@@ -505,6 +523,20 @@ class FreeTubeJavaScriptInterface(
     }.addJsCommunicator(jsCommunicator)
   }
 
+  /** The same for a cookies.txt the app's own file dialog has opened. */
+  @JavascriptInterface
+  fun importYoutubeCookiesFrom(uri: String): String {
+    return Promise<String, String> { resolve, reject ->
+      try {
+        val text = context.contentResolver.readBytes(uri.toUri())?.toString(Charsets.UTF_8)
+          ?: throw Exception("Could not read the file")
+        resolve(YoutubeAccount.import(context, text).toString())
+      } catch (ex: Exception) {
+        reject(ex.message ?: ex.javaClass.name)
+      }
+    }.addJsCommunicator(jsCommunicator)
+  }
+
   @JavascriptInterface
   fun forgetYoutubeCookies() = YoutubeAccount.forget(context)
 
@@ -596,7 +628,11 @@ class FreeTubeJavaScriptInterface(
         jsCommunicator.resolve(id, "$written")
       } catch (ex: Exception) {
         try {
-          DocumentFile.fromSingleUri(context, uri.toUri())?.delete()
+          if (uri.startsWith("file:")) {
+            uri.toUri().path?.let { File(it).delete() }
+          } else {
+            DocumentFile.fromSingleUri(context, uri.toUri())?.delete()
+          }
         } catch (_: Exception) {}
         jsCommunicator.reject(id, ex.stackTraceToString())
       }
@@ -718,6 +754,10 @@ class FreeTubeJavaScriptInterface(
     return id
   }
 
+  /** The backup directory as the app's own file dialog gives it: a `file:` address. */
+  @JavascriptInterface
+  fun setBackupDirectory(address: String) = AutomationAuth.setDirectoryUri(context, address)
+
   /**
    * The newest backup in the configured directory — the page queries this on open so the
    * "last export" line is always current. `{}` when there is no directory or no backup.
@@ -788,6 +828,11 @@ class FreeTubeJavaScriptInterface(
 
   @JavascriptInterface
   fun hasAllFilesAccess(): Boolean = BackupWriter.hasAllFilesAccess()
+
+  /** Android 10 has no such access, so nothing is asked for there. */
+  @JavascriptInterface
+  fun needsAllFilesAccess(): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !BackupWriter.hasAllFilesAccess()
 
   /** Opens the system All-Files-Access screen (needed only for `path` overrides). */
   @JavascriptInterface
@@ -922,7 +967,7 @@ class FreeTubeJavaScriptInterface(
   }
 
   /**
-   * Hands a text file to the system share sheet. Written into the one cache directory
+   * Holds a text file for the share dialog (share/ShareInterface.kt). Written into the one cache directory
    * `file_paths.xml` exposes, so the receiving app is granted that URI and nothing beside it.
    * The console log is otherwise trapped on the device: it never reaches logcat, and copying it
    * through the clipboard loses everything past the clipboard's size limit.
@@ -941,14 +986,7 @@ class FreeTubeJavaScriptInterface(
 
       val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 
-      val intent = Intent(Intent.ACTION_SEND).apply {
-        type = mimeType
-        putExtra(Intent.EXTRA_STREAM, uri)
-        putExtra(Intent.EXTRA_SUBJECT, fileName)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-      }
-
-      context.startActivity(Intent.createChooser(intent, null))
+      ShareInterface.hold(listOf(uri), mimeType, fileName)
       ""
     } catch (exception: Exception) {
       exception.message ?: "share failed"
@@ -1006,7 +1044,7 @@ class FreeTubeJavaScriptInterface(
       }
       Thread {
         try {
-          jsCommunicator.resolve(id, Diag.exportTo(context, uri) ?: "")
+          jsCommunicator.resolve(id, Diag.exportTo(context, uri.toString()) ?: "")
         } catch (ex: Exception) {
           jsCommunicator.reject(id, ex.toString())
         }
@@ -1015,11 +1053,24 @@ class FreeTubeJavaScriptInterface(
     return id
   }
 
-  /** @return false when nothing is recorded */
+  /** The same into a directory the app's own file dialog has chosen. */
+  @JavascriptInterface
+  fun diagExportTo(directory: String): String {
+    return Promise<String, String> { resolve, reject ->
+      try {
+        resolve(Diag.exportTo(context, directory) ?: "")
+      } catch (ex: Exception) {
+        reject(ex.toString())
+      }
+    }.addJsCommunicator(jsCommunicator)
+  }
+
+  /** Holds every file for the share dialog. @return false when nothing is recorded */
   @JavascriptInterface
   fun diagShare(): Boolean {
-    val intent = Diag.shareIntent(context) ?: return false
-    context.runOnUiThread { context.startActivity(intent) }
+    val uris = Diag.shareUris(context)
+    if (uris.isEmpty()) return false
+    ShareInterface.hold(uris, "text/plain")
     return true
   }
 

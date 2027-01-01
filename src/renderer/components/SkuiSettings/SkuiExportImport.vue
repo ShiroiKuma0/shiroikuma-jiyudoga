@@ -166,6 +166,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import android from 'android'
 
+import { askDirectory, askOpenFile, files, USER_CANCELED } from '../../helpers/android/fileDialog'
 import { awaitAsyncResult } from '../../helpers/android/jsinterface'
 
 const { t, te } = useI18n()
@@ -278,8 +279,13 @@ function toggleAll(checked) {
 // ---- directory ----
 
 async function pickDirectory() {
-  const response = await awaitAsyncResult(android.pickBackupDirectory())
-  if (response === 'USER_CANCELED') { return false }
+  if (files().isAvailable()) {
+    const response = await askDirectory(t('SKUI.Files.Purposes.Backups'), directory.value?.tree)
+    if (response === USER_CANCELED) { return false }
+    android.setBackupDirectory(response)
+  } else if (await awaitAsyncResult(android.pickBackupDirectory()) === USER_CANCELED) {
+    return false
+  }
   refresh()
   return true
 }
@@ -315,12 +321,14 @@ async function startImport() {
     return
   }
 
-  const picked = await awaitAsyncResult(android.requestOpenDialog('application/zip,application/octet-stream,*/*'))
-  if (picked === 'USER_CANCELED') { return }
+  const picked = await askOpenFile(
+    t('SKUI.Files.Purposes.Backup'), ['zip'], ['application/zip', 'application/octet-stream', '*/*']
+  )
+  if (picked === null) { return }
 
   busy.value = true
   try {
-    const summary = await awaitAsyncResult(android.importState(JSON.parse(picked).uri, [...selected.value].join(',')))
+    const summary = await awaitAsyncResult(android.importState(picked.uri, [...selected.value].join(',')))
     info.value = {
       kind: 'imported',
       title: t('SKUI.Backup.Import finished'),

@@ -356,6 +356,89 @@ export const SKUI_SECTIONS = [
       },
     ]
   },
+  // the one file dialog of the phone (black-yellow-theme, "File dialog"): the app asks and offers
+  {
+    key: 'File dialog',
+    icon: 'folder-open',
+    section: 'reach',
+    androidOnly: true,
+    groups: [
+      {
+        key: null,
+        slots: [
+          color('fileSurround', 'clone'),
+          color('fileGround'),
+          color('fileFrame', 'border-all'),
+          color('fileTitle', 'font'),
+          color('fileInfo', 'font'),
+          color('fileDivider', 'bars'),
+          color('fileBoxFrame', 'border-all'),
+          color('fileTool', 'sliders-h'),
+          color('fileStorage', 'hard-drive'),
+          color('fileStorageLow', 'hard-drive', 'delete'),
+        ]
+      },
+      {
+        key: 'File list',
+        slots: [
+          color('fileText', 'font'),
+          color('fileFileText', 'font'),
+          color('fileRowLine', 'bars'),
+          color('fileMark', 'border-all'),
+          color('fileGrip', 'grip'),
+          color('fileLabel', 'font'),
+          color('fileFieldText', 'font'),
+          color('fileFieldFrame', 'border-all'),
+        ]
+      },
+      {
+        key: 'File icons',
+        slots: [
+          color('fileIconSave', 'save', 'share'),
+          color('fileIconDirectory', 'folder', 'message'),
+          color('fileIconOpen', 'file', 'contact'),
+          color('fileIconName', 'pen', 'contact'),
+        ]
+      },
+      {
+        key: 'File search',
+        slots: [
+          color('fileSignName', 'font', 'block'),
+          color('fileSignRegex', 'search', 'share'),
+          color('fileSignHelp', 'book-open', 'message'),
+          color('fileKinds', 'shapes', 'message'),
+          color('fileCodes', 'bookmark'),
+          color('fileYears', 'calendar-days', 'share'),
+          color('fileTags', 'tag', 'contact'),
+          color('fileKindPictures', 'file-image', 'contact'),
+          color('fileKindVideos', 'file-video', 'block'),
+          color('fileKindAudio', 'file-audio', 'share'),
+          color('fileKindDocuments', 'file-lines'),
+          color('fileKindArchives', 'file-zipper'),
+          color('fileKindApps', 'mobile-screen', 'delete'),
+          color('fileKindDirectories', 'folder'),
+          color('fileKindOther', 'file'),
+        ]
+      },
+    ]
+  },
+  {
+    key: 'Share dialog',
+    icon: 'share-alt',
+    section: 'reach',
+    androidOnly: true,
+    groups: [{
+      key: null,
+      slots: [
+        color('shareCount', 'font'),
+        color('shareCountGround'),
+        color('shareGrip', 'grip'),
+        color('shareLine', 'bars'),
+        color('shareCaution', 'triangle-exclamation', 'share'),
+        color('shareChoiceFrame', 'border-all'),
+      ]
+    }]
+  },
   {
     key: 'Shape & lines',
     icon: 'ruler-horizontal',
@@ -429,6 +512,8 @@ const MEANING_LIGHT_BLUE = [0, 176, 255, 1] // #00B0FF — a person; words
 const MEANING_ORANGE = [255, 128, 0, 1] // #FF8000 — copies, shares, exports; the app reaches out
 const MEANING_ROSE = [255, 61, 127, 1] // #FF3D7F — blocks; a brief flash
 const MEANING_RED = [255, 0, 0, 1] // #FF0000 — deletes; warning
+const MEANING_WHITE = [255, 255, 255, 1] // directories among the kinds a file search found
+const MEANING_GREY = [158, 158, 158, 1] // files of no known kind, there
 /** the checkerboard behind a swatch, so that alpha shows — a tool of the picker, not a surface */
 export const SKUI_CHECKER = ['#999', '#666']
 
@@ -603,6 +688,53 @@ const DEFAULTS = {
   filterBadgeText: r => r('background'),
   filterPanelFrame: r => r('accent'),
   filterHelp: r => r('note'),
+
+  // the file dialog
+  fileSurround: r => r('dialogScrim'),
+  fileGround: r => r('dialogGround'),
+  fileFrame: r => r('dialogFrame'),
+  fileTitle: r => r('dialogTitle'),
+  fileInfo: r => r('note'),
+  fileDivider: r => r('divider'),
+  fileBoxFrame: r => r('divider'),
+  fileTool: r => r('accent'),
+  fileStorage: r => r('accent'),
+  fileStorageLow: r => r('warning'),
+  fileText: r => r('text'),
+  fileFileText: r => mix(r('background'), r('text'), 0.55),
+  fileRowLine: r => mix(r('background'), r('accent'), 0.3),
+  fileMark: r => r('accent'),
+  fileGrip: r => r('accent'),
+  fileLabel: r => r('dialogText'),
+  fileFieldText: r => r('fieldText'),
+  fileFieldFrame: r => r('fieldFrame'),
+  fileIconSave: () => MEANING_ORANGE,
+  fileIconDirectory: () => MEANING_HEAVY_BLUE,
+  fileIconOpen: () => MEANING_LIGHT_BLUE,
+  fileIconName: () => MEANING_LIGHT_BLUE,
+  fileSignName: () => MEANING_ROSE,
+  fileSignRegex: () => MEANING_ORANGE,
+  fileSignHelp: () => MEANING_HEAVY_BLUE,
+  fileKinds: () => MEANING_HEAVY_BLUE,
+  fileCodes: r => r('accent'),
+  fileYears: () => MEANING_ORANGE,
+  fileTags: () => MEANING_LIGHT_BLUE,
+  fileKindPictures: () => MEANING_LIGHT_BLUE,
+  fileKindVideos: () => MEANING_ROSE,
+  fileKindAudio: () => MEANING_ORANGE,
+  fileKindDocuments: r => r('accent'),
+  fileKindArchives: r => mix(r('background'), r('accent'), 0.55),
+  fileKindApps: () => MEANING_RED,
+  fileKindDirectories: () => MEANING_WHITE,
+  fileKindOther: () => MEANING_GREY,
+
+  shareCount: r => r('note'),
+  shareCountGround: r => r('dialogGround'),
+  shareGrip: r => r('accent'),
+  shareLine: r => r('divider'),
+  shareCaution: () => MEANING_ORANGE,
+  shareChoiceFrame: r => r('divider'),
+
   sectionBase: r => r('accent'),
   sectionControls: () => MEANING_GREEN,
   sectionWords: () => MEANING_LIGHT_BLUE,

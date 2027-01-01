@@ -6,6 +6,7 @@
 // the response — and whether YouTube signed the export out on the way.
 
 import android from 'android'
+import i18n from '../i18n/index'
 import { awaitAsyncResult } from './android/jsinterface'
 
 /**
@@ -55,7 +56,14 @@ export async function importYoutubeCookies() {
   if (process.env.IS_ANDROID) {
     let result
     try {
-      result = await awaitAsyncResult(android.importYoutubeCookies())
+      const { askOpenFile, files } = await import('./android/fileDialog')
+      if (files().isAvailable()) {
+        const picked = await askOpenFile(i18n.global.t('SKUI.Files.Purposes.Cookies'), ['txt'], ['*/*'])
+        if (picked === null) { return null }
+        result = await awaitAsyncResult(android.importYoutubeCookiesFrom(picked.uri))
+      } else {
+        result = await awaitAsyncResult(android.importYoutubeCookies())
+      }
     } catch (message) {
       // the bridge rejects with the bare message
       throw new Error(String(message), { cause: message })

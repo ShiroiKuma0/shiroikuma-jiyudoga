@@ -1,16 +1,16 @@
 package io.freetubeapp.freetube.diag
 
 import io.freetubeapp.freetube.helpers.AppLanguage
+import android.net.Uri
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.FileProvider
-import androidx.documentfile.provider.DocumentFile
+import io.freetubeapp.freetube.helpers.SafPaths
 import io.freetubeapp.freetube.R
 import org.json.JSONArray
 import org.json.JSONObject
@@ -200,29 +200,22 @@ object Diag {
   // ---- export, share ----
 
   /** Copies every file into a new dated subdirectory of [tree]; returns its name, null when nothing could be written. */
-  fun exportTo(context: Context, tree: Uri): String? {
+  fun exportTo(context: Context, directory: String): String? {
     val all = files(context)
     if (all.isEmpty()) return null
-    val parent = DocumentFile.fromTreeUri(context, tree) ?: return null
+    val parent = SafPaths.directory(context, directory) ?: return null
     val name = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date()) + "_jiyudoga-diag"
     val into = parent.createDirectory(name) ?: return null
     all.forEach { file ->
-      val out = into.createFile("text/plain", file.name) ?: return@forEach
+      val out = SafPaths.create(into, "text/plain", file.name) ?: return@forEach
       context.contentResolver.openOutputStream(out.uri)?.use { stream -> file.inputStream().use { it.copyTo(stream) } }
     }
     return name
   }
 
-  /** A share of every file through the app's file provider; null when nothing is recorded. */
-  fun shareIntent(context: Context): Intent? {
-    val uris = files(context).map { FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", it) }
-    if (uris.isEmpty()) return null
-    val send = Intent(Intent.ACTION_SEND_MULTIPLE)
-      .setType("text/plain")
-      .putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
-      .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    return Intent.createChooser(send, null)
-  }
+  /** Every file, as the app's file provider hands it over; empty when nothing is recorded. */
+  fun shareUris(context: Context): List<Uri> =
+    files(context).map { FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", it) }
 
   // ---- marking, the recording notification ----
 

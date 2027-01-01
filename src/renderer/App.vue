@@ -104,6 +104,15 @@
     />
     <FtaLogViewer />
     <SkuiContextMenu />
+    <SkuiFileDialog
+      v-if="fileRequest"
+      :request="fileRequest"
+    />
+    <SkuiShareDialog
+      v-if="shareRequest"
+      :request="shareRequest"
+    />
+    <SkuiFilesAccess v-if="filesAccessAsked" />
     <SkuiTitleTooltip />
     <ft-toast />
     <ft-progress-bar
@@ -114,7 +123,7 @@
 
 <script setup>
 import { marked } from 'marked'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -137,6 +146,9 @@ import SkuiTitleTooltip from './components/SkuiTitleTooltip/SkuiTitleTooltip.vue
 import { vSaferHtml } from './directives/vSaferHtml.js'
 
 import store from './store/index'
+import { fileRequest } from './helpers/android/fileDialog'
+import { askFilesAccessAtStart, filesAccessAsked } from './helpers/android/filesAccess'
+import { shareRequest } from './helpers/android/shareDialog'
 
 import packageDetails from '../../package.json'
 import { debounce, openExternalLink, openInternalPath, showToast } from './helpers/utils'
@@ -164,6 +176,17 @@ import {
 import { registerSyncTriggers } from './helpers/sync/index'
 
 const IS_ANDROID = !!process.env.IS_ANDROID
+
+// The one file dialog of the phone; the desktop keeps the system's dialogs.
+const SkuiFileDialog = process.env.IS_ANDROID
+  ? defineAsyncComponent(() => import('./components/SkuiFileDialog/SkuiFileDialog.vue'))
+  : null
+const SkuiFilesAccess = process.env.IS_ANDROID
+  ? defineAsyncComponent(() => import('./components/SkuiShareDialog/SkuiFilesAccess.vue'))
+  : null
+const SkuiShareDialog = process.env.IS_ANDROID
+  ? defineAsyncComponent(() => import('./components/SkuiShareDialog/SkuiShareDialog.vue'))
+  : null
 
 const route = useRoute()
 const router = useRouter()
@@ -252,6 +275,7 @@ onMounted(async () => {
         const uri = decodeURIComponent(intent)
         handleYoutubeLink(uri)
       }
+      askFilesAccessAtStart(location.search.includes('?intent='))
       window.addEventListener('enabled-light-mode', updateTheme)
       window.addEventListener('enabled-dark-mode', updateTheme)
     }

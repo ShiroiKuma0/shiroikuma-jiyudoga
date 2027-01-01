@@ -349,10 +349,10 @@ const directoryLabel = computed(() => {
 
 async function chooseDirectory() {
   if (process.env.IS_ANDROID) {
-    const { awaitAsyncResult } = await import('../helpers/android/jsinterface')
-    const response = await awaitAsyncResult(android.requestDirectoryAccessDialog())
+    const { askDirectory, USER_CANCELED } = await import('../helpers/android/fileDialog')
+    const response = await askDirectory(t('SKUI.Files.Purposes.Downloads'), store.getters.getDownloadDirectoryTree)
 
-    if (response === 'USER_CANCELED') { return }
+    if (response === USER_CANCELED) { return }
 
     store.dispatch('updateDownloadDirectoryTree', response)
   } else {

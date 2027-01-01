@@ -925,11 +925,63 @@
       </SkuiFoldSection>
 
       <SkuiFoldSection
-        v-for="section in SKUI_SECTIONS"
+        v-for="section in THEME_SECTIONS"
         :key="section.key"
         :section-key="`theme-${section.key}`"
         :title="$t(`SKUI.Sections.${section.key}`)"
       >
+        <template v-if="section.key === 'File dialog'">
+          <div class="skuiPillRow skuiIndent1">
+            <button
+              class="skuiPill skuiPillMain skuiPillOpens"
+              type="button"
+              @click="openFilesAccess"
+            >
+              <FontAwesomeIcon
+                :icon="['fas', 'folder-open']"
+                class="skuiRowIcon skuiRole-connect"
+              />
+              <span class="skuiPillLabel">{{ $t('SKUI.Files.Access.Title') }}</span>
+            </button>
+            <span
+              class="skuiEntrySummary skuiPillSummary"
+              :class="{ skuiWarn: filesAccessMissing }"
+            >{{ filesAccessMissing ? $t('SKUI.Files.Access.Not granted') : $t('SKUI.Files.Access.Granted') }}</span>
+          </div>
+          <div class="skuiPillRow skuiIndent1">
+            <button
+              class="skuiPill skuiPillMain skuiPillOpens"
+              type="button"
+              @click="chooseTagList"
+            >
+              <FontAwesomeIcon
+                :icon="['fas', 'tag']"
+                class="skuiRowIcon skuiRole-contact"
+              />
+              <span class="skuiPillLabel">{{ $t('SKUI.Files.Tag list') }}</span>
+            </button>
+            <span class="skuiEntrySummary skuiPillSummary">{{ tagListPath || $t('SKUI.Files.No tag list') }}</span>
+          </div>
+          <div
+            v-if="tagListPath"
+            class="skuiPillRow skuiIndent1"
+          >
+            <button
+              class="skuiPill"
+              type="button"
+              @click="setTagList('')"
+            >
+              <FontAwesomeIcon
+                :icon="['fas', 'xmark']"
+                class="skuiRowIcon skuiRole-delete"
+              />
+              <span class="skuiPillLabel">{{ $t('SKUI.Files.Use no tag list') }}</span>
+            </button>
+          </div>
+          <p class="skuiEntrySummary skuiIndent1">
+            {{ $t('SKUI.Files.Tag list description') }}
+          </p>
+        </template>
         <template
           v-for="group in section.groups"
           :key="group.key ?? 'main'"
@@ -1066,7 +1118,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import android from 'android'
@@ -1143,6 +1195,9 @@ const OWN_SECTIONS = {
   maintenance: { titleKey: 'SKUI.Maintenance.Section', icon: 'rotate-left', color: 'warning' },
 }
 
+/** the file dialog is the phone's; the desktop has the system's */
+const THEME_SECTIONS = SKUI_SECTIONS.filter(section => IS_ANDROID || !section.androidOnly)
+
 const DEFAULT_SECTION_ORDER = [
   'language', // words — always first: its chip is the first chip
   'backup', // reach
@@ -1167,7 +1222,9 @@ const DEFAULT_SECTION_ORDER = [
   'theme-Lists', // frame
   'theme-Filters', // controls
   'theme-Toasts', // flash
+  'theme-File dialog', // reach
   'theme-Cards & links', // frame
+  'theme-Share dialog', // reach
   'theme-Player', // base
   'theme-Shape & lines', // frame
   'diagnostics', // warning
@@ -1184,7 +1241,7 @@ const pageSections = computed(() => {
     registry.set(key, { key, title: t(section.titleKey), icon: section.icon, color: section.color })
   }
 
-  for (const section of SKUI_SECTIONS) {
+  for (const section of THEME_SECTIONS) {
     registry.set(`theme-${section.key}`, {
       key: `theme-${section.key}`,
       // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
@@ -1628,11 +1685,44 @@ const filenamePreview = computed(() => buildDownloadFilename(
   maxFilenameBytes.value
 ))
 
-async function chooseDownloadDirectory() {
-  const { awaitAsyncResult } = await import('../../helpers/android/jsinterface')
-  const response = await awaitAsyncResult(android.requestDirectoryAccessDialog())
+// Android's page for the access to all files; its state is read again on the way back
+const filesAccessMissing = ref(IS_ANDROID && android.needsAllFilesAccess())
 
-  if (response === 'USER_CANCELED') { return }
+function openFilesAccess() {
+  android.requestAllFilesAccess()
+}
+
+function readFilesAccess() {
+  filesAccessMissing.value = android.needsAllFilesAccess()
+}
+
+if (IS_ANDROID) {
+  window.addEventListener('app-resume', readFilesAccess)
+  onBeforeUnmount(() => window.removeEventListener('app-resume', readFilesAccess))
+}
+
+// the Org file with the tags the file dialog's search knows; one file for all apps
+const tagListPath = ref(IS_ANDROID ? window.AndroidFiles.getTagListPath() : '')
+
+/** @param {string} path */
+function setTagList(path) {
+  window.AndroidFiles.setTagListPath(path)
+  tagListPath.value = path
+}
+
+async function chooseTagList() {
+  const { askOpenFile } = await import('../../helpers/android/fileDialog')
+  const chosen = await askOpenFile(t('SKUI.Files.Purposes.Tag list'), ['org'], ['*/*'])
+  const path = chosen ? android.treeUriToPath(chosen.uri) : ''
+
+  if (path !== '') setTagList(path)
+}
+
+async function chooseDownloadDirectory() {
+  const { askDirectory, USER_CANCELED } = await import('../../helpers/android/fileDialog')
+  const response = await askDirectory(t('SKUI.Files.Purposes.Downloads'), store.getters.getDownloadDirectoryTree)
+
+  if (response === USER_CANCELED) { return }
 
   store.dispatch('updateDownloadDirectoryTree', response)
 }

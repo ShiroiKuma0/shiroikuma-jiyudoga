@@ -1,7 +1,6 @@
 package io.freetubeapp.freetube.backup
 
 import android.content.Context
-import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import androidx.documentfile.provider.DocumentFile
@@ -32,7 +31,7 @@ object BackupWriter {
   /** The configured backup directory as a DocumentFile, or null when unset/unreachable. */
   fun configuredDirectory(context: Context): DocumentFile? {
     val uri = AutomationAuth.directoryUri(context) ?: return null
-    return runCatching { DocumentFile.fromTreeUri(context, Uri.parse(uri)) }
+    return runCatching { SafPaths.directory(context, uri) }
       .getOrNull()
       ?.takeIf { it.isDirectory }
   }
@@ -87,7 +86,7 @@ object BackupWriter {
       val treePath = configuredPath(context)
       val (dir, dirPath) = resolveInsideTree(tree, treePath, pathOverride)
 
-      val file = dir.createFile("application/zip", name) ?: throw NoStorageAccess()
+      val file = SafPaths.create(dir, "application/zip", name) ?: throw NoStorageAccess()
 
       val categories = try {
         context.contentResolver.openOutputStream(file.uri)?.use {

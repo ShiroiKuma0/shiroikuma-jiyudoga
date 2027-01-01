@@ -389,6 +389,9 @@ const state = {
   // which size — see helpers/skuiFilters.js. Transferable like the section order above
   skuiFilterLayout: '{}',
   skuiFilterFold: '{}',
+  // the share dialog of the phone: the order of its pills, direct targets, hidden apps and edits,
+  // all in one — see helpers/skuiShare.js. Transferable
+  skuiShareTargets: '{}',
   // transcripts (白い熊, 2026-12-27): the Anthropic API key and the model that write the
   // readable transcript and summary. The key is in the backup on purpose (白い熊's choice)
   // and never in device sync, which carries no settings

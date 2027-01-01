@@ -340,9 +340,13 @@ async function exportFiles() {
   }
 }
 
-function share() {
-  if (!diagShare()) {
-    showToast(t('SKUI.Diag.Nothing stored'))
+async function share() {
+  try {
+    if (!await diagShare()) {
+      showToast(t('SKUI.Diag.Nothing stored'))
+    }
+  } catch (error) {
+    showToast(String(error))
   }
 }
 

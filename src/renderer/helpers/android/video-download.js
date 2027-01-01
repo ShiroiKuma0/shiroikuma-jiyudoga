@@ -6,10 +6,12 @@
 // afterwards, the same way the study directory works.
 
 import android from 'android'
+import { askDirectory, USER_CANCELED } from './fileDialog'
 import { awaitAsyncResult } from './jsinterface'
 import { blobToBase64 } from './utils'
 import { VideoDownloadError, runDownload } from '../download-common'
 import { buildDownloadFilename } from '../download-filename'
+import i18n from '../../i18n/index'
 import store from '../../store/index'
 import { diag } from '../diag'
 
@@ -22,8 +24,8 @@ async function ensureDownloadDirectory() {
   const existing = store.getters.getDownloadDirectoryTree
   if (existing) { return existing }
 
-  const response = await awaitAsyncResult(android.requestDirectoryAccessDialog())
-  if (response === 'USER_CANCELED') {
+  const response = await askDirectory(i18n.global.t('SKUI.Files.Purposes.Downloads'))
+  if (response === USER_CANCELED) {
     throw new VideoDownloadError('canceled')
   }
 

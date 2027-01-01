@@ -1,7 +1,10 @@
 package io.freetubeapp.freetube.helpers
 
+import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
+import androidx.documentfile.provider.DocumentFile
+import java.io.File
 
 /**
  * Fork (白い熊 自由動画): SAF tree ⇄ absolute path helpers, shared by the JS interface
@@ -11,11 +14,34 @@ import android.provider.DocumentsContract
 object SafPaths {
 
   /**
-   * Derives the absolute filesystem path of an ExternalStorageProvider tree uri.
+   * A chosen directory as a DocumentFile: a `file:` address from the app's own file dialog, or the
+   * tree address Android's picker gives (which every directory chosen before that dialog has).
+   */
+  fun directory(context: Context, address: String): DocumentFile? {
+    val uri = Uri.parse(address)
+    return if (uri.scheme == "file") {
+      uri.path?.let { DocumentFile.fromFile(File(it)) }
+    } else {
+      DocumentFile.fromTreeUri(context, uri)
+    }
+  }
+
+  /**
+   * Creates a file under exactly this name. On a `file:` directory DocumentFile appends the ending
+   * of the MIME type to a name that has it already ("x.zip.zip"), so no type is named there.
+   */
+  fun create(directory: DocumentFile, mimeType: String, name: String): DocumentFile? =
+    directory.createFile(if (directory.uri.scheme == "file") "*/*" else mimeType, name)
+
+  /**
+   * Derives the absolute filesystem path of an ExternalStorageProvider tree uri, or a `file:` one.
    * Returns "" for non-device providers (cloud, network, …), which have no path.
    */
   fun treeUriToPath(tree: String): String {
     val uri = try { Uri.parse(tree) } catch (_: Exception) { return "" }
+    if (uri.scheme == "file") {
+      return uri.path.orEmpty()
+    }
     if (uri.authority != "com.android.externalstorage.documents") {
       return ""
     }

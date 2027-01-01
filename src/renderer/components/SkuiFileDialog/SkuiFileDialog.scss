@@ -1,0 +1,1115 @@
+/*
+ * The file dialog. Every measure is the skill's ("File dialog"), in dp: `--fd` is one dp in the
+ * page's pixels, set by the component. Every colour is a role of the UI page's section "File
+ * dialog" (helpers/skui.js). None of the spaces is made larger without 白い熊's word.
+ */
+
+/* the linter does not know what dp() returns */
+/* stylelint-disable declaration-property-value-no-unknown, at-rule-prelude-no-invalid */
+
+/* ... and takes the nested selectors of different elements for one */
+/* stylelint-disable no-descending-specificity */
+
+@use 'sass:list';
+
+@function dp($values...) {
+  $out: ();
+
+  @each $value in $values {
+    $out: list.append($out, calc(#{$value} * var(--fd)), space);
+  }
+
+  @return $out;
+}
+
+.skfd {
+  background-color: var(--skui-file-surround);
+  box-sizing: border-box;
+  color: var(--skui-file-text);
+  inline-size: 100%;
+  inset-inline-start: 0;
+  line-height: 1.2;
+  padding: dp(10);
+  position: fixed;
+
+  /* the WebView loads the page scaled; font boosting would inflate the names */
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-text-size-adjust: none;
+  text-align: start;
+  text-size-adjust: none;
+  user-select: none;
+
+  /* over the app's own dialogs (201), under a filter chip that is being carried (300) */
+  z-index: 250;
+
+  *,
+  *::before {
+    box-sizing: border-box;
+  }
+
+  .skfdIcon {
+    block-size: dp(24);
+    flex: none;
+    inline-size: dp(24);
+  }
+
+  .skfdDirectoryIcon {
+    color: var(--skui-file-icon-directory);
+  }
+
+  .skfdNote {
+    color: var(--skui-file-info);
+  }
+
+  .skfdFault {
+    color: var(--skui-warning);
+    font-size: dp(14);
+    margin-inline: dp(18);
+    padding-block-start: dp(4);
+  }
+}
+
+/* as weak as the element alone: the filter head keeps the look of its own buttons */
+:where(.skfd) button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  margin: 0;
+  padding: 0;
+  text-align: start;
+}
+
+:where(.skfd) button:focus-visible {
+  outline: dp(2) solid var(--skui-focus-ring);
+  outline-offset: dp(-2);
+}
+
+:where(.skfd) input {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  margin: 0;
+  min-inline-size: 0;
+  outline: none;
+  padding: 0;
+  user-select: text;
+}
+
+:where(.skfd) p {
+  margin: 0;
+}
+
+.skfdPanel {
+  background-color: var(--skui-file-ground);
+  block-size: 100%;
+  border: dp(3) solid var(--skui-file-frame);
+  border-radius: dp(24);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- the head ------------------------------------------------------------------------------ */
+
+.skfdHead {
+  align-items: center;
+  border-block-end: dp(1) solid var(--skui-file-divider);
+  display: flex;
+  flex: none;
+  gap: dp(14);
+  padding: dp(12, 16);
+}
+
+.skfdRing {
+  align-items: center;
+  block-size: dp(50);
+  border: dp(2.5) solid;
+  border-radius: 50%;
+  display: flex;
+  flex: none;
+  inline-size: dp(50);
+  justify-content: center;
+
+  .skfd & .skfdIcon {
+    block-size: dp(28);
+    inline-size: dp(28);
+    padding: dp(2);
+  }
+}
+
+.skfdTint-save { color: var(--skui-file-icon-save); }
+.skfdTint-directory { color: var(--skui-file-icon-directory); }
+.skfdTint-open { color: var(--skui-file-icon-open); }
+
+.skfdHeadText {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.skfdTitle {
+  color: var(--skui-file-title);
+  font-size: dp(22);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skfdPurpose {
+  -webkit-box-orient: vertical;
+  color: var(--skui-file-info);
+  display: -webkit-box;
+  font-size: dp(14);
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  padding-block-start: dp(2);
+}
+
+/* ---- the tools ----------------------------------------------------------------------------- */
+
+.skfdMiddle {
+  flex: 1 1 0;
+  min-block-size: 0;
+  position: relative;
+}
+
+.skfdColumn {
+  block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-block: auto;
+  overflow-inline: hidden;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > * {
+    flex: none;
+  }
+}
+
+.skfdTools {
+  align-items: center;
+  block-size: dp(52);
+  display: flex;
+  padding-inline: dp(18, 8);
+}
+
+.skfdWhere {
+  color: var(--skui-file-title);
+  flex: 1 1 auto;
+  font-size: dp(20);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skfdTool {
+  align-items: center;
+  block-size: dp(44);
+  border-radius: 50%;
+  display: flex;
+  flex: none;
+  inline-size: dp(44);
+  justify-content: center;
+
+  .skfd &,
+  .skfd & .skfdIcon {
+    color: var(--skui-file-tool);
+  }
+}
+
+/* ---- pills --------------------------------------------------------------------------------- */
+
+.skfd .skfdPill {
+  align-items: center;
+  background-color: var(--skui-button-ground);
+  border: dp(1.25) solid var(--skui-button-frame);
+  border-radius: dp(100);
+  color: var(--skui-button-text);
+  display: inline-flex;
+  font-size: dp(16);
+  gap: dp(8);
+  padding: dp(9, 18);
+  white-space: nowrap;
+
+  .skfdIcon {
+    block-size: dp(20);
+    inline-size: dp(20);
+    padding: dp(1);
+  }
+
+  &.skfdSmallPill {
+    font-size: dp(14);
+    gap: dp(5);
+    padding: dp(5, 11);
+
+    .skfdIcon {
+      block-size: dp(18);
+      inline-size: dp(18);
+    }
+  }
+
+  /* the thick frame grows inwards: the pill keeps its size */
+  &.skfdMain {
+    border-color: var(--skui-button-main-frame);
+    border-width: dp(3);
+    color: var(--skui-button-main-text);
+    font-weight: 700;
+    padding: dp(7.25, 16.25);
+  }
+
+  &.skfdSmallPill.skfdMain {
+    padding: dp(3.25, 9.25);
+  }
+
+  &.skfdDanger {
+    border-color: var(--skui-button-danger);
+    color: var(--skui-button-danger);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.38;
+  }
+}
+
+/* ---- the search ---------------------------------------------------------------------------- */
+
+.skfdSearch {
+  align-items: center;
+  border: dp(1.25) solid var(--skui-file-box-frame);
+  border-radius: dp(100);
+  display: flex;
+  font-size: dp(16);
+  gap: dp(8);
+  margin-inline: dp(14);
+  padding-inline: dp(12, 6);
+
+  &:focus-within {
+    border-color: var(--skui-file-field-frame);
+  }
+
+  .skfd & .skfdIcon {
+    block-size: dp(18);
+    color: var(--skui-file-tool);
+    inline-size: dp(18);
+  }
+}
+
+.skfdSearchBox {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  position: relative;
+
+  .skfd & input {
+    caret-color: var(--skui-file-field-text);
+    color: transparent;
+    inline-size: 100%;
+    padding-block: dp(9);
+  }
+
+  .skfd & input::placeholder {
+    color: var(--skui-file-info);
+    opacity: 1;
+  }
+}
+
+.skfdMirror {
+  color: var(--skui-file-field-text);
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  margin-block-start: -0.6em;
+  pointer-events: none;
+  position: absolute;
+  white-space: pre;
+}
+
+/* bold by a stroke: real bold is wider, and the cursor would stand beside its letter */
+.skfdMirrorTags {
+  color: var(--skui-file-tags);
+  -webkit-text-stroke: dp(0.6) currentcolor;
+}
+
+.skfdClear {
+  align-items: center;
+  block-size: dp(32);
+  border-radius: 50%;
+  display: flex;
+  flex: none;
+  inline-size: dp(32);
+  justify-content: center;
+
+  .skfd & .skfdIcon {
+    block-size: dp(18);
+    inline-size: dp(18);
+  }
+}
+
+.skfdWays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: dp(5);
+  margin-inline: dp(14);
+  padding-block: dp(5, 8);
+}
+
+.skfdSign-name { color: var(--skui-file-sign-name); }
+.skfdSign-tags { color: var(--skui-file-tags); }
+.skfdSign-regex { color: var(--skui-file-sign-regex); }
+.skfd .skfdSign-help { color: var(--skui-file-sign-help); }
+
+.skfdSuggestions {
+  align-items: center;
+  display: flex;
+  gap: dp(5);
+  margin-block-start: dp(-3);
+  margin-inline: dp(14);
+  padding-block-end: dp(8);
+
+  > .skfdPill {
+    flex: none;
+  }
+}
+
+.skfdSuggestionsLine {
+  display: flex;
+  flex: 1 1 auto;
+  gap: dp(5);
+  min-inline-size: 0;
+  overflow-block: hidden;
+  overflow-inline: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.skfd .skfdTag {
+  border: dp(1.25) solid var(--skui-file-tags);
+  border-radius: dp(100);
+  flex: none;
+  font-size: dp(14);
+  padding: dp(4, 11);
+  white-space: nowrap;
+
+  &.skfdTagOn {
+    border-width: dp(3);
+    font-weight: 700;
+    padding: dp(2.25, 9.25);
+  }
+}
+
+.skfdTagAlso {
+  color: var(--skui-file-info);
+  font-size: dp(12);
+  font-weight: 400;
+}
+
+.skfdTagCount {
+  color: var(--skui-file-tags);
+  font-size: dp(12);
+  font-weight: 400;
+}
+
+/* ---- how to search, all tags --------------------------------------------------------------- */
+
+.skfdColumn > .skfdCover {
+  border: dp(1.25) solid var(--skui-file-frame);
+  border-radius: dp(16);
+  flex: 1 1 0;
+  font-size: dp(14);
+  margin: dp(0, 14, 4);
+  min-block-size: dp(96);
+  overflow-block: auto;
+  padding: dp(8, 14);
+
+  p {
+    padding-block-end: dp(4);
+  }
+}
+
+.skfdCoverHead {
+  align-items: center;
+  display: flex;
+  gap: dp(12);
+
+  > b {
+    font-size: dp(18);
+  }
+
+  > .skfdClear {
+    margin-inline-start: auto;
+  }
+}
+
+.skfdCoverWord {
+  color: var(--skui-file-info);
+  display: block;
+  font-weight: 700;
+  padding-block: dp(6, 4);
+}
+
+.skfdTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: dp(6);
+}
+
+.skfdHelpRows {
+  place-items: center start;
+  display: grid;
+  gap: dp(5, 14);
+  grid-template-columns: minmax(dp(170), max-content) 1fr;
+  padding-block-end: dp(4);
+}
+
+.skfd .skfdHelpSign {
+  color: var(--skui-file-tags);
+  font-weight: 700;
+  white-space: pre;
+}
+
+.skfdNarrow {
+  .skfdHelpRows {
+    gap: dp(3);
+    grid-template-columns: 1fr;
+
+    > span {
+      padding-block-end: dp(5);
+    }
+  }
+}
+
+/* ---- the path, the storage ----------------------------------------------------------------- */
+
+.skfdPath {
+  align-items: center;
+  border: dp(1.25) solid var(--skui-file-box-frame);
+  border-radius: dp(14);
+  color: var(--skui-file-info);
+  display: flex;
+  font-size: dp(15);
+  margin-inline: dp(14);
+  overflow: hidden;
+
+  .skfd & .skfdIcon {
+    block-size: dp(12);
+    inline-size: dp(18);
+  }
+
+  .skfdStorage {
+    align-items: center;
+    display: flex;
+    flex: none;
+    padding: dp(11, 0, 11, 12);
+    white-space: nowrap;
+
+    > span {
+      padding-inline-start: dp(8);
+    }
+
+    .skfdDirectoryIcon {
+      block-size: dp(22);
+      inline-size: dp(22);
+    }
+  }
+}
+
+.skfdSteps {
+  align-items: center;
+  display: flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-block: hidden;
+  overflow-inline: auto;
+  padding-inline-end: dp(8);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .skfd & button {
+    flex: none;
+    padding: dp(11, 8);
+    white-space: nowrap;
+  }
+
+  .skfd & button:last-child {
+    color: var(--skui-file-text);
+  }
+}
+
+.skfdRoom {
+  color: var(--skui-file-info);
+  font-size: dp(12);
+  padding: dp(8, 18, 0);
+}
+
+.skfdRoomWords {
+  display: flex;
+  gap: dp(8);
+  justify-content: space-between;
+}
+
+.skfdRoomBar {
+  background-color: var(--skui-file-row-line);
+  block-size: dp(3);
+  border-radius: dp(3);
+  display: block;
+  margin-block-start: dp(3);
+  overflow: hidden;
+
+  > span {
+    background-color: var(--skui-file-storage);
+    block-size: 100%;
+    display: block;
+  }
+}
+
+.skfdRoomLow {
+  .skfdRoomFree {
+    color: var(--skui-file-storage-low);
+  }
+
+  .skfdRoomBar > span {
+    background-color: var(--skui-file-storage-low);
+  }
+}
+
+.skfd .skfdFilters {
+  margin: dp(4, 14, 0);
+
+  /* its own sizes, but in dp as all of the dialog */
+  .skuiFilterCount { font-size: dp(15); }
+
+  .skuiFilterChip,
+  .skuiFilterToken,
+  .skuiFilterGroupHead,
+  .skuiShareBubble { font-size: dp(14); }
+
+  .skuiFilterNothing,
+  .skuiFilterPill { font-size: dp(13); }
+  .skuiFilterHelp { font-size: dp(12); }
+}
+
+/* ---- the list ------------------------------------------------------------------------------ */
+
+.skfdColumn > .skfdList {
+  border: dp(1.25) solid var(--skui-file-box-frame);
+  border-radius: dp(16);
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  margin: dp(10, 14, 4);
+
+  /* the head line and two entries stay, however little room there is; the column scrolls then */
+  min-block-size: dp(130);
+  overflow: hidden;
+}
+
+.skfdListHead {
+  align-items: center;
+  block-size: dp(48);
+  border-block-end: dp(1) solid var(--skui-file-divider);
+  color: var(--skui-file-info);
+  display: flex;
+  flex: none;
+  font-size: dp(14);
+  gap: dp(8);
+  justify-content: space-between;
+  padding-inline: dp(16, 8);
+}
+
+.skfdListBody {
+  flex: 1 1 0;
+  min-block-size: 0;
+  position: relative;
+}
+
+.skfdScroll {
+  block-size: 100%;
+  overflow-block: auto;
+  overflow-inline: hidden;
+  overscroll-behavior: contain;
+  padding-block-end: dp(8);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.skfd .skfdEmpty {
+  font-size: dp(15);
+  padding: dp(16);
+}
+
+.skfdGrid {
+  display: grid;
+}
+
+.skfd .skfdGroup {
+  align-items: center;
+  border-block-end: dp(1) solid var(--skui-file-row-line);
+  display: flex;
+  font-size: dp(15);
+  gap: dp(8);
+  inline-size: 100%;
+  padding: dp(6, 12);
+
+  .skfdIcon {
+    block-size: dp(18);
+    inline-size: dp(18);
+  }
+
+  > b {
+    overflow-wrap: anywhere;
+  }
+
+  > span {
+    color: var(--skui-file-info);
+  }
+}
+
+.skfd .skfdEntry {
+  color: var(--skui-file-text);
+  display: flex;
+  min-inline-size: 0;
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &.skfdBack {
+    color: var(--skui-file-file-text);
+  }
+}
+
+.skfdMark {
+  align-items: center;
+  border-radius: dp(12);
+  display: flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  position: relative;
+}
+
+/* the frame is laid over the entry, so that marking moves nothing */
+.skfdMarked::before {
+  border: dp(3) solid var(--skui-file-mark);
+  border-radius: dp(12);
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.skfdFacts {
+  color: var(--skui-file-info);
+  white-space: nowrap;
+}
+
+.skfd .skfdEntry-row,
+.skfd .skfdEntry-line {
+  border-block-end: dp(1) solid var(--skui-file-row-line);
+  padding-inline: dp(4);
+}
+
+.skfd .skfdEntry-row {
+  border-inline-end: dp(1) solid var(--skui-file-row-line);
+
+  &.skfdLastColumn {
+    border-inline-end: 0;
+  }
+
+  .skfdMark {
+    gap: dp(12);
+    padding: dp(3, 10);
+  }
+
+  .skfdIcon {
+    padding: dp(1);
+  }
+
+  .skfdText {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .skfdName {
+    -webkit-box-orient: vertical;
+    display: -webkit-box;
+    font-size: dp(16);
+    -webkit-line-clamp: 2;
+    line-height: calc(19 / 16);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  .skfdFacts {
+    font-size: dp(13);
+    line-height: calc(15 / 13);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.skfd .skfdEntry-line {
+  .skfdMark {
+    gap: dp(8);
+    padding: dp(1, 8);
+  }
+
+  /* 3 dp would cut the tails of the letters on so low a line */
+  .skfdMarked::before {
+    border-width: dp(2);
+  }
+
+  .skfdIcon {
+    block-size: dp(16);
+    inline-size: dp(16);
+    padding: dp(1);
+  }
+
+  .skfdName {
+    display: flex;
+    flex: 1 1 auto;
+    font-size: dp(14);
+    line-height: calc(17 / 14);
+    min-inline-size: 0;
+    white-space: pre;
+  }
+
+  .skfdCutHead {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .skfdCutTail {
+    flex: none;
+  }
+
+  .skfdFacts {
+    font-size: dp(12);
+    line-height: calc(16 / 12);
+  }
+}
+
+.skfdTiles {
+  padding-block-start: dp(2);
+}
+
+.skfd .skfdEntry-tile {
+  padding: dp(1);
+
+  .skfdMark {
+    align-self: flex-start;
+    flex-direction: column;
+    padding: dp(4, 4, 2);
+  }
+
+  .skfdPicture {
+    align-items: center;
+    aspect-ratio: 5 / 4;
+    border-radius: dp(8);
+    display: flex;
+    inline-size: 100%;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  &.skfdLarge .skfdPicture {
+    aspect-ratio: 4 / 3;
+  }
+
+  img {
+    block-size: 100%;
+    inline-size: 100%;
+    object-fit: cover;
+  }
+
+  &.skfdBack img {
+    opacity: 0.45;
+  }
+
+  .skfdIcon {
+    block-size: 100%;
+    inline-size: 100%;
+  }
+
+  .skfdName {
+    -webkit-box-orient: vertical;
+    display: -webkit-box;
+    font-size: dp(13);
+    inline-size: 100%;
+    -webkit-line-clamp: 2;
+    line-height: calc(15 / 13);
+    margin-block-start: dp(1);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .skfdFacts {
+    font-size: dp(12);
+    line-height: calc(14 / 12);
+  }
+}
+
+/* ---- the grip ------------------------------------------------------------------------------ */
+
+.skfdGripLine {
+  background-color: var(--skui-file-divider);
+  inline-size: dp(1.25);
+  inset-block: 0;
+  inset-inline-end: dp(2.5);
+  pointer-events: none;
+  position: absolute;
+}
+
+/* the element is what the finger can take: 20 dp wide, 10 dp longer at both ends */
+.skfdGrip {
+  box-sizing: content-box;
+  inline-size: dp(20);
+  inset-inline-end: 0;
+  margin-block-start: dp(-10);
+  padding-block: dp(10);
+  position: absolute;
+  touch-action: none;
+
+  .skfd & {
+    box-sizing: content-box;
+  }
+
+  &::before {
+    background-color: var(--skui-file-grip);
+    border-radius: dp(8);
+    content: '';
+    inline-size: dp(6);
+    inset-block: dp(10);
+    inset-inline-end: 0;
+    position: absolute;
+  }
+
+  &.skfdGripHeld::before {
+    inline-size: dp(8);
+  }
+}
+
+/* ---- the name, the foot -------------------------------------------------------------------- */
+
+.skfdField {
+  padding: dp(6, 14, 0);
+
+  label {
+    align-items: center;
+    color: var(--skui-file-label);
+    display: flex;
+    font-size: dp(14);
+    font-weight: 700;
+    gap: dp(6);
+    padding: dp(0, 4, 4);
+
+    .skfdIcon {
+      block-size: dp(16);
+      inline-size: dp(16);
+    }
+  }
+
+  .skfd & .skfdNameIcon {
+    color: var(--skui-file-icon-name);
+  }
+}
+
+.skfdFieldBox {
+  align-items: center;
+  border-radius: dp(14);
+  box-shadow: inset 0 0 0 dp(1.25) var(--skui-file-field-frame);
+  display: flex;
+  gap: dp(10);
+  padding: dp(2, 12);
+
+  &:focus-within {
+    box-shadow: inset 0 0 0 dp(2) var(--skui-file-field-frame);
+  }
+
+  .skfd & input {
+    color: var(--skui-file-field-text);
+    flex: 1 1 auto;
+    font-size: dp(17);
+    padding-block: dp(11);
+  }
+}
+
+.skfdFoot {
+  align-items: flex-end;
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: dp(8, 12);
+  justify-content: flex-end;
+  padding: dp(6, 14, 14);
+}
+
+/* ---- the menus ----------------------------------------------------------------------------- */
+
+.skfdMenuBeside {
+  inset: 0;
+  position: absolute;
+}
+
+.skfdMenu {
+  background-color: var(--skui-menu-ground);
+  border: dp(1.5) solid var(--skui-menu-frame);
+  border-radius: dp(18);
+  display: flex;
+  flex-direction: column;
+  gap: dp(8);
+  inset-inline-end: dp(14);
+  max-block-size: 100%;
+  max-inline-size: dp(250);
+  overflow-block: auto;
+  padding: dp(10);
+  position: absolute;
+
+  /* it ends inside the panel, however low what opened it stands */
+  inset-block-end: auto;
+
+  &.skfdMenuPlaces {
+    inset-inline: dp(14) auto;
+    max-inline-size: min(#{dp(360)}, calc(100% - #{dp(28)}));
+  }
+}
+
+.skfdMenuWord {
+  color: var(--skui-file-info);
+  flex: none;
+  font-size: dp(13);
+  padding: dp(2, 6, 0);
+}
+
+.skfd .skfdPill.skfdMenuRow {
+  border-color: var(--skui-menu-row-frame);
+  color: var(--skui-menu-label);
+  flex: none;
+  gap: dp(12);
+  min-block-size: dp(42);
+  padding: dp(6, 14);
+
+  &.skfdMain {
+    padding: dp(4.25, 12.25);
+  }
+
+  .skfdIcon {
+    block-size: dp(22);
+    inline-size: dp(22);
+  }
+
+  .skfdToolIcon {
+    color: var(--skui-file-tool);
+  }
+
+  .skfdTick {
+    block-size: dp(20);
+    inline-size: dp(20);
+  }
+}
+
+.skfdMenuText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+
+  > span {
+    line-height: 1.25;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  > .skfdMenuBelow {
+    color: var(--skui-file-info);
+    direction: rtl;
+    font-size: dp(12);
+    font-weight: 400;
+    text-align: end;
+  }
+}
+
+/* ---- the small questions ------------------------------------------------------------------- */
+
+.skfdPromptShade {
+  align-items: center;
+  background-color: var(--skui-dialog-scrim);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: dp(24);
+  position: absolute;
+}
+
+.skfdPrompt {
+  background-color: var(--skui-dialog-ground);
+  border: dp(3) solid var(--skui-dialog-frame);
+  border-radius: dp(24);
+  display: flex;
+  flex-direction: column;
+  font-size: dp(16);
+  gap: dp(10);
+  inline-size: 100%;
+  max-block-size: 100%;
+  max-inline-size: dp(480);
+  overflow-block: auto;
+  padding: dp(16);
+
+  .skfd & .skfdFault {
+    margin-inline: 0;
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    font-size: dp(14);
+    gap: dp(4);
+  }
+
+  .skfd & input {
+    border: dp(1.25) solid var(--skui-file-field-frame);
+    border-radius: dp(14);
+    color: var(--skui-file-field-text);
+    font-size: dp(16);
+    padding: dp(10, 12);
+  }
+}
+
+.skfdPromptTitle {
+  color: var(--skui-dialog-title);
+  font-size: dp(20);
+}
+
+.skfdPromptPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: dp(8, 12);
+  justify-content: flex-end;
+}
+
+/*
+ * Where a text is cut at its box, the tails of "g", "j" and "p" reach below so low a line. The box
+ * takes them in and gives the same back outside: nothing moves.
+ */
+.skfd :is(.skfdTitle, .skfdWhere, .skfdName, .skfdCutHead, .skfdMenuText > span) {
+  margin-block-end: dp(-2);
+  padding-block-end: dp(2);
+}

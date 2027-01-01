@@ -151,7 +151,7 @@ function setFamily(family) {
  */
 async function pickFontFile() {
   if (process.env.IS_ANDROID) {
-    const response = await requestOpenDialog(['*/*'])
+    const response = await requestOpenDialog(['ttf', 'otf'], t('SKUI.Font file'))
     if (response.canceled) { return null }
     const base64 = await awaitAsyncResult(android.readFileBase64(response.uri))
     return { filename: response.name, base64 }

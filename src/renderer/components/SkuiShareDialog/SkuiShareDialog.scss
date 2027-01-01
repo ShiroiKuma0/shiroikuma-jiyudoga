@@ -1,0 +1,718 @@
+/*
+ * The share dialog. The pills, menu rows, icons and the grip are the file dialog's
+ * (SkuiFileDialog.scss, loaded with it); the measures are the reference's in 書類管理
+ * (SkShareDialog.kt, SkScrollPane.kt, SkShareEditor.kt), in dp: `--fd` is one dp in the page's
+ * pixels. None of the spaces is made larger without 白い熊's word.
+ */
+
+/* the linter does not know what dp() returns */
+/* stylelint-disable declaration-property-value-no-unknown, at-rule-prelude-no-invalid */
+/* stylelint-disable no-descending-specificity */
+
+@use 'sass:list';
+
+@function dp($values...) {
+  $out: ();
+
+  @each $value in $values {
+    $out: list.append($out, calc(#{$value} * var(--fd)), space);
+  }
+
+  @return $out;
+}
+
+.skfd.sksh {
+  align-items: center;
+  color: var(--skui-dialog-text);
+  display: flex;
+  justify-content: center;
+  padding: dp(16, 24);
+}
+
+.skshPanel {
+  background-color: var(--skui-dialog-ground);
+  border: dp(3) solid var(--skui-dialog-frame);
+  border-radius: dp(24);
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-block-size: 100%;
+  max-inline-size: dp(720);
+  overflow: hidden;
+}
+
+.skshTitle {
+  align-items: center;
+  color: var(--skui-dialog-title);
+  display: flex;
+  flex: none;
+  font-size: dp(20);
+  gap: dp(10);
+  padding: dp(17, 19, 6);
+
+  .svg-inline--fa {
+    block-size: dp(22);
+    color: var(--skui-accent);
+    inline-size: dp(25);
+  }
+}
+
+.skfd.sksh input::placeholder {
+  color: var(--skui-note);
+  opacity: 1;
+}
+
+/* ---- the list ------------------------------------------------------------------------------ */
+
+.skshPane {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+  position: relative;
+}
+
+.skshScroll {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  overflow-block: auto;
+  overflow-inline: hidden;
+  overscroll-behavior: contain;
+
+  /* below the last line there is room for Cancel */
+  padding: dp(4, 10, 46);
+  position: relative;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.skshGrid {
+  display: grid;
+  gap: dp(6);
+  padding: dp(3);
+}
+
+.skfd .skshPill {
+  align-items: center;
+  background-color: var(--skui-button-ground);
+  border: dp(1.25) solid var(--skui-menu-row-frame);
+  border-radius: dp(100);
+  color: var(--skui-menu-label);
+  display: flex;
+  font-size: dp(16);
+  gap: dp(10);
+  min-inline-size: 0;
+  padding: dp(5.75, 12.75, 5.75, 10.75);
+
+  /* the thick frame grows inwards: the pill keeps its size */
+  &.skshThick {
+    border-width: dp(3);
+    font-weight: 700;
+    padding: dp(4, 11, 4, 9);
+  }
+
+  /* its place stays free under the one that is carried */
+  &.skshLifted {
+    opacity: 0.25;
+  }
+}
+
+/* the tails of "g", "j" and "p" are let in, and nothing moves */
+.skshName {
+  flex: 1 1 auto;
+  margin-block-end: dp(-2);
+  min-inline-size: 0;
+  overflow: hidden;
+  padding-block-end: dp(2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skfd .skshOpens {
+  block-size: dp(14);
+  flex: none;
+  inline-size: dp(10);
+}
+
+.skfd .skshIcon {
+  block-size: dp(28);
+  display: block;
+  flex: none;
+  inline-size: dp(28);
+  position: relative;
+}
+
+.skfd .skshAddIcon {
+  color: var(--skui-role-share);
+}
+
+.skfd .skshIconBase {
+  block-size: 100%;
+  display: block;
+  inline-size: 100%;
+  object-fit: contain;
+}
+
+.skfd .skshIconBase.svg-inline--fa {
+  padding: 6%;
+}
+
+.skfd .skshWithApp > .skshIconBase {
+  block-size: 86%;
+  inline-size: 86%;
+}
+
+.skshBadge {
+  background-color: var(--skui-dialog-ground);
+  block-size: 54%;
+  border-radius: 50%;
+  inline-size: 54%;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  padding: 4%;
+  position: absolute;
+
+  > img {
+    block-size: 100%;
+    display: block;
+    inline-size: 100%;
+    object-fit: contain;
+  }
+}
+
+.skfd .skshCarried {
+  background-color: var(--skui-dialog-ground);
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.skshFade {
+  inline-size: 100%;
+  inset-inline-start: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.skshFadeTop {
+  background: linear-gradient(var(--skui-dialog-ground), transparent);
+  block-size: dp(48);
+  inset-block-start: 0;
+}
+
+.skshFadeBottom {
+  background: linear-gradient(transparent, var(--skui-dialog-ground));
+  block-size: dp(80);
+  inset-block-end: 0;
+}
+
+.skshGripLine {
+  background-color: var(--skui-share-line);
+  inset-block-end: dp(4);
+  inset-inline-end: dp(5.375);
+}
+
+.skfd .skshGrip {
+  &::before {
+    background-color: var(--skui-share-grip);
+    box-shadow: 0 0 0 dp(1) var(--skui-dialog-ground);
+    inset-inline-end: dp(3);
+  }
+}
+
+.skshCorner {
+  display: flex;
+  gap: dp(12);
+  inset-block-end: dp(5);
+  inset-inline-end: dp(13);
+  pointer-events: none;
+  position: absolute;
+}
+
+.skfd .skshCancel {
+  background-color: var(--skui-dialog-ground);
+  block-size: dp(36);
+  font-size: dp(14);
+  padding-block: 0;
+  pointer-events: auto;
+}
+
+/* bare digits, the ground coming up softly around them: a framed count looks like a pill */
+.skshCount {
+  align-self: flex-start;
+  color: var(--skui-share-count);
+  font-size: dp(17);
+  font-weight: 700;
+  isolation: isolate;
+  line-height: dp(20);
+  margin-block-start: dp(-10);
+  position: relative;
+  white-space: nowrap;
+
+  &::before {
+    background-color: var(--skui-share-count-ground);
+    border-radius: dp(20);
+    content: '';
+    filter: blur(dp(4));
+    inset: dp(-6);
+    position: absolute;
+    z-index: -1;
+  }
+}
+
+/* ---- the apps ------------------------------------------------------------------------------ */
+
+.skshApps {
+  block-size: 100%;
+  max-inline-size: dp(560);
+}
+
+.skshAppsHead {
+  align-items: center;
+  display: flex;
+  flex: none;
+  gap: dp(8);
+  padding: dp(4, 13, 6);
+}
+
+.skshSearch {
+  align-items: center;
+  border: dp(1.25) solid var(--skui-field-frame);
+  border-radius: dp(100);
+  color: var(--skui-field-text);
+  display: flex;
+  flex: 1 1 auto;
+  font-size: dp(16);
+  gap: dp(8);
+  min-inline-size: 0;
+  padding-inline: dp(12, 6);
+
+  > .svg-inline--fa {
+    block-size: dp(18);
+    flex: none;
+  }
+
+  > input {
+    flex: 1 1 auto;
+    padding-block: dp(9);
+  }
+}
+
+.skshFound {
+  color: var(--skui-note);
+  flex: none;
+  font-size: dp(14);
+
+  > b {
+    color: var(--skui-field-text);
+  }
+}
+
+.skfd .skshClear {
+  align-items: center;
+  block-size: dp(32);
+  display: flex;
+  flex: none;
+  inline-size: dp(32);
+  justify-content: center;
+
+  > .svg-inline--fa {
+    block-size: dp(18);
+  }
+}
+
+.skfd .skshFamily {
+  align-items: center;
+  block-size: dp(38);
+  border: dp(1.25) solid var(--skui-section-base);
+  border-radius: 50%;
+  color: var(--skui-section-base);
+  display: flex;
+  flex: none;
+  font-size: dp(17);
+  inline-size: dp(38);
+  justify-content: center;
+
+  &.skshFamilyOn {
+    border-width: dp(3);
+    box-shadow: 0 0 dp(8) var(--skui-section-base);
+    font-weight: 700;
+  }
+}
+
+.skshAppsList {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: dp(6);
+  min-block-size: 0;
+  overflow-block: auto;
+  overflow-inline: hidden;
+  padding: dp(3, 13);
+
+  > .skshPill {
+    flex: none;
+    padding-block: dp(2.75);
+  }
+}
+
+.skshAppText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+
+  > .skshName {
+    flex: none;
+  }
+}
+
+.skshAppId {
+  color: var(--skui-note);
+  font-size: dp(12);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skfd .skshNothing {
+  color: var(--skui-note);
+  font-size: dp(15);
+  padding: dp(8);
+}
+
+/* ---- the menus ----------------------------------------------------------------------------- */
+
+.skshShade {
+  align-items: center;
+  background-color: var(--skui-dialog-scrim);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: dp(16, 24);
+  position: absolute;
+}
+
+.skshMenu {
+  gap: dp(8);
+  max-inline-size: dp(400);
+  overflow-block: auto;
+  padding: dp(16);
+}
+
+.skshMenuTitle {
+  color: var(--skui-dialog-title);
+  flex: none;
+  font-size: dp(18);
+  overflow-wrap: anywhere;
+}
+
+/* the name of the app is what matters in a row: it goes to a second line, never cut */
+.skfd .skshMenu .skfdMenuText > span {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.skfd .skshFootPill {
+  font-size: dp(14);
+  justify-content: center;
+}
+
+.skfd .skshMenuCancel {
+  align-self: flex-end;
+  flex: none;
+}
+
+/* ---- the question for the access to all files ---------------------------------------------- */
+
+.skshAccess {
+  max-inline-size: dp(420);
+}
+
+.skfd .skshAccessText {
+  font-size: dp(16);
+  line-height: 1.35;
+  margin: 0;
+  padding: dp(4, 19, 8);
+}
+
+/* ---- the editor ---------------------------------------------------------------------------- */
+
+.skshEditor {
+  max-inline-size: dp(560);
+}
+
+.skshForm {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow-block: auto;
+  overflow-inline: hidden;
+  padding: dp(4, 17, 8);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > * {
+    flex: none;
+  }
+}
+
+.skfd .skshCaution {
+  align-items: center;
+  border: dp(1.25) solid var(--skui-share-caution);
+  border-radius: dp(14);
+  color: var(--skui-share-caution);
+  display: flex;
+  font-size: dp(14);
+  gap: dp(8);
+  padding: dp(8, 12);
+
+  > .svg-inline--fa {
+    block-size: dp(18);
+    flex: none;
+  }
+}
+
+.skfd .skshPreview {
+  align-self: flex-start;
+  margin-block-start: dp(8);
+  max-inline-size: 100%;
+}
+
+.skshCaption {
+  color: var(--skui-note);
+  display: block;
+  font-size: dp(13);
+  padding: dp(12, 0, 4);
+}
+
+.skfd .skshSendTo {
+  align-self: flex-start;
+  font-size: dp(15);
+  max-inline-size: 100%;
+  padding: dp(5.75, 12.75, 5.75, 10.75);
+
+  .skshIcon {
+    block-size: dp(22);
+    inline-size: dp(22);
+  }
+}
+
+.skfd .skshNameField > input {
+  border: dp(1.25) solid var(--skui-field-frame);
+  border-radius: dp(14);
+  color: var(--skui-field-text);
+  font-size: dp(17);
+  inline-size: 100%;
+  padding: dp(9, 12);
+
+  &:focus {
+    border-width: dp(2);
+    padding: dp(8.25, 11.25);
+  }
+}
+
+.skshIcons {
+  display: grid;
+  gap: dp(6);
+  grid-template-columns: repeat(auto-fill, dp(44));
+}
+
+.skfd .skshIconChoice {
+  block-size: dp(44);
+  border: dp(1) solid var(--skui-share-choice-frame);
+  border-radius: dp(10);
+  color: var(--skui-menu-label);
+  padding: dp(8);
+
+  > .svg-inline--fa,
+  > .skshIcon {
+    block-size: 100%;
+    display: block;
+    inline-size: 100%;
+  }
+
+  > .svg-inline--fa {
+    padding: dp(1);
+  }
+
+  &.skshChosen {
+    border: dp(3) solid var(--skui-accent);
+    padding: dp(6);
+  }
+}
+
+/* side by side, under each other where they do not fit */
+.skshImagePills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: dp(6);
+  padding-block-start: dp(6);
+}
+
+.skfd .skshImagePill {
+  font-size: dp(14);
+  padding: dp(5, 12);
+
+  &.skfdMain {
+    padding: dp(3.25, 10.25);
+  }
+}
+
+.skshImage {
+  block-size: dp(20);
+  inline-size: dp(20);
+  object-fit: contain;
+}
+
+.skshPicker {
+  max-inline-size: dp(420);
+}
+
+.skshPickerSwatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: dp(6);
+  padding-block-start: dp(12);
+}
+
+.skshColours {
+  align-items: center;
+  display: flex;
+  gap: dp(6);
+  overflow-block: hidden;
+  overflow-inline: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > button {
+    flex: none;
+  }
+}
+
+.skshSwatch {
+  align-items: center;
+  block-size: dp(34);
+  border: dp(1) solid var(--skui-share-choice-frame);
+  border-radius: 50%;
+  color: var(--skui-dialog-text);
+  display: flex;
+  flex: none;
+  font-size: dp(16);
+  inline-size: dp(34);
+  justify-content: center;
+}
+
+.skshSwatchOwn {
+  background-color: var(--skui-menu-label);
+}
+
+.skshSwatchMany {
+  background: linear-gradient(135deg, var(--skui-role-block), var(--skui-role-share), var(--skui-role-contact), var(--skui-role-message));
+}
+
+/* the chosen one has a ring with the ground between, so that yellow shows it too */
+.skfd .skshSwatchButton {
+  block-size: dp(34);
+  border-radius: 50%;
+  inline-size: dp(34);
+
+  &.skshChosen {
+    border: dp(3) solid var(--skui-accent);
+    padding: dp(2);
+
+    > .skshSwatch {
+      block-size: dp(24);
+      inline-size: dp(24);
+    }
+  }
+}
+
+.skfd .skshOwnColours {
+  align-items: center;
+  border: dp(1.25) solid var(--skui-button-frame);
+  border-radius: dp(100);
+  display: flex;
+  font-size: dp(14);
+  gap: dp(6);
+  margin-inline-end: dp(2);
+  padding: dp(2.75, 10.75, 2.75, 2.75);
+  white-space: nowrap;
+
+  &.skshChosen {
+    border: dp(3) solid var(--skui-accent);
+    font-weight: 700;
+    padding: dp(1, 9, 1, 1);
+  }
+}
+
+.skshMixer {
+  align-items: center;
+  display: grid;
+  font-size: dp(14);
+  gap: dp(4, 8);
+  grid-template-columns: auto 1fr dp(28);
+  padding-block-start: dp(6);
+
+  > input {
+    accent-color: var(--skui-accent);
+    inline-size: 100%;
+  }
+
+  > :nth-child(3n) {
+    text-align: end;
+  }
+}
+
+.skshSwitchRow {
+  align-items: center;
+  display: flex;
+  font-size: dp(16);
+  gap: dp(12);
+  padding-block: dp(4);
+
+  &.skshDimmed {
+    opacity: 0.38;
+  }
+}
+
+/* the outlined pill with a dot: right when on, left when off */
+.skfd .skshSwitch {
+  appearance: none;
+  background: radial-gradient(circle at dp(12) 50%, var(--skui-switch-off) dp(6), transparent dp(6.5));
+  block-size: dp(24);
+  border: dp(2) solid var(--skui-switch-off);
+  border-radius: dp(100);
+  flex: none;
+  inline-size: dp(44);
+
+  &:checked {
+    background: radial-gradient(circle at dp(28) 50%, var(--skui-accent) dp(6), transparent dp(6.5));
+    border-color: var(--skui-accent);
+  }
+}
+
+.skshFoot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: dp(8);
+  padding: dp(8, 17, 13);
+}
+
+.skshFootEnd {
+  display: flex;
+  gap: dp(8);
+  margin-inline-start: auto;
+}

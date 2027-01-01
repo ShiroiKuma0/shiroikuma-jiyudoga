@@ -210,7 +210,15 @@ export async function diagExport() {
 
   if (process.env.IS_ANDROID) {
     const { awaitAsyncResult } = await import('./android/jsinterface')
-    const result = await awaitAsyncResult(android.diagExport())
+    const { askDirectory, files, USER_CANCELED } = await import('./android/fileDialog')
+    const { default: i18n } = await import('../i18n/index')
+    let result
+    if (files().isAvailable()) {
+      const directory = await askDirectory(i18n.global.t('SKUI.Files.Purposes.Diagnostics'), '/sdcard/tmp')
+      result = directory === USER_CANCELED ? '' : await awaitAsyncResult(android.diagExportTo(directory))
+    } else {
+      result = await awaitAsyncResult(android.diagExport())
+    }
 
     return result === 'USER_CANCELED' || result === '' ? null : result
   }
@@ -220,9 +228,12 @@ export async function diagExport() {
   return result?.path ?? null
 }
 
-/** Android: the share sheet with every file. @returns {boolean} false when nothing is recorded */
-export function diagShare() {
-  return process.env.IS_ANDROID ? android.diagShare() : false
+/** Android: the share dialog with every file. @returns {Promise<boolean>} false when nothing is recorded */
+export async function diagShare() {
+  if (!process.env.IS_ANDROID) return false
+
+  const { shareDiagnostics } = await import('./android/shareDialog')
+  return await shareDiagnostics()
 }
 
 /** Desktop: the diag directory in the file manager. */

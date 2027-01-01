@@ -1,5 +1,4 @@
-import android from 'android'
-import { awaitAsyncResult } from './jsinterface'
+import { askOpenFile, askSaveFile } from './fileDialog'
 import { readFile } from './storage'
 
 export const MIME_TYPES = {
@@ -9,7 +8,6 @@ export const MIME_TYPES = {
   opml: 'application/octet-stream',
   xml: 'text/xml'
 }
-export const FILE_TYPES = Object.fromEntries(Object.entries(MIME_TYPES).map(([key, value]) => [value, key]))
 
 /**
  * @typedef SaveDialogResponse
@@ -20,62 +18,54 @@ export const FILE_TYPES = Object.fromEntries(Object.entries(MIME_TYPES).map(([ke
  * @property {Function?} text
  */
 
+const CANCELED = {
+  canceled: true,
+  type: 'USER_CANCELED',
+  uri: null,
+  name: null,
+  text: null
+}
+
 /**
- * Handles the response of a `requestDialog` function from the bridge
- * @param {string} promiseId
+ * Asks where to save a file, in the one file dialog
+ * @param {string} fileName the suggested name
+ * @param {string} fileType mime type
+ * @param {string} purpose what is saved: the line under the dialog's title
  * @returns {Promise<SaveDialogResponse>} either a uri based on the user's input or a cancelled response
  */
-async function handleDialogResponse(promiseId) {
-  // await the promise returned from the ☕ bridge
-  let response = await awaitAsyncResult(promiseId)
-  // handle case if user cancels prompt
-  if (response === 'USER_CANCELED') {
-    return {
-      canceled: true,
-      type: 'USER_CANCELED',
-      uri: null,
-      name: null,
-      text: null
-    }
-  } else {
-    response = JSON.parse(response)
-    let typedUri = response?.uri
-    if (response?.type in FILE_TYPES) {
-      typedUri = `${typedUri}.${FILE_TYPES[response?.type]}`
-    }
-    return {
-      canceled: false,
-      type: 'SUCCESS',
-      uri: response.uri,
-      name: response.fileName,
-      async text() {
-        return await readFile(response.uri)
-      }
-    }
+export async function requestSaveDialog(fileName, fileType, purpose) {
+  const response = await askSaveFile(purpose, fileName, fileType)
+  if (response === null) { return CANCELED }
+
+  return {
+    canceled: false,
+    type: 'SUCCESS',
+    uri: response.uri,
+    name: fileName,
+    text: null
   }
 }
 
 /**
- * Requests a save file dialog
- * @param {string} fileName name of requested file
- * @param {string} fileType mime type
+ * Asks for a file to open, in the one file dialog
+ * @param {string[] | null} endings which files can be taken, by their ending; null for every file
+ * @param {string} purpose which file is asked for: the line under the dialog's title
  * @returns {Promise<SaveDialogResponse>} either a uri based on the user's input or a cancelled response
  */
-export function requestSaveDialog(fileName, fileType) {
-  // request a 💾save dialog
-  const promiseId = android.requestSaveDialog(fileName, fileType)
-  return handleDialogResponse(promiseId)
-}
+export async function requestOpenDialog(endings, purpose) {
+  const mimeTypes = endings === null
+    ? ['*/*']
+    : Array.from(new Set(endings.map((type) => MIME_TYPES[type] ?? '*/*')))
+  const response = await askOpenFile(purpose, endings, mimeTypes)
+  if (response === null) { return CANCELED }
 
-/**
- * Requests an open file dialog
- * @param {string[]} fileTypes mime type of acceptable inputs
- * @returns {Promise<SaveDialogResponse>} either a uri based on the user's input or a cancelled response
- */
-export function requestOpenDialog(fileTypes) {
-  const types = Array.from(new Set(fileTypes.map((type) => type in MIME_TYPES ? MIME_TYPES[type] : type)))
-
-  // request a 🗄file open dialog
-  const promiseId = android.requestOpenDialog(types.join(','))
-  return handleDialogResponse(promiseId)
+  return {
+    canceled: false,
+    type: 'SUCCESS',
+    uri: response.uri,
+    name: response.fileName,
+    async text() {
+      return await readFile(response.uri)
+    }
+  }
 }

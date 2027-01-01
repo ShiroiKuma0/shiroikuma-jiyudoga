@@ -21,6 +21,8 @@ import io.freetubeapp.freetube.helpers.spoofDesktopUserAgent
 import io.freetubeapp.freetube.javascript.FreeTubeJavaScriptInterface
 import io.freetubeapp.freetube.javascript.dispatchEvent
 import io.freetubeapp.freetube.diag.Diag
+import io.freetubeapp.freetube.files.FileDialogInterface
+import io.freetubeapp.freetube.share.ShareInterface
 import org.json.JSONObject
 
 @SuppressLint("ViewConstructor")
@@ -62,6 +64,10 @@ class FreeTubeWebView (
     settings.javaScriptEnabled = true
     // add the JavaScript interface
     addJavascriptInterface(jsInterface, "Android")
+    // the disk behind the one file dialog
+    addJavascriptInterface(FileDialogInterface(context, this, jsInterface.jsCommunicator), "AndroidFiles")
+    // the apps behind the share dialog
+    addJavascriptInterface(ShareInterface(context, this, jsInterface.jsCommunicator), "AndroidShare")
 
     // this is the 🥃 special sauce that makes local api streaming a possibility
     @Suppress("DEPRECATION")

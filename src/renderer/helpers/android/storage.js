@@ -1,4 +1,6 @@
 import android from 'android'
+import i18n from '../../i18n/index'
+import { askDirectory, USER_CANCELED } from './fileDialog'
 import { awaitAsyncResult } from './jsinterface'
 import { blobToBase64, reverseObject } from './utils'
 
@@ -207,8 +209,8 @@ export async function updateFilesInCurrentDataDirectory(files) {
  * @returns {Promise<DirectoryHandle & {canceled: boolean}>}
  */
 async function requestDirectoryAccessDialog() {
-  const uri = await awaitAsyncResult(android.requestDirectoryAccessDialog())
-  if (uri === 'USER_CANCELED') {
+  const uri = await askDirectory(i18n.global.t('SKUI.Files.Purposes.Data'))
+  if (uri === USER_CANCELED) {
     return {
       canceled: true
     }

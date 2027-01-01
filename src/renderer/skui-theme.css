@@ -810,3 +810,12 @@ input[type='range'] {
   background-color: var(--skui-warning) !important;
   color: var(--skui-background) !important;
 }
+
+/* upstream's "Return to Settings Menu" on a narrow screen came with the browser's own look; its
+   size stays, the 2px are what the browser's frame took */
+.settingsSearchMobileRow button.returnToMenuMobileButton {
+  background-color: var(--skui-button-ground);
+  border: 2px solid var(--skui-button-frame);
+  border-radius: 100px;
+  color: var(--skui-accent);
+}

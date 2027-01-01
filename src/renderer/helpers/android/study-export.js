@@ -8,7 +8,7 @@
 // with the desktop/yosuga path).
 
 import android from 'android'
-import { awaitAsyncResult } from './jsinterface'
+import { askDirectory, USER_CANCELED } from './fileDialog'
 import { writeFile } from './storage'
 import { buildStudySubtitles } from '../study-subtitles'
 import { muxStudyMkv } from '../study-mux'
@@ -20,6 +20,7 @@ import {
   pickCaptionTrack,
   pickStreamUrl
 } from '../study-export-common'
+import i18n from '../../i18n/index'
 import store from '../../store/index'
 
 export { StudyExportError, buildStudyBaseName }
@@ -33,8 +34,8 @@ async function ensureStudyDirectory() {
   let tree = store.getters.getStudyDirectoryTree
 
   if (!tree) {
-    const response = await awaitAsyncResult(android.requestDirectoryAccessDialog())
-    if (response === 'USER_CANCELED') {
+    const response = await askDirectory(i18n.global.t('SKUI.Files.Purposes.Study'))
+    if (response === USER_CANCELED) {
       throw new StudyExportError('canceled')
     }
     tree = response

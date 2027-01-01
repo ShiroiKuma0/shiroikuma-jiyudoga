@@ -31,7 +31,10 @@
       class="skuiFilterTop"
       :class="{ skuiFilterSticky: sticky }"
     >
-      <div class="skuiFilterField">
+      <div
+        v-if="showField"
+        class="skuiFilterField"
+      >
         <FontAwesomeIcon
           :icon="['fas', 'search']"
           class="skuiFilterFieldIcon"
@@ -79,11 +82,51 @@
         </button>
       </div>
 
+      <!-- the share bar: one segment for each exclusive state, as wide as its share -->
+      <div
+        v-if="shares.length > 0"
+        class="skuiShareBar"
+      >
+        <button
+          v-for="share in shares"
+          :key="share.option.value"
+          class="skuiShare"
+          :class="{ skuiShareOn: share.on, skuiShareDim: share.dim }"
+          :style="{ ...tintOf(share.group, share.option), flexGrow: share.option.count }"
+          type="button"
+          :aria-label="`${share.option.label} ${share.option.count}`"
+          :aria-pressed="share.on"
+          @pointerdown="holdShare(share)"
+          @contextmenu.prevent
+          @click="tapChip(share.group, share.option)"
+        >
+          <span
+            v-if="heldShare === share.option.value"
+            class="skuiShareBubble"
+          >
+            <FontAwesomeIcon
+              :icon="iconOf(share.group, share.option)"
+              class="skuiFilterChipIcon"
+            />
+            {{ share.option.label }} {{ formatNumber(share.option.count) }}
+          </span>
+        </button>
+      </div>
+
       <div
         v-if="groups.length > 0"
         ref="row"
         class="skuiFilterRow"
       >
+        <span
+          v-if="!showField && found !== null"
+          class="skuiFilterCount"
+        >
+          <b class="skuiFilterFound">{{ formatNumber(found) }}</b><span
+            v-if="total !== null"
+            class="skuiFilterTotal"
+          > / {{ formatNumber(total) }}</span>
+        </span>
         <div class="skuiFilterRowMiddle">
           <template v-if="showTokens">
             <span
@@ -91,6 +134,7 @@
               :key="token.id"
               class="skuiFilterToken"
               :class="colorClass(token.group)"
+              :style="tintOf(token.group, token.option)"
             >
               <FontAwesomeIcon
                 :icon="iconOf(token.group, token.option)"
@@ -115,6 +159,7 @@
               :data-pin="pin.id"
               class="skuiFilterChip skuiFilterPin"
               :class="[colorClass(pin.group), { skuiFilterSlot: dragId === pin.id }]"
+              :style="tintOf(pin.group, pin.option)"
               type="button"
               @pointerdown="press($event, { kind: 'pin', group: pin.group.key, value: pin.option.value })"
               @contextmenu.prevent
@@ -131,6 +176,16 @@
             class="skuiFilterNothing"
           >{{ t('SKUI.Filters.Nothing is on') }}</span>
         </div>
+        <button
+          v-if="!showField && onCount > 1"
+          class="skuiFilterPill"
+          type="button"
+          :title="t('SKUI.Filters.Clear filters')"
+          @click="clearAll"
+        >
+          <FontAwesomeIcon :icon="['fas', 'xmark']" />
+          {{ t('SKUI.Filters.Clear') }}
+        </button>
         <button
           class="skuiFilterFold"
           :class="{ skuiFilterFoldOpen: isOpen }"
@@ -161,6 +216,7 @@
         :data-group="group.key"
         class="skuiFilterLine"
         :class="[colorClass(group), { skuiFilterLineSlot: dragKind === 'group' && dragGroup === group.key }]"
+        :style="tintOf(group)"
       >
         <span
           class="skuiFilterGroupHead"
@@ -186,6 +242,7 @@
               skuiFilterOn: isOn(group, option),
               skuiFilterSlot: dragId === chipId(group.key, option.value)
             }"
+            :style="tintOf(group, option)"
             type="button"
             :aria-pressed="isOn(group, option)"
             @pointerdown="press($event, { kind: 'chip', group: group.key, value: option.value })"
@@ -231,7 +288,7 @@
         v-if="ghost"
         class="skuiFilterChip skuiFilterGhost"
         :class="colorClass(ghost.group)"
-        :style="{ left: `${ghost.x}px`, top: `${ghost.y}px`, width: `${ghost.width}px`, height: `${ghost.height}px` }"
+        :style="{ ...tintOf(ghost.group, ghost.option), left: `${ghost.x}px`, top: `${ghost.y}px`, width: `${ghost.width}px`, height: `${ghost.height}px` }"
         aria-hidden="true"
       >
         <FontAwesomeIcon
@@ -275,6 +332,8 @@ import { openUiSettingsTab } from '../../helpers/skuiTabs'
  * @property {string} label
  * @property {string[]} [icon] its own icon; the group's otherwise
  * @property {number} [count] shown on the chip, only where it is cheap to count
+ * @property {string} [tint] its own colour, as a CSS value; the group's otherwise
+ * @property {string} [help] what the chip says when it is held; the general words otherwise
  */
 
 /**
@@ -284,6 +343,8 @@ import { openUiSettingsTab } from '../../helpers/skuiTabs'
  * @property {string[]} icon
  * @property {'base' | 'controls' | 'words' | 'frame' | 'reach' | 'warning' | 'flash'} color
  *   one of the seven section colours, by what the group means
+ * @property {string} [tint] a CSS value in the place of `color`
+ * @property {boolean} [fixed] its chips keep the order they are given in; they can still be pinned
  * @property {boolean} [multi] any number of chips on; otherwise exactly one is chosen
  * @property {string} [defaultValue] one-choice groups: the chip that means "no filter" — it is
  *   the first chip, fixed there, and choosing it is not something "on"
@@ -330,6 +391,21 @@ const props = defineProps({
     type: Boolean,
     default: true
   },
+  /** false where the search has a field of its own: the count then stands in the row */
+  showField: {
+    type: Boolean,
+    default: true
+  },
+  /** the one-choice group whose options are the exclusive states of the share bar */
+  shareGroup: {
+    type: String,
+    default: ''
+  },
+  /** false where the owner says what a held chip does (`explain`): under a dialog, ours is not seen */
+  explainsItself: {
+    type: Boolean,
+    default: true
+  },
   /** the pins a screen shows before anything is arranged: `<group>:<value>` */
   defaultPins: {
     type: Array,
@@ -337,7 +413,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['update:query', 'submit', 'set'])
+const emit = defineEmits(['update:query', 'submit', 'set', 'explain', 'fold'])
 
 const { t, locale } = useI18n()
 
@@ -359,7 +435,13 @@ function chipId(group, value) {
 
 /** @param {FilterGroup} group */
 function colorClass(group) {
-  return `skuiFilterColor-${group.color}`
+  return group.color ? `skuiFilterColor-${group.color}` : null
+}
+
+/** @param {FilterGroup} group @param {FilterOption} [option] */
+function tintOf(group, option) {
+  const tint = option?.tint ?? group.tint
+  return tint ? { '--fc': tint } : null
 }
 
 /** @param {FilterGroup} group @param {FilterOption} option */
@@ -381,6 +463,48 @@ function isActive(group, option) {
   return isOn(group, option) && (group.multi || option.value !== group.defaultValue)
 }
 
+// ---- the share bar -----------------------------------------------------------------------------
+
+const shares = computed(() => {
+  const group = props.groups.find(item => item.key === props.shareGroup)
+  if (!group) return []
+
+  return group.options
+    .filter(option => option.value !== group.defaultValue && option.count > 0)
+    .map(option => ({
+      group,
+      option,
+      on: isActive(group, option),
+      dim: group.value !== group.defaultValue && !isOn(group, option)
+    }))
+})
+
+const heldShare = ref(null)
+
+/** Held, a segment says which state it is. */
+function holdShare(share) {
+  const timer = setTimeout(() => { heldShare.value = share.option.value }, LONG_PRESS_MS)
+  const end = () => {
+    clearTimeout(timer)
+    window.removeEventListener('pointerup', end)
+    window.removeEventListener('pointercancel', end)
+    if (heldShare.value === null) return
+    // reading what a segment is does not choose it
+    window.addEventListener('click', stopClick, { capture: true, once: true })
+    setTimeout(() => {
+      window.removeEventListener('click', stopClick, { capture: true })
+      heldShare.value = null
+    }, 50)
+  }
+  window.addEventListener('pointerup', end)
+  window.addEventListener('pointercancel', end)
+}
+
+/** @param {Event} event */
+function stopClick(event) {
+  event.stopPropagation()
+}
+
 // ---- the stored arrangement ------------------------------------------------------------------
 
 /** A live copy of the arrangement while something is dragged; the stored one otherwise. */
@@ -399,7 +523,7 @@ const shownGroups = computed(() => {
 
 /** @param {FilterGroup} group */
 function optionsOf(group) {
-  const stored = layout.value.chips[group.key] ?? []
+  const stored = group.fixed ? [] : layout.value.chips[group.key] ?? []
 
   if (group.multi || group.defaultValue === undefined) {
     return applyStoredOrder(group.options, stored, option => option.value)
@@ -514,6 +638,9 @@ defineExpose({ focus })
 const fold = ref(filterFoldOf(props.screen))
 const isOpen = computed(() => fold.value.open)
 const isAll = computed(() => fold.value.all)
+
+// for an owner that makes room while the filters are open
+watch(isOpen, (open) => emit('fold', open), { immediate: true })
 
 function toggleOpen() {
   fold.value = { ...fold.value, open: !fold.value.open }
@@ -662,6 +789,7 @@ function lift() {
 
   ghost.value = {
     group,
+    option,
     icon: option ? iconOf(group, option) : group.icon,
     label: option ? option.label : group.title,
     x: rect.left,
@@ -804,6 +932,8 @@ function moveChip(x, y) {
     preview.value = { ...preview.value, pins: pinsAtLift.slice() }
   }
 
+  if (group.fixed) return
+
   const line = under.value?.querySelector(`[data-chips="${CSS.escape(dragGroup.value)}"]`)
   const lineRect = line?.getBoundingClientRect()
 
@@ -849,7 +979,7 @@ function onPointerUp() {
       // a one-choice group's "All" is fixed first and not stored
       chips: Object.fromEntries(props.groups.map(item => [
         item.key,
-        next.chips[item.key].filter(value => item.multi || value !== item.defaultValue)
+        item.fixed ? [] : next.chips[item.key].filter(value => item.multi || value !== item.defaultValue)
       ])),
       pins: next.pins,
     })
@@ -910,12 +1040,19 @@ function explain(group, option) {
 
   if (!option) {
     explained.value = t('SKUI.Filters.Explain group', { group: group.title })
+  } else if (option.help) {
+    explained.value = option.help
   } else if (!group.multi && option.value === group.defaultValue) {
     explained.value = t('SKUI.Filters.Explain all', { filter: option.label, group: group.title })
   } else if (group.multi) {
     explained.value = t('SKUI.Filters.Explain switch', { filter: option.label, group: group.title })
   } else {
     explained.value = t('SKUI.Filters.Explain choice', { filter: option.label, group: group.title })
+  }
+
+  if (!props.explainsItself) {
+    emit('explain', explained.value)
+    explained.value = ''
   }
 }
 

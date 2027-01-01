@@ -1,10 +1,11 @@
 package io.freetubeapp.freetube.javascript
 
 import android.webkit.WebView
+import java.util.concurrent.ConcurrentHashMap
 
 class AsyncJSCommunicator(givenWebView: WebView) {
   private val webView = givenWebView
-  private var syncMessages: MutableMap<String, String> = HashMap()
+  private var syncMessages: MutableMap<String, String> = ConcurrentHashMap()
 
   /**
    * resolves a js promise given the id
@@ -20,6 +21,19 @@ class AsyncJSCommunicator(givenWebView: WebView) {
   fun reject(id: String, message: String) {
     syncMessages[id] = message
     webView.dispatchEvent("$id-reject")
+  }
+
+  /*
+   * The same two for the file dialog, whose answers may come while a name is being typed: through
+   * evaluateJavascript, since loading a `javascript:` address can put the keyboard away.
+   */
+  fun resolveQuietly(id: String, message: String) = quietly(id, "resolve", message)
+
+  fun rejectQuietly(id: String, message: String) = quietly(id, "reject", message)
+
+  private fun quietly(id: String, outcome: String, message: String) {
+    syncMessages[id] = message
+    webView.post { webView.evaluateJavascript("window.dispatchEvent(new Event('$id-$outcome'))", null) }
   }
 
   /**

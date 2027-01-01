@@ -15,6 +15,17 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 ## Unreleased
 
+### 白い熊 自由動画
+
+- **One file dialog (Android):** saving a file, opening one and choosing a directory now happen in the app's own dialog, the same one as in the sister apps, instead of Android's picker — for the download, study, backup, diagnostics and data directories, the backups, subscriptions, playlists and history to import or export, the screenshots, the console log, the font file and the YouTube cookies. It takes almost the whole screen and has five looks (columns, one column, compact, tiles, large tiles), four orders, the storages and the directories used last, and a typed path. Without the access to all files Android's picker is used as before.
+- **Search in the file dialog:** by a part of the name, by tags, codes and years (`name -- tags`), or by a regular expression, in the open directory and everything below it, with filters by kind, code, year and tag. The tag list, an Org file, is chosen in the 白い熊 UI settings under “File dialog”, where all colours of the dialog are too.
+- **Our own share dialog (Android):** sharing the console log or the Diagnostics files opens the app's own dialog instead of Android's share sheet. Every app that takes the files is a pill with its icon, in two columns on a wide screen. Holding a pill and moving it changes the order; holding it and letting go opens a menu to edit it, move it to the top or bottom, or hide it.
+- **Direct targets:** “Add…” puts one destination inside another app, such as a paired device of 白い熊 魔法絨毯 or a chat of 白い熊 GNU Jami, into the share dialog as a pill of its own.
+- **Editor of the share pills:** name, icon and colour of every pill can be changed. The icon is the app's own, one of 25 glyphs, the icon of any app or any picture; the colour comes from swatches or a picker with RGB sliders, a hex field and the pill as a live preview, and can be used for the frame and the text too. Order, targets and changes are part of the backup.
+- **The access to all files is asked for at the start (Android):** while it is not granted, the app asks for it once at every start, in a dialog of its own; “Grant” opens Android's page for this app. After “Not now” Android's picker is used in place of the file dialog. The 白い熊 UI settings show the present state under “File dialog”.
+- **Settings on a narrow screen:** the button back to the settings menu is drawn in the theme instead of white.
+- **Importing a font file works again on Android:** the native part had been lost in the merge of FreeTubeAndroid 0.25.1.1.
+
 ## 0.26.1.1+2026-12-29.21-52.gbf262cad+2026-11-15.13-31.gdb559aa7+002 — 2026-12-31
 
 Built on FreeTube `bf262cad3` (2026-12-29) + FreeTubeAndroid `db559aa7` (2026-11-15). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).

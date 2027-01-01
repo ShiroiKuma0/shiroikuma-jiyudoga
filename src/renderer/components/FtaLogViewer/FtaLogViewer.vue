@@ -99,6 +99,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { isColourDark } from '../../helpers/android/utils'
 import { getConsoleLogs } from '../../helpers/android/system'
 import { copyToClipboard, showToast, writeFileWithPicker } from '../../helpers/utils'
+import { shareTextFile } from '../../helpers/android/shareDialog'
 import { requestSaveDialog } from '../../helpers/android/dialogs'
 import { writeFile } from '../../helpers/android/storage'
 import { useI18n } from 'vue-i18n'
@@ -276,7 +277,7 @@ async function saveAll() {
       // Deliberately not `writeFileWithPicker`: it asks SAF for application/octet-stream, and
       // SAF rewrites a new file's extension from the MIME type it was created with — which
       // would land this .txt as a binary blob no reader opens by default.
-      const response = await requestSaveDialog(logFileName(), 'text/plain')
+      const response = await requestSaveDialog(logFileName(), 'text/plain', t('Log Viewer.Console Log'))
 
       if (response.canceled) {
         return
@@ -309,7 +310,7 @@ async function shareAll() {
     return
   }
 
-  const failure = android.shareFile(logFileName(), 'text/plain', text)
+  const failure = await shareTextFile(logFileName(), 'text/plain', text)
 
   if (failure) {
     showToast(`${t('Log Viewer.Log share failed')}: ${failure}`)

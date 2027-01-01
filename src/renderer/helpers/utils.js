@@ -318,7 +318,7 @@ export async function readFileWithPicker(
         extensions.push(value.substring(1))
       }
     }
-    const dialogResponse = await requestOpenDialog(extensions)
+    const dialogResponse = await requestOpenDialog(extensions, fileTypeDescription)
     if (!dialogResponse.canceled) {
       file = dialogResponse
     }
@@ -411,7 +411,7 @@ export async function writeFileWithPicker(
   startInDirectory
 ) {
   if (process.env.IS_ANDROID) {
-    const response = await requestSaveDialog(fileName, 'application/octet-stream')
+    const response = await requestSaveDialog(fileName, 'application/octet-stream', fileTypeDescription)
     if (!response.canceled) {
       await writeFile(response.uri, content)
       return true

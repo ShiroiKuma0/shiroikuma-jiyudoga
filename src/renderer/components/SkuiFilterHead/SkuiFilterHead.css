@@ -111,6 +111,66 @@
   color: var(--skui-filter-count-found);
 }
 
+/* ---- the share bar ------------------------------------------------------------------------- */
+
+.skuiShareBar {
+  align-items: center;
+  block-size: 16px;
+  display: flex;
+  gap: 2px;
+}
+
+.skuiShare {
+  background: none;
+  block-size: 100%;
+  border: 0;
+  cursor: pointer;
+  flex-basis: 0;
+
+  /* a state of four items can still be hit */
+  min-inline-size: 16px;
+  padding: 0;
+  position: relative;
+}
+
+.skuiShare::before {
+  background-color: var(--fc);
+  block-size: 5px;
+  border-radius: 5px;
+  content: '';
+  inset-block-start: 5.5px;
+  inset-inline: 0;
+  position: absolute;
+}
+
+.skuiShareOn::before {
+  block-size: 8px;
+  box-shadow: 0 0 var(--skui-dim-filter-glow) var(--fc);
+  inset-block-start: 4px;
+}
+
+.skuiShareDim::before {
+  opacity: 0.38;
+}
+
+.skuiShareBubble {
+  align-items: center;
+  background-color: var(--card-bg-color);
+  border: var(--skui-dim-filter-frame-off) solid var(--fc);
+  border-radius: 100px;
+  color: var(--skui-filter-text);
+  display: flex;
+  font-size: 14px;
+  gap: 6px;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  padding-block: 5px;
+  padding-inline: 11px;
+  position: absolute;
+  white-space: nowrap;
+  z-index: 4;
+}
+
 /* ---- the filter row ------------------------------------------------------------------------ */
 
 .skuiFilterRow {
