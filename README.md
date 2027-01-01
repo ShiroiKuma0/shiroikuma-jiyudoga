@@ -33,7 +33,7 @@ Every release builds **all three** artifacts, always at the same version:
 - **Android arm64-v8a APK** (native Kotlin WebView wrapper; installs side-by-side with any
   other client as package `shiroikuma.jiyudoga`)
 
-**📥 Latest release: [`0.26.1.1+2026-12-29.21-52.gbf262cad+2026-11-15.13-31.gdb559aa7+006`](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases) · [changelog »](CHANGELOG-shiroikuma.md)
+**📥 Latest release: [`0.26.1.1+2026-12-29.21-52.gbf262cad+2026-11-15.13-31.gdb559aa7+009`](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases/latest)** — [all releases & downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyudoga/releases) · [changelog »](CHANGELOG-shiroikuma.md)
 
 </div>
 
@@ -160,6 +160,11 @@ about a tab.
 of Up Next, the unfolded parts and the hidden top bar belong to the tab, so every video is viewed
 in its own arrangement. A new tab starts with the layout set last, and the layouts come back with
 the tabs after a restart.
+
+**The bars go where you put them.** The one beside the video, the one under it and the one between
+the transcript and Up Next stay wherever they are let go, from one edge of the window to the other.
+A click on the thick middle of the side bar hides the whole column, and a button at the far right
+of the top bar brings it back at the width it had.
 
 **A new tab opens at the far right**, so nothing already open moves — or immediately beside the tab
 it came from, if that is what you prefer: the UI settings page offers both, and whichever you pick
