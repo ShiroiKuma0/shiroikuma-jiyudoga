@@ -1146,6 +1146,7 @@ function resized(entries) {
 
 // shaka-player ships with some locales prebundled and already loaded
 const loadedLocales = new Set(process.env.SHAKA_LOCALES_PREBUNDLED)
+const decoratedLocalizations = new Set()
 
 /**
  * @param {string} locale
@@ -1183,12 +1184,19 @@ async function setLocale(locale) {
       return
     }
 
+    // Already has the shortcut from a previous call, nothing to do
+    if (decoratedLocalizations.has(originalLocalization)) {
+      shakaControlKeysToShortcutLocalizations.set(shakaControlKey, originalLocalization)
+      return
+    }
+
     const localizationWithShortcut = addKeyboardShortcutToActionTitle(
       originalLocalization,
       shortcut
     )
 
     shakaControlKeysToShortcutLocalizations.set(shakaControlKey, localizationWithShortcut)
+    decoratedLocalizations.add(localizationWithShortcut)
   })
 
   localization.insert(shakaLocale, shakaControlKeysToShortcutLocalizations)

@@ -19,6 +19,14 @@ to `0.25.1.1+001` predate the base pins, those up to `0.25.1+37` the zero-padded
 
 - **The sign for information is 解 in a box**, as in the sister apps, instead of an “i”: at “About” in the side bar and in the phone's menu, on the About page, on the badge of videos made with AI, and in the 白い熊 UI settings.
 
+### Upstream FreeTube bf262cad3..f228fa8d4
+
+The base moves from FreeTube `bf262cad3` (2026-12-29) to `f228fa8d4` (2026-12-31): 9 commits. FreeTubeAndroid did not move (`db559aa7`).
+
+- **Player shortcuts after a language change:** switching the app language no longer repeats the keyboard shortcut in the labels of the player's buttons (#10260).
+- **Picture carousel in community posts:** its arrows and dots take the app's primary colour instead of the library's blue (#10338).
+- **Translations:** Breton, Estonian, Icelandic, Italian, Portuguese and Swedish updates. Upstream's Japanese text for “Video Moved” is not taken, since ours was already there.
+
 ## 0.26.1.1+2026-12-29.21-52.gbf262cad+2026-11-15.13-31.gdb559aa7+009 — 2027-01-01
 
 Built on FreeTube `bf262cad3` (2026-12-29) + FreeTubeAndroid `db559aa7` (2026-11-15), the same base as `+006`; builds `+007` and `+008` were not released (Android version code 26001059). Files: the Android APK (`_arm64-v8a.apk`), the GNU/Linux package (`_amd64.deb`) and the Windows archive (`_win-x64.zip`, unsigned, so SmartScreen asks on the first run).
